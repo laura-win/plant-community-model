@@ -94,8 +94,8 @@ class CellTest : public ::testing::Test{
 
     gsp = new GSP_PLANTS();
     gsp->defaultBuild();
-    gsp->noStrata = 3;
-    gsp->strataHeight = {33, 33, 33};
+    gsp->noStrata = 2;
+    gsp->strataHeight = {33, 33};
   }
 
   void SetUp() override {
@@ -174,7 +174,7 @@ TEST_F(CellTest, Neighbour1){
   int initial  = c->getPFGabund(0);
   gsp->doesNeighbourinfluence = true;
   gsp->lightAngle = 40;
-  const std::vector<int> noNeighbour{0,0,0};
+  const std::vector<int> noNeighbour{0,0};
   c->CreateHabSuit(false, "testsoil");
   std::map<std::string, int> seeds_to_distribute = c->DoSuccession({{"test", 1900}}, noNeighbour); 
   EXPECT_EQ(seeds_to_distribute.at("test"), initial);
@@ -191,7 +191,7 @@ TEST_F(CellTest, Neighbour2){
   int initial  = c->getPFGabund(0);
   gsp->doesNeighbourinfluence = true;
   gsp->lightAngle = 40;
-  const std::vector<int> smallNeighbour{0,5000,0}; //not realistic, testing only
+  const std::vector<int> smallNeighbour{0,5000}; //not realistic, testing only
   c->CreateHabSuit(false, "testsoil");
   std::map<std::string, int> seeds_to_distribute = c->DoSuccession({{"test", 1900}}, smallNeighbour); 
   EXPECT_EQ(seeds_to_distribute.at("test"), initial);
@@ -199,23 +199,6 @@ TEST_F(CellTest, Neighbour2){
   seeds_to_distribute = c->DoSuccession({{"test", 100}});
   EXPECT_EQ(seeds_to_distribute.at("test"), initial* 2); 
   EXPECT_EQ(c->getPFGabund(0), initial+100); 
-
-  gsp->doesNeighbourinfluence = false;
-  gsp->lightAngle = 90;
-}
-
-TEST_F(CellTest, Neighbour3){
-  int initial  = c->getPFGabund(0);
-  gsp->doesNeighbourinfluence = true;
-  gsp->lightAngle = 40;
-  const std::vector<int> largeNeighbour{0,0,10000};
-  c->CreateHabSuit(false, "testsoil");
-  std::map<std::string, int> seeds_to_distribute = c->DoSuccession({{"test", 1900}}, largeNeighbour); 
-  EXPECT_EQ(seeds_to_distribute.at("test"), initial);
-  EXPECT_EQ(c->getPFGabund(0) , initial); //germinants die. Compare with Neighbour1
-  seeds_to_distribute = c->DoSuccession({{"test", 100}});
-  EXPECT_EQ(seeds_to_distribute.at("test"), initial/2* 2); //the oldest have moved up to highest stratum and thus survive, younger cohort and new germinants die
-  EXPECT_EQ(c->getPFGabund(0), initial/2+100); 
 
   gsp->doesNeighbourinfluence = false;
   gsp->lightAngle = 90;

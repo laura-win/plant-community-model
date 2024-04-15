@@ -14,7 +14,7 @@
 
 		"MaxStratum": 0,
 
-		"StrataChangeAge": [0, 10000, 10000, 10000],
+		"StrataChangeAge": [0, 10000, 10000, 10000, 10000],
 
 		"PoolL": [0,5],
 
@@ -45,7 +45,7 @@
 
 	"MaxStratum": 2,
 
-	"StrataChangeAge": [0, 1, 1, 10000],
+	"StrataChangeAge": [0, 1, 1, 10000, 10000],
 
 	"PoolL": [0,5],
 

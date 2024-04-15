@@ -232,13 +232,13 @@ TEST_F (FuncGroupTest, disturbanceWorks){
 
 TEST_F(FuncGroupTest, dieWorks){
   int size = f.getCount();
-  f.die({Resource(RHigh), Resource(RHigh), Resource(RHigh)});
+  f.die({Resource(RHigh), Resource(RHigh)});
   EXPECT_EQ(f.getCount(), size); //unaffected by light, noone dies
-  f.die({Resource(RHigh), Resource(RHigh), Resource(RLow)});
+  f.die({Resource(RHigh), Resource(RLow)});
   EXPECT_EQ(f.getCount(), size); //doesnt live in highest stratum, noone dies.
   //Note: highest stratum in reality always has highest resource, this here is for testing only
   f.age(); //oldest individuals are in stratum 2
-  f.die({Resource(RHigh), Resource(RMedium), Resource(RHigh)}); //0-1 olds are in lowest stratum and survive, older ones live in stratum 2 and die (survive neithr under low nor under medium light)
+  f.die({Resource(RHigh), Resource(RMedium)}); //0-1 olds are in lowest stratum and survive, older ones live in stratum 2 and die (survive neithr under low nor under medium light)
   EXPECT_GE(f.getCount(), size/2 - 1);
   EXPECT_LE(f.getCount(), size/2 + 1);
 }

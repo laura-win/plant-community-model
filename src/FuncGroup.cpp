@@ -171,7 +171,7 @@ void FuncGroup::die(const std::vector<Resource>& light){
 
 		/* Get the first stratum which  cohort filled */
 		int st = 0;
-		assert(m_FGparams_ptr->Strata.size() == light.size());
+		assert(m_FGparams_ptr->Strata.size() == (light.size()+1));
 		while (ayTemp >= m_FGparams_ptr->Strata[st+1]) { st++; }
 
 		/* only matures or only immature plants in this cohort */

@@ -1,6 +1,6 @@
 # Version
 
-This readme concerns Plant model version 1.0.0. Please make sure the documentation matches the version you would like to use. 
+This readme concerns Plant model version 1.0.1. Please make sure the documentation matches the version you would like to use. 
 
 # Overview
 
