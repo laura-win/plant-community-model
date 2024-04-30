@@ -1,0 +1,49 @@
+{
+    "GlobSimulFile": "buildingTest.json",
+    "DATA": "buildingTest.json",
+
+    "SimulDuration": 12,
+    "SaveYears": [0,1,2,3,4, 5,6,7,8,9,10,11],
+
+    "InputDir": "R_example/",
+    "SaveDir": "R_out/",
+    "listPlantFunctionalGroups": [
+        "herbs_153",
+        "herbs_39",
+        "herbs_72",
+        "herbs_93",
+        "herbs_95",
+        "shrubs_trees_102",
+        "shrubs_trees_106",
+        "shrubs_trees_108",
+        "shrubs_trees_13",
+        "shrubs_trees_42"
+],
+    "MaskFile": "shading.json",
+
+    "NoStrata": 4,
+    "PotentialFecundity": 1,
+    "MaxAbundLow": 1000,
+    "MaxAbundMedium": 1000,
+    "MaxAbundHigh": 5000,
+    "DoPlantDispersal": true,
+    "SeedingInput": 100,
+    "DoShadingPercentages": true,
+    "LightThresLow": 4000,
+    "LightThreshMedium": 3000,
+    "DoHabSuitability": true,
+    "DoSoilClass": true,
+    "DoSoilDepth": true,
+    "DoDisturbance": true, 
+    "LightAngle": 90,
+    "StrataHeight": [10,20,30,40],
+    "DoNeighbours": false, 
+
+    "PFGDefsFile": "PFG.json",
+    "DisturbanceDefsFile": "10PFGdisturbances.json",
+    "ShadingFile": "shading.json",
+    "DepthFile": "depth.json",
+    "SoilClassFile": "soilclass.json",
+    "Management": "management.json",
+    "PlantLogger": "log.conf"
+}

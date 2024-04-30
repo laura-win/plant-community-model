@@ -32,14 +32,38 @@
 library(terra)
 library(jsonlite)
 library(tidyverse)
+library(rgl)
 
-#constants
-t = 50
-wd = "/Users/jensjoschinski/demos/out-run1/"
+wd = "/Users/jensjoschinski/plantmodel/tests/R_out/"
+file = "biomass_5.json"
+#json has format: {"(0, 0, 0)": {"PFG1": 14.4, "PFG2": 23.0}, "(0, 0, 1)": ...}
+# read into table with x, y, z, "PFG1", "PFG2", ...
+temporary<-fromJSON(paste0(wd,file))
+temp_df <- lapply(temporary, as.data.frame)
+data <- do.call(rbind, temp_df)
+data$x <- NA
+data$y <- NA
+data$z <- NA
+for (i in 1:nrow(data)){
+  name <- rownames(data)[i]
+  name <- gsub("\\(", "", name)
+  name <- gsub("\\)", "", name)
+  split_name <- strsplit(name, ", ")
+  data$x[i] <- as.numeric(split_name[[1]][1])
+  data$y[i] <- as.numeric(split_name[[1]][2])
+  data$z[i] <- as.numeric(split_name[[1]][3])
+}
+
+data$sum <- rowSums(data[,1:10])
+#create color ramp ranging from white to black, according to values of "data$shrubs_trees_108"
+colfunc<- colorRampPalette(c("white", "green"))
+cols<-colfunc(100)
+plot3d(data$x,data$y,data$z, size = 1, type = "s", decorate= F, col = cols[round(data$sum/max(data$sum) * 99)+1])
+plot3d(14, 5,1, col ="black", add =T, type= "s")
 
 map_pfg <- function(pfg, t, wd = "test-RESULTS/"){
   #this function reads the abundance of a pfg at time point t and returns a map of it.
-  filename <- paste0(wd, "t_", t-1, pfg, "_plantbiomass.json")
+  filename <- paste0(wd, "t_", t, pfg, "_plantbiomass.json")
   data<-read_json(filename) %>% as_tibble() %>% t()
   x <- rep(NA, nrow(data))
   y <- rep(NA,nrow(data))

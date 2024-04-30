@@ -1,0 +1,316 @@
+{
+	"herbs_153":{
+
+		"Name": "herbs_153",
+
+		"Maturation_time": 3,
+
+		"Life_Span": 10,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 0.8,
+
+		"MaxStratum": 2,
+
+		"StrataChangeAge": [0, 1, 2, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true, true, true],[false,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": ["ground", "roof"],
+		"DepthReq": 8
+},
+	"herbs_39":{
+
+		"Name": "herbs_39",
+
+		"Maturation_time": 3,
+
+		"Life_Span": 10,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 0.8,
+
+		"MaxStratum": 2,
+
+		"StrataChangeAge": [0, 1, 2, 10000, 10000],
+
+		"PoolL": [0,20],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true, true, true],[false,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": ["ground"],
+		"DepthReq": 30
+
+},
+	"herbs_72":{
+
+		"Name": "herbs_72",
+
+		"Maturation_time": 3,
+
+		"Life_Span": 10,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 0.8,
+
+		"MaxStratum": 2,
+
+		"StrataChangeAge": [0, 1, 2, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true, true, true],[false,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 5
+
+},
+
+	"herbs_93":{
+
+		"Name": "herbs_93",
+
+		"Maturation_time": 3,
+
+		"Life_Span": 10,
+
+		"Max_Abund": "Medium",
+
+		"ImmSize": 0.5,
+
+		"MaxStratum": 3,
+
+		"StrataChangeAge": [0, 1, 1, 5, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true, true, true],[false,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": [
+"roof"
+],
+		"DepthReq": 5
+
+},
+
+	"herbs_95":{
+
+		"Name": "herbs_95",
+
+		"Maturation_time": 3,
+
+		"Life_Span": 10,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 0.8,
+
+		"MaxStratum": 2,
+
+		"StrataChangeAge": [0, 1, 2, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true, true, true],[false,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": [
+"ground"
+],
+		"DepthReq": 10
+
+},
+	"shrubs_trees_102":{
+
+		"Name": "shrubs_trees_102",
+
+		"Maturation_time": 5,
+
+		"Life_Span": 10,
+
+		"Max_Abund": "Low",
+
+		"ImmSize": 0.5,
+
+		"MaxStratum": 2,
+
+		"StrataChangeAge": [0, 1, 1, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 20,
+
+		"LightActiveGerm": [9, 9, 9],
+
+		"LightTolerance": [[true, true, true],[false,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": [
+"ground", "roof"
+],
+		"DepthReq": 8
+
+},
+
+	"shrubs_trees_106":{
+
+		"Name": "shrubs_trees_106",
+
+		"Maturation_time": 3,
+
+		"Life_Span": 10,
+
+		"Max_Abund": "Low",
+
+		"ImmSize": 0.5,
+
+		"MaxStratum": 3,
+
+		"StrataChangeAge": [0, 1, 1, 5, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 20,
+
+		"LightActiveGerm": [9, 9, 9],
+
+		"LightTolerance": [[true, true, true],[false,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": [
+"ground"
+],
+		"DepthReq": 10
+
+},
+
+	"shrubs_trees_108":{
+
+		"Name": "shrubs_trees_108",
+
+		"Maturation_time": 3,
+
+		"Life_Span": 10,
+
+		"Max_Abund": "Medium",
+
+		"ImmSize": 0.5,
+
+		"MaxStratum": 2,
+
+		"StrataChangeAge": [0, 1, 5, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 20,
+
+		"LightActiveGerm": [9, 9, 9],
+
+		"LightTolerance": [[true, true, true],[false,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": ["ground", "roof"],
+		"DepthReq": 10
+
+},
+
+	"shrubs_trees_13":{
+
+		"Name": "shrubs_trees_13",
+
+		"Maturation_time": 3,
+
+		"Life_Span": 10,
+
+		"Max_Abund": "Low",
+
+		"ImmSize": 0.5,
+
+		"MaxStratum": 3,
+
+		"StrataChangeAge": [0, 1, 1, 5, 10000],
+
+		"PoolL": [0,20],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 20,
+
+		"LightActiveGerm": [9, 9, 9],
+
+		"LightTolerance": [[true, true, true],[false,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": [
+"roof"
+],
+		"DepthReq": 5
+
+},
+
+	"shrubs_trees_42":{
+
+		"Name": "shrubs_trees_42",
+
+		"Maturation_time": 3,
+
+		"Life_Span": 10,
+
+		"Max_Abund": "Low",
+
+		"ImmSize": 0.01,
+
+		"MaxStratum": 3,
+
+		"StrataChangeAge": [0, 1, 1, 1, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 20,
+
+		"LightActiveGerm": [9, 9, 9],
+
+		"LightTolerance": [[true, true, true],[false,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": ["ground"],
+		"DepthReq": 40
+ }
+}
