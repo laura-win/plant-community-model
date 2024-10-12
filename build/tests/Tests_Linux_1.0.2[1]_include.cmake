@@ -1,0 +1,5 @@
+if(EXISTS "/home/haussperling/plant-mod/build/tests/Tests_Linux_1.0.2[1]_tests.cmake")
+  include("/home/haussperling/plant-mod/build/tests/Tests_Linux_1.0.2[1]_tests.cmake")
+else()
+  add_test(Tests_Linux_1.0.2_NOT_BUILT Tests_Linux_1.0.2_NOT_BUILT)
+endif()

@@ -1,7 +1,4 @@
-/build/
 *.log
 *.Rproj
-*.DS_Storeoutput/
-runmodel/OUT
-runmodel/OUT/
+*.DS_Store
 run_model/OUT/
