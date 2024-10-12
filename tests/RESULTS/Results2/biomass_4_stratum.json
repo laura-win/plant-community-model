@@ -1,0 +1,254 @@
+{
+    "(0, 0, 0)": {
+        "generalist_grass": [
+            1525,
+            0,
+            0,
+            0
+        ],
+        "generalist_tree": [
+            0,
+            0,
+            0,
+            0
+        ]
+    },
+    "(0, 0, 1)": {
+        "generalist_grass": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "generalist_tree": [
+            5000,
+            10000,
+            22941,
+            0
+        ]
+    },
+    "(0, 1, 0)": {
+        "generalist_grass": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "generalist_tree": [
+            5000,
+            10000,
+            22810,
+            0
+        ]
+    },
+    "(0, 1, 1)": {
+        "generalist_grass": [
+            2979,
+            0,
+            0,
+            0
+        ],
+        "generalist_tree": [
+            0,
+            0,
+            0,
+            0
+        ]
+    },
+    "(0, 2, 0)": {
+        "generalist_grass": [
+            2916,
+            0,
+            0,
+            0
+        ],
+        "generalist_tree": [
+            0,
+            0,
+            0,
+            0
+        ]
+    },
+    "(0, 2, 1)": {
+        "generalist_grass": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "generalist_tree": [
+            5000,
+            10000,
+            22882,
+            0
+        ]
+    },
+    "(1, 0, 0)": {
+        "generalist_grass": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "generalist_tree": [
+            0,
+            0,
+            0,
+            0
+        ]
+    },
+    "(1, 0, 1)": {
+        "generalist_grass": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "generalist_tree": [
+            5000,
+            10000,
+            22900,
+            0
+        ]
+    },
+    "(1, 1, 0)": {
+        "generalist_grass": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "generalist_tree": [
+            5000,
+            10000,
+            22892,
+            0
+        ]
+    },
+    "(1, 1, 1)": {
+        "generalist_grass": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "generalist_tree": [
+            0,
+            0,
+            0,
+            0
+        ]
+    },
+    "(1, 2, 0)": {
+        "generalist_grass": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "generalist_tree": [
+            0,
+            0,
+            0,
+            0
+        ]
+    },
+    "(1, 2, 1)": {
+        "generalist_grass": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "generalist_tree": [
+            5000,
+            10000,
+            22894,
+            0
+        ]
+    },
+    "(2, 0, 0)": {
+        "generalist_grass": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "generalist_tree": [
+            0,
+            0,
+            0,
+            0
+        ]
+    },
+    "(2, 0, 1)": {
+        "generalist_grass": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "generalist_tree": [
+            5000,
+            10000,
+            23002,
+            0
+        ]
+    },
+    "(2, 1, 0)": {
+        "generalist_grass": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "generalist_tree": [
+            5000,
+            10000,
+            22990,
+            0
+        ]
+    },
+    "(2, 1, 1)": {
+        "generalist_grass": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "generalist_tree": [
+            0,
+            0,
+            0,
+            0
+        ]
+    },
+    "(2, 2, 0)": {
+        "generalist_grass": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "generalist_tree": [
+            0,
+            0,
+            0,
+            0
+        ]
+    },
+    "(2, 2, 1)": {
+        "generalist_grass": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "generalist_tree": [
+            0,
+            0,
+            0,
+            0
+        ]
+    }
+}

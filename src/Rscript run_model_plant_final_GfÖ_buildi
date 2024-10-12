@@ -1,0 +1,6 @@
+Rscript run_model_plant_final_GfÖ_building_R13.R &
+Rscript run_model_plant_final_GfÖ_building_R51.R &
+Rscript run_model_plant_final_GfÖ_plane_R13.R &
+Rscript run_model_plant_final_GfÖ_plane_R51.R &
+
+

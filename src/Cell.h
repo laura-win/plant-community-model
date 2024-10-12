@@ -149,6 +149,11 @@ class Cell{
 	*/
 	int getPFGabund(const int pfg);
 
+	// /*! 
+	// * \brief gets total abundance of a PFG per stratum
+	// */
+	// int getPFGabund_stratum(const int pfg);
+
 
 //==============================================================================
 	private:
@@ -221,6 +226,18 @@ class Cell{
 	 * @return vector<int> abundance
 	 */
 	std::vector<int> calcAbundances ();
+
+
+	/**
+	 * \brief calculate the abundance of a specific PFG in each stratum. It is used in PlantModel::saveAll_strata 
+	 * to get the abundance for a specific PFG per stratum.
+	 * The function uses a modiied version FuncGroup::getStratAbund_LW where the shading factor is deactivated to we retrieve the actual abundance.
+	 * \param fg number of the PFG to fetch
+	 * @return vector<int> abundance
+	 */
+	std::vector<int> calcAbundances_per_PFG(int fg);
+
+	
 
 
 };

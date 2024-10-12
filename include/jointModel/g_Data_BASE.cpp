@@ -79,7 +79,24 @@ void Data_BASE::checkContent(const GSP_BASE& gsp) const{
 
   LOG(DEBUG) << "--Performing checks";
   std::filesystem::create_directory(inputDir);  //will not create a new one if already present
-  std::filesystem::create_directory(savingDir);
+    //std::filesystem::create_directory("/home/haussperling/plantmodel/run_model/OUT/simple_test1");
+    //std::filesystem::create_directory("/OUT/gfoe_rerun_in_new_model/gfoe/");
+    //std::filesystem::create_directory(savingDir);
+
+    if (std::filesystem::exists(savingDir)) {
+        std::cout << "Directory exists.\n";
+    } else {
+        std::cout << "Directory does not exist.\n";
+    }
+
+    try {
+        std::filesystem::create_directory(savingDir);
+    } catch (std::filesystem::filesystem_error& e) {
+    std::cout << "Exception caught: " << e.what() << '\n';
+    std::cout << "Error code: " << e.code() << '\n';
+    std::cout << "Path1: " << e.path1() << '\n';
+    std::cout << "Path2: " << e.path2() << '\n';
+    }
 
   LOG(DEBUG) << "--All checks done";
 }

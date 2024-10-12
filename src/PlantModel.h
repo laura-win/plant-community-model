@@ -159,12 +159,50 @@ class PlantModel{
 	*/
 	void saveAll(int year, std::string fileName = "");
 
+
+	/**
+	 * \brief save abundance of all PFGs per stratum, the timestep is contained in the file name.
+	 * \details to be added
+	 * \param fileName name of the file to save to. defaults was deactivated.
+	*/
+	void saveAll_strata(std::string fileName);
+
+		/**
+	 * \brief save abundance of all PFGs per stratum, the timestep is contained in the file name.
+	 * \details to be added
+	 * \param year year to save
+	 * \param fileName name of the file to save to. 
+	*/
+	void saveAll_strata(int year, std::string fileName);
+
+	/**
+	 * \brief append the biomass for every cell, PFG, and strata for the inputted timestep
+	 * \details to be added
+	 * \param year year to save
+	*/
+	void appendCsv(int year);
+
+	/**
+		 * \brief check if the csv file that is later saved to already exists and delete it
+		 * \details to be added
+		 * \param fileName name of the csv file that is later saved to
+		*/
+	void deleteIfExists(std::string fileName);
+
+	
+	
+	
+
+
+	
+
 //==============================================================================
 	private:
 
 	const Inputs<GSP_PLANTS, Data_PLANTS>* m_plantInputs_ptr;
 	std::map<std::string, Landscape<int>> m_SeedMap;
 	Landscape <Cell*> m_cells;
+
 
 	
 /*----------------------------------------------------------------------------*/

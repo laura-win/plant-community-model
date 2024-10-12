@@ -206,6 +206,18 @@ class FuncGroup{
 	 */
 	int getStratAbund(int stratum) const;
 
+
+		/**
+	 * \brief calculate the abundance in a stratum but without the light shade factor to get the actual abundance per stratum
+	 * 
+	 * \param stratum stratum on which to perform the calculation
+	 * @return This function returns the abundance of individuals. It
+	 * DOES NOT consider the relative size of mature and immature individuals 
+	 * (abundMature + abundImmature * ImmSize).
+	 */
+	int getStratAbund_LW(int stratum) const;
+	
+
 	/*!
 	 *	\brief Calculate fecundity : amount of seeds that will be produced this
 	 * year

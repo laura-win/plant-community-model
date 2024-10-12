@@ -8,14 +8,26 @@
             "name": "debug",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/out/Model_Darwin_0.5.7",
-            "args": ["-r"],
+            "program": "${workspaceFolder}/out/Model_Linux_1.0.2",
+            "args": ["-f", "test.json", "-r"],
             "stopAtEntry": false,
             "cwd": "${workspaceRoot}",  
             "environment": [],
             "externalConsole": false,
-            "MIMode": "lldb"
+            "MIMode": "gdb"
         },
+        {
+            "name": "debug_my_own",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/out/Model_Linux_1.0.2",
+            "args": ["-f", "/run_model/IN/test_one_alternative_paper_2024/controlfile_test_one_alternative_paper_2024_R13_1.json", "-w", "/home/haussperling/plantmodel"],
+            "stopAtEntry": false,
+            "cwd": "${workspaceRoot}",  
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb"
+        }, 
         {
             "name": "debug unit tests",
             "type": "cppdbg",
@@ -38,7 +50,7 @@
             "cwd": "${workspaceRoot}/src",  
             "environment": [],
             "externalConsole": false,
-            "MIMode": "lldb"
+            "MIMode": "gdb"
         },
         {
             "name": "animal only",

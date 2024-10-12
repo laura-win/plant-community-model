@@ -90,7 +90,7 @@ PlantModel::PlantModel(const std::string& inputFile, const std::string& logConfi
 	LOG(DEBUG) << "no. plant FGs:" << RegionalModel.size();
 	LOG(INFO) << "--create data structures";
 
-	// if submodels are switched on, their variables get zero-initialized. Otherwise they are default-intialized(empty, not 0).
+	// if submodels are switched on, their variables get zero-d. Otherwise they are default-intialized(empty, not 0).
 	if (m_plantInputs_ptr->config.doesPlantDispersal){
 		for (int i = 0; i< RegionalModel.size(); i++){
 			m_SeedMap.emplace(RegionalModel.at(i), Landscape<int>(keys));
@@ -245,6 +245,94 @@ void PlantModel::saveAll(std::string fileName){
 	biomass.write_json(m_plantInputs_ptr->data.savingDir + fileName);	
 }
 
+void PlantModel::saveAll_strata(int year, std::string fileName){
+	auto& saveYears = m_plantInputs_ptr->config.m_saveYears;
+	if (std::find(saveYears.begin(), saveYears.end(), year) != saveYears.end()){
+		if (fileName == "") fileName = "biomass_" + std::to_string(year) + "_stratum" +".json";
+		LOG(INFO) << "SAVING";
+		saveAll_strata(fileName);
+	}
+	else {LOG(DEBUG) << "not saving";}
+}
+
+
+void PlantModel::saveAll_strata(std::string fileName){
+	nlohmann::json j;
+	if (fileName == "") fileName = "biomass_stratum.json";
+	int noPFGs = m_plantInputs_ptr->data.listPlantFunctionalGroups.size();
+	for (int i = 0; i < noPFGs; i++){
+		const std::string& pfgName = m_plantInputs_ptr->data.listPlantFunctionalGroups.at(i);
+		for (auto cell = m_cells.begin(); cell != m_cells.end(); ++cell){
+			j[cell->first][pfgName] = cell->second->calcAbundances_per_PFG(i);
+		}	
+	}
+	// Write the JSON object to a file
+    std::ofstream file(m_plantInputs_ptr->data.savingDir + fileName);
+    file << j.dump(4);	
+}
+
+
+void PlantModel::appendCsv(int year){
+	auto& saveYears = m_plantInputs_ptr->config.m_saveYears;
+	if (std::find(saveYears.begin(), saveYears.end(), year) != saveYears.end()){
+
+		std::string fileName = "biomass_stratum.csv";
+		std::ofstream file(m_plantInputs_ptr->data.savingDir + fileName, std::ios::app);
+		if (!file.is_open()) {
+			LOG(ERROR) << "Failed to open file for appending: " << fileName;
+			return;
+		}
+
+		// Check if the file is new by seeking to the end and checking the position
+		file.seekp(0, std::ios::end);
+		if (file.tellp() == 0) {
+			// File is new, write column names
+			file << "cell;time_step;pfg;biomass;stratum" << std::endl;
+		}
+
+		// Reset the position to continue writing data
+		file.seekp(0, std::ios::end);
+
+        
+		int noPFGs = m_plantInputs_ptr->data.listPlantFunctionalGroups.size();
+		for (int i = 0; i < noPFGs; i++){
+			const std::string& pfgName = m_plantInputs_ptr->data.listPlantFunctionalGroups.at(i);
+			for (auto cell = m_cells.begin(); cell != m_cells.end(); ++cell){
+
+					for (unsigned st=0; st < m_plantInputs_ptr->config.noStrata; st++){
+						// Write the specified columns to the CSV
+						file << cell->first << ";" << year << ";" << pfgName << ";";
+						// Assuming calcAbundances_per_PFG returns a single value or the specific element can be accessed here
+						file << cell->second->calcAbundances_per_PFG(i)[st] << ";" << st << std::endl;
+					}
+			}  
+		}
+			file.close();
+			LOG(INFO) << "Data appended to CSV: " << fileName;
+	}
+    else {
+        LOG(DEBUG) << "Year not in saveYears, not appending data to CSV";
+    }
+}
+
+void PlantModel::deleteIfExists(std::string fileName) {
+    std::string fullPath = m_plantInputs_ptr->data.savingDir + fileName;
+    std::ifstream file(fullPath);
+    if (file) {
+        // File exists, close the ifstream
+        file.close();
+        // Attempt to delete the file
+        if (std::remove(fullPath.c_str()) == 0) {
+            std::cout << "File deleted successfully: " << fileName << std::endl;
+        } else {
+            std::cerr << "Error deleting file: " << fileName << std::endl;
+        }
+    } else {
+        std::cout << "CSV File does not exist yet: " << fileName << "Proceed as normal" << std::endl;
+    }
+}
+
+
 //==============================================================================
 //private
 void PlantModel::Dosuccession(std::string cell){
@@ -320,3 +408,4 @@ Landscape<double> PlantModel::getPFGabund(int PFG_id){
 	}
 	return (Landscape<double>(abundances));
 }
+

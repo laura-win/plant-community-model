@@ -169,8 +169,12 @@ void FuncGroup::die(const std::vector<Resource>& light){
 		int ayTemp = m_cohorts[co].Ay;
 		int aoTemp = m_cohorts[co].Ao;
 
-		/* Get the first stratum which  cohort filled */
+		/* Get the first stratum which cohort filled */
 		int st = 0;
+		// std::cout << "light.size() = " << light.size() << "  m_FGparams_ptr->Strata.size() = " << m_FGparams_ptr->Strata.size() << std::endl;
+		// std::cout << m_FGparams_ptr->Strata.size();
+		// std::cout << light.size();
+
 		assert(m_FGparams_ptr->Strata.size() == (light.size()+1));
 		while (ayTemp >= m_FGparams_ptr->Strata[st+1]) { st++; }
 
@@ -292,6 +296,20 @@ int FuncGroup::getStratAbund(int stratum) const{
 	return static_cast<int> (getCount(youngest, oldest) * m_FGparams_ptr->LightShadeFactor);
 }
 
+
+int FuncGroup::getStratAbund_LW(int stratum) const{
+	assert(stratum >= 0);
+	if (stratum > m_FGparams_ptr->MaxStratum ) return 0;
+
+	const std::vector<int>& Strata {m_FGparams_ptr->Strata};
+	int youngest = Strata[stratum];
+	int oldest;
+	if (stratum == m_FGparams_ptr->MaxStratum) oldest = m_FGparams_ptr->L; else oldest = Strata[stratum+1] - 1;
+	return static_cast<int> (getCount(youngest, oldest));
+}
+
+
+
 int FuncGroup::getFecund() const{
 	int matAbund =0;
 	/* get mature Abundance = any individual between maturation and max life span*/
@@ -360,20 +378,77 @@ int FuncGroup::getMatTime(bool affected_by_env){
 	else {return m_FGparams_ptr->M;} 					// not affected by environment
 }
 
+// in this function I have added that for the building the light consumption value stops at a specific carrying capacity. 
+// int FuncGroup::doRecruitment(int seeds, const GSP_PLANTS* const gsp, const Resource& R0, const bool affected_by_env){
+// 	assert(seeds >= 0);
+// 	if (affected_by_env) return 0;
+// 	// do recruitment only if abundance in stratum 0 is <  max abund * (1 + ImmSize)
+// 	const std::vector<int> abunds{gsp->maxAbundLow,gsp->maxAbundMedium, gsp->maxAbundHigh};
+// 	if(getName() != "building" && getStratAbund(0) >= ((1+ m_FGparams_ptr->ImmSize) * abunds[static_cast<int>(m_FGparams_ptr->MaxA)-1])) return 0;
+
+// 	// add a while loop, while the getcount for for building is below car. pac. add cohorts. 
+
+// 	// added next line with Viky
+// 	// not use getStratAbund() becasue this way I can only check for one stratum but I need all the strata that are above a pfg
+// 	// so that means for full shade plants I need all light consumption that is above > stratum 0
+// 	// and for the half shade plants I need all light consumption that is above > stratum 1
+// 	// first try of with getCount(0, 299)
+// 	// add a for loop to add cohorts until the getStratAbund(4) is reached.
+// 	if(getName() == "building"){ 
+// 		while (getCount(0, 299) < (abunds[static_cast<int>(m_FGparams_ptr->MaxA)-1]))
+// 		{
+// 			addCohort( static_cast<int>(seeds), 0, 0);
+// 		}
+// 	}
+
+// 	if(getName() == "building" && getCount(0, 299) >= (abunds[static_cast<int>(m_FGparams_ptr->MaxA)-1])){ 
+// 				return 0;
+// 		}
+
+// 	// for a half shade building it has to be: x > MedThreshold && x < LowThreshold
+// 	// for a full shade building it has to be: >= LowThreshold
+// 	// a no shade building is not needed. 
+// 	// currently also the most upper startum with building is hardcoded to 4. 
+
+// 	if (getName() != "building"){
+// 		addCohort( static_cast<int>(seeds), 0, 0);
+// 		return seeds;
+// 	}
+
+// 	return 0; 
+// }
 
 
+// Version in which the getStratum was exchanged for getCount
 int FuncGroup::doRecruitment(int seeds, const GSP_PLANTS* const gsp, const Resource& R0, const bool affected_by_env){
 	assert(seeds >= 0);
 	if (affected_by_env) return 0;
 	// do recruitment only if abundance in stratum 0 is <  max abund * (1 + ImmSize)
 	const std::vector<int> abunds{gsp->maxAbundLow,gsp->maxAbundMedium, gsp->maxAbundHigh};
-	if(getStratAbund(0) >= ((1+ m_FGparams_ptr->ImmSize) * abunds[static_cast<int>(m_FGparams_ptr->MaxA)-1])) return 0;
+	if(getCount() >= ((1+ m_FGparams_ptr->ImmSize) * abunds[static_cast<int>(m_FGparams_ptr->MaxA)-1])) return 0;
 
 	else {
 		addCohort( static_cast<int>(seeds), 0, 0);
 		return seeds;
 	}
 }
+
+// This is a backup of the function
+// int FuncGroup::doRecruitment(int seeds, const GSP_PLANTS* const gsp, const Resource& R0, const bool affected_by_env){
+// 	assert(seeds >= 0);
+// 	if (affected_by_env) return 0;
+// 	// do recruitment only if abundance in stratum 0 is <  max abund * (1 + ImmSize)
+// 	const std::vector<int> abunds{gsp->maxAbundLow,gsp->maxAbundMedium, gsp->maxAbundHigh};
+// 	if(getStratAbund(0) >= ((1+ m_FGparams_ptr->ImmSize) * abunds[static_cast<int>(m_FGparams_ptr->MaxA)-1])) return 0;
+
+// 	else {
+// 		addCohort( static_cast<int>(seeds), 0, 0);
+// 		return seeds;
+// 	}
+// }
+
+
+
 
 /*----------------------------------------------------------------------------*/
 	//functions to manipulate cohorts

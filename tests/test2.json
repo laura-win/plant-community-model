@@ -1,0 +1,38 @@
+{
+    "GlobSimulFile": "test2.json",
+    "DATA": "test2.json",
+
+    "SimulDuration": 5,
+    "SaveYears": [1,2,4],
+
+    "InputDir": "IN/",
+    "SaveDir": "RESULTS/test2/",
+    "listPlantFunctionalGroups": ["generalist_grass", "generalist_tree"],
+    "MaskFile": "mask.json",
+
+    "NoStrata": 4,
+    "PotentialFecundity": 1,
+    "MaxAbundLow": 1000,
+    "MaxAbundMedium": 1000,
+    "MaxAbundHigh": 5000,
+    "DoPlantDispersal": true,
+    "SeedingInput": 100,
+    "DoShadingPercentages": true,
+    "LightThresLow": 8000,
+    "LightThreshMedium": 5000,
+    "DoHabSuitability": true,
+    "DoSoilClass": true,
+    "DoSoilDepth": true,
+    "DoDisturbance": true, 
+    "LightAngle": 50,
+    "StrataHeight": [10,20,30,40],
+    "DoNeighbours": true, 
+
+    "PFGDefsFile": "fullPFG.json",
+    "DisturbanceDefsFile": "disturbances.json",
+    "ShadingFile": ["nine.json", "SHADING"],
+    "DepthFile": ["nine.json", "DEPTH"],
+    "SoilClassFile": "soilclass.json",
+    "Management": "management.json",
+    "PlantLogger": "log.conf"
+}

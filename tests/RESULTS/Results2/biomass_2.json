@@ -1,0 +1,74 @@
+{
+    "(0, 0, 0)": {
+        "generalist_grass": 965.0,
+        "generalist_tree": 0.0
+    },
+    "(0, 0, 1)": {
+        "generalist_grass": 0.0,
+        "generalist_tree": 18961.0
+    },
+    "(0, 1, 0)": {
+        "generalist_grass": 0.0,
+        "generalist_tree": 18896.0
+    },
+    "(0, 1, 1)": {
+        "generalist_grass": 2496.0,
+        "generalist_tree": 0.0
+    },
+    "(0, 2, 0)": {
+        "generalist_grass": 2496.0,
+        "generalist_tree": 0.0
+    },
+    "(0, 2, 1)": {
+        "generalist_grass": 0.0,
+        "generalist_tree": 18942.0
+    },
+    "(1, 0, 0)": {
+        "generalist_grass": 0.0,
+        "generalist_tree": 0.0
+    },
+    "(1, 0, 1)": {
+        "generalist_grass": 0.0,
+        "generalist_tree": 18965.0
+    },
+    "(1, 1, 0)": {
+        "generalist_grass": 0.0,
+        "generalist_tree": 19062.0
+    },
+    "(1, 1, 1)": {
+        "generalist_grass": 0.0,
+        "generalist_tree": 0.0
+    },
+    "(1, 2, 0)": {
+        "generalist_grass": 0.0,
+        "generalist_tree": 0.0
+    },
+    "(1, 2, 1)": {
+        "generalist_grass": 0.0,
+        "generalist_tree": 19010.0
+    },
+    "(2, 0, 0)": {
+        "generalist_grass": 0.0,
+        "generalist_tree": 0.0
+    },
+    "(2, 0, 1)": {
+        "generalist_grass": 0.0,
+        "generalist_tree": 19090.0
+    },
+    "(2, 1, 0)": {
+        "generalist_grass": 0.0,
+        "generalist_tree": 19152.0
+    },
+    "(2, 1, 1)": {
+        "generalist_grass": 0.0,
+        "generalist_tree": 0.0
+    },
+    "(2, 2, 0)": {
+        "generalist_grass": 0.0,
+        "generalist_tree": 0.0
+    },
+    "(2, 2, 1)": {
+        "generalist_grass": 0.0,
+        "generalist_tree": 0.0
+    }
+}

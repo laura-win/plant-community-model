@@ -110,6 +110,9 @@ std::map<std::string, int> Cell::DoSuccession(const std::map<std::string, int>& 
 
 		// 1. Kill plants which cannot tolerate current light availability
 		for (unsigned fg =0; fg<noFG; fg++){
+			// for (const auto& element : m_LightR) {
+    		// 	std::cout << element << " ";
+			// }
 			m_funcGroups.at(fg).die(m_LightR);
 			}	
 
@@ -150,6 +153,10 @@ int Cell::getPFGabund(const int pfg) {
 	return(m_funcGroups.at(pfg).getCount());
 }
 
+// int Cell::getPFGabund_stratum(const int pfg) {
+// 	assert(m_funcGroups.size()>0 && pfg < m_funcGroups.size());
+// 	return(m_funcGroups.at(pfg).getStratAbund_LW());
+// }
 
 //==============================================================================
 //private
@@ -167,8 +174,56 @@ void Cell::updateLight(){
 	updateLight(unused, 90); 
 } 
 
+// backup of the function
+// void Cell::updateLight(const std::vector<int>& abundanceNeighbour, const int angle){
+// 	assert(m_shading >= 0.0 && m_shading <= 1.0);
+// 	assert(abundanceNeighbour.size() == m_gsp_ptr->noStrata);
+// 	assert(m_gsp_ptr->strataHeight.size() == m_gsp_ptr->noStrata);
+// 	std::vector<int> cellAbundances = calcAbundances();
+// 	assert(cellAbundances.size() == m_gsp_ptr->noStrata);
+	
+// 	/* Work down the strata calculating */
+// 	int XAbove = 0;
+// 	m_LightR[m_gsp_ptr->noStrata-1] = RHigh;
+// 	for (int Stm = m_gsp_ptr->noStrata-2; Stm > -1; Stm--){//with 4 strata, start at stratum "2" (which is the third one -0 ,1,2)
+// 		XAbove = XAbove + calculateLight(cellAbundances[Stm+1], angle, abundanceNeighbour[Stm+1], m_gsp_ptr->strataHeight[Stm+1]); //here the function does not actually calculate light, but shade
+// 		if (XAbove < m_gsp_ptr->lightThreshMedium * (1-m_shading)){
+// 			m_LightR[Stm] = RHigh;
+// 		} else if (XAbove < m_gsp_ptr->lightThreshLow * (1-m_shading)){
+// 			m_LightR[Stm] = RMedium;
+// 		} else{
+// 			m_LightR[Stm] = RLow;
+// 		}
+// 	}
+// } 
+
+
+// In this version of the function I am just deleting the influence of m_shading otherwise it is the original function
+// void Cell::updateLight(const std::vector<int>& abundanceNeighbour, const int angle){
+// 	assert(m_shading >= 0.0 && m_shading <= 1.0);
+// 	assert(abundanceNeighbour.size() == m_gsp_ptr->noStrata);
+// 	assert(m_gsp_ptr->strataHeight.size() == m_gsp_ptr->noStrata);
+// 	std::vector<int> cellAbundances = calcAbundances();
+// 	assert(cellAbundances.size() == m_gsp_ptr->noStrata);
+	
+// 	/* Work down the strata calculating */
+// 	int XAbove = 0;
+// 	m_LightR[m_gsp_ptr->noStrata-1] = RHigh;
+// 	for (int Stm = m_gsp_ptr->noStrata-2; Stm > -1; Stm--){//with 4 strata, start at stratum "2" (which is the third one -0 ,1,2)
+// 		XAbove = XAbove + calculateLight(cellAbundances[Stm+1], angle, abundanceNeighbour[Stm+1], m_gsp_ptr->strataHeight[Stm+1]); //here the function does not actually calculate light, but shade
+// 		if (XAbove < m_gsp_ptr->lightThreshMedium){
+// 			m_LightR[Stm] = RHigh;
+// 		} else if (XAbove < m_gsp_ptr->lightThreshLow){
+// 			m_LightR[Stm] = RMedium;
+// 		} else{
+// 			m_LightR[Stm] = RLow;
+// 		}
+// 	}
+// } 
+
+// // in this version of the function I have deleted the m_shading variable. So the abundance above is dierctly compared to the thesholds set in the control file.
+// // Added architectural shading as well 
 void Cell::updateLight(const std::vector<int>& abundanceNeighbour, const int angle){
-	assert(m_shading >= 0.0 && m_shading <= 1.0);
 	assert(abundanceNeighbour.size() == m_gsp_ptr->noStrata);
 	assert(m_gsp_ptr->strataHeight.size() == m_gsp_ptr->noStrata);
 	std::vector<int> cellAbundances = calcAbundances();
@@ -176,25 +231,57 @@ void Cell::updateLight(const std::vector<int>& abundanceNeighbour, const int ang
 	
 	/* Work down the strata calculating */
 	int XAbove = 0;
-	m_LightR[m_gsp_ptr->noStrata-1] = RHigh;
-	for (int Stm = m_gsp_ptr->noStrata-2; Stm > -1; Stm--){//with 4 strata, start at stratum "2" (which is the third one -0 ,1,2)
+	// m_LightR[m_gsp_ptr->noStrata-1] = RHigh;
+
+	double Filter_Abundance;
+	// Here add that depending on the shading in the cell we adapt the "abundance" of the filter 
+	// Constants for readability and to avoid repeated calculations
+	const double ONE_THIRD = 1.0 / 3.0;
+	const double TWO_THIRDS = 2.0 / 3.0;
+	const double EPSILON = 1e-6; // Small value for floating-point comparison
+
+	// Adapt the "abundance" of the filter based on the shading in the cell
+	if (std::fabs(m_shading - 0) < EPSILON) {
+		Filter_Abundance = 0;
+	} else if (std::fabs(m_shading - ONE_THIRD) < EPSILON) {
+		Filter_Abundance = m_gsp_ptr->lightThreshMedium;
+	} else if (std::fabs(m_shading - TWO_THIRDS) < EPSILON) {
+		Filter_Abundance = m_gsp_ptr->lightThreshLow;
+	} else if (std::fabs(m_shading - 1) < EPSILON) {
+		Filter_Abundance = m_gsp_ptr->lightThreshMedium + m_gsp_ptr->lightThreshLow;
+	} else if (0 < m_shading && m_shading < ONE_THIRD) {
+		Filter_Abundance = m_shading * (m_gsp_ptr->lightThreshMedium / ONE_THIRD);
+	} else if (ONE_THIRD < m_shading && m_shading < TWO_THIRDS) {
+		Filter_Abundance = m_gsp_ptr->lightThreshMedium + (m_shading - ONE_THIRD) * ((m_gsp_ptr->lightThreshLow - m_gsp_ptr->lightThreshMedium) / ONE_THIRD);
+	} else if (TWO_THIRDS < m_shading && m_shading < 1) {
+		Filter_Abundance = m_gsp_ptr->lightThreshLow + (m_shading - TWO_THIRDS) * (m_gsp_ptr->lightThreshMedium / ONE_THIRD);
+	} else {
+		throw std::runtime_error("Error: architectural shading value is not between [0;1]");
+	}
+
+	XAbove = XAbove + Filter_Abundance;
+
+	for (int Stm = m_gsp_ptr->noStrata-1; Stm > -1; Stm--){
 		XAbove = XAbove + calculateLight(cellAbundances[Stm+1], angle, abundanceNeighbour[Stm+1], m_gsp_ptr->strataHeight[Stm+1]); //here the function does not actually calculate light, but shade
-		if (XAbove < m_gsp_ptr->lightThreshMedium * (1-m_shading)){
+		
+		if (XAbove < m_gsp_ptr->lightThreshMedium ){
 			m_LightR[Stm] = RHigh;
-		} else if (XAbove < m_gsp_ptr->lightThreshLow * (1-m_shading)){
+		} else if (XAbove < m_gsp_ptr->lightThreshLow){
 			m_LightR[Stm] = RMedium;
 		} else{
 			m_LightR[Stm] = RLow;
 		}
 	}
-} 
+}
 
+// when do Neighbor is deactivated the angle is 90 which means that x is 0 the ny is 1 and lightNeighbour is 0
 int Cell::calculateLight(const int lightAbove, const int angle, const int lightNeighbour, const int height){
 	assert(m_shading >= 0.0 && m_shading <= 1.0);
 	assert(angle > 0 && angle <= 90);
 	assert(lightAbove >= 0 && lightNeighbour >= 0);
 	float x = std::min(1.0, height/100.0 * 1.0/tan(static_cast<float>(angle) * M_PI / 180.0));
 	float y = 1.0-x;
+
 	return static_cast<int> (lightNeighbour * x + lightAbove * y);
 } 
 
@@ -206,5 +293,14 @@ std::vector<int> Cell::calcAbundances(){
 			stProfile[st] += m_funcGroups[fg].getStratAbund(st);
 		}
 	}
-	return stProfile;;
+	return stProfile;
+}
+
+std::vector<int> Cell::calcAbundances_per_PFG(int fg){
+	std::vector< int > stProfile(m_gsp_ptr->noStrata, 0);
+	// for (int fg=0; fg < m_funcGroups.size(); fg++){
+		for (unsigned st=0; st<stProfile.size(); st++){
+			stProfile[st] += m_funcGroups[fg].getStratAbund_LW(st);
+		}
+	return stProfile;
 }

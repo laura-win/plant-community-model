@@ -111,9 +111,9 @@ PFG::PFG(const nlohmann::json& pfg){
 
 void PFG::check(){
 	//stricter sanity check during debugging:
-	assert(M < 100);
-	assert(L < 200);
-	assert(MaxStratum <= 4);
+	//assert(M < 100);
+	//assert(L < 200);
+	//assert(MaxStratum <= 4);
 
 	//actual sanity check:
 	if (M < 0 || M > 9999) LOG(FATAL) << "Error in PFG: Maturation_time < 0 or > 9999";

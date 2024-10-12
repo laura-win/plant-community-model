@@ -114,21 +114,31 @@ std::cout << "Plant model version " << VERSION << std::endl;
   LOG(INFO) << SECTIONBREAK << "CREATE PLANT MODEL";
   PlantModel Plantmodel(WD+input_file, "", fix_RNG);
 
+  Plantmodel.deleteIfExists("biomass_stratum.csv");
+
   Plantmodel.initialize(5);
-  Plantmodel.saveAll(0);
+  // Plantmodel.saveAll(0);
+  // Plantmodel.saveAll_strata(0, "");
+  Plantmodel.appendCsv(0);
+  
 
   if (config.simulDuration == 0){ LOG(INFO) << "Warning: model only initialized, not running, because simulDuration == 0"; return 0; }
   else LOG(INFO) << SECTIONBREAK << "RUN MODEL";
 
   for(int tplus1=1; tplus1< config.simulDuration; ++tplus1){
     Plantmodel.TPlusOne_JJ();
-    LOG(INFO) << "SAVING";
-    Plantmodel.saveAll(tplus1);
+    LOG(INFO) << "SAVING Year " << tplus1;
+    // Plantmodel.saveAll(tplus1);
+    // Plantmodel.saveAll_strata(tplus1, "");
+    Plantmodel.appendCsv(tplus1);
+
   }
 
+
+
   //............outputs............
-  LOG(INFO) << SECTIONBREAK << "COMBINE OUTPUT FILES";
- //combine function required
+  // LOG(INFO) << SECTIONBREAK << "COMBINE OUTPUT FILES";
+  //combine function required - in my case I no longer need that
 
   //............end............
   LOG(INFO) << SECTIONBREAK << "*************Finished.************";

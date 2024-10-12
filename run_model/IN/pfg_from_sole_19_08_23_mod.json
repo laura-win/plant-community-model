@@ -1,0 +1,814 @@
+{
+	"Ajugachamaepitys":{
+
+		"Name": "Ajugachamaepitys",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, false, true],[false, false, true],[false, false, true],[false, false, true]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 5
+},
+	"Brachiariamutica":{
+
+		"Name": "Brachiariamutica",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, true, false],[false, true, false],[false, true, false],[false, true, false]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 91
+},
+	"Brizamaxima":{
+
+		"Name": "Brizamaxima",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, false, true],[false, false, true],[false, false, true],[false, false, true]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 25
+},
+	"Dactylisglomerata":{
+
+		"Name": "Dactylisglomerata",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, true, false],[false, true, false],[false, true, false],[false, true, false]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 71
+},
+	"Dioscoreacommunis":{
+
+		"Name": "Dioscoreacommunis",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, true, false],[false, true, false],[false, true, false],[false, true, false]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 30
+},
+	"Galiumaparine":{
+
+		"Name": "Galiumaparine",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, false, true],[false, false, true],[false, false, true],[false, false, true]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 10
+},
+	"Hederahelix":{
+
+		"Name": "Hederahelix",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true, false, false],[true, false, false],[true, false, false],[true, false, false]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 16
+},
+	"Limoniumvulgare":{
+
+		"Name": "Limoniumvulgare",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, false, true],[false, false, true],[false, false, true],[false, false, true]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 30
+},
+	"Loliumperenne":{
+
+		"Name": "Loliumperenne",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, false, true],[false, false, true],[false, false, true],[false, false, true]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 59
+},
+	"Lupinusalbus":{
+
+		"Name": "Lupinusalbus",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, false, true],[false, false, true],[false, false, true],[false, false, true]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 25
+},
+	"Neriumoleander":{
+
+		"Name": "Neriumoleander",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, false, true],[false, false, true],[false, false, true],[false, false, true]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 41
+},
+	"Ophrysapifera":{
+
+		"Name": "Ophrysapifera",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, false, true],[false, false, true],[false, false, true],[false, false, true]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 5
+},
+	"Pancratiummaritimum":{
+
+		"Name": "Pancratiummaritimum",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, true, false],[false, true, false],[false, true, false],[false, true, false]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 25
+},
+	"Paspalumdilatatum":{
+
+		"Name": "Paspalumdilatatum",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, true, false],[false, true, false],[false, true, false],[false, true, false]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 15
+},
+	"Poaannua":{
+
+		"Name": "Poaannua",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, false, true],[false, false, true],[false, false, true],[false, false, true]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 19
+},
+	"Poabulbosa":{
+
+		"Name": "Poabulbosa",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, false, true],[false, false, true],[false, false, true],[false, false, true]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 20
+},
+	"Poatrivialis":{
+
+		"Name": "Poatrivialis",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, true, false],[false, true, false],[false, true, false],[false, true, false]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 30
+},
+	"Rumexmaritimus":{
+
+		"Name": "Rumexmaritimus",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, false, true],[false, false, true],[false, false, true],[false, false, true]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 30
+},
+	"Saccharumravennae":{
+
+		"Name": "Saccharumravennae",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, false, true],[false, false, true],[false, false, true],[false, false, true]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 36
+},
+	"Sanguisorbaminor":{
+
+		"Name": "Sanguisorbaminor",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, false, true],[false, false, true],[false, false, true],[false, false, true]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 61
+},
+	"Sherardiaarvensis":{
+
+		"Name": "Sherardiaarvensis",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, false, true],[false, false, true],[false, false, true],[false, false, true]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 12
+},
+	"Stellariamedia":{
+
+		"Name": "Stellariamedia",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, true, false],[false, true, false],[false, true, false],[false, true, false]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 30
+},
+	"Taraxacumcampylodes":{
+
+		"Name": "Taraxacumcampylodes",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true, false, false],[true, false, false],[true, false, false],[true, false, false]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 58
+},
+	"Tragopogonporrifolius":{
+
+		"Name": "Tragopogonporrifolius",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, true, false],[false, true, false],[false, true, false],[false, true, false]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 25
+},
+	"Trifoliumarvense":{
+
+		"Name": "Trifoliumarvense",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, false, true],[false, false, true],[false, false, true],[false, false, true]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 5
+},
+	"Veronicaarvensis":{
+
+		"Name": "Veronicaarvensis",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, false, true],[false, false, true],[false, false, true],[false, false, true]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 5
+},
+	"Viciasativa":{
+
+		"Name": "Viciasativa",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, false, true],[false, false, true],[false, false, true],[false, false, true]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 30
+},
+	"Vulpiafasciculata":{
+
+		"Name": "Vulpiafasciculata",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 3,
+
+		"Max_Abund": "High",
+
+		"ImmSize": 1.0,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000],
+
+		"PoolL": [0,5],
+
+		"PotentialFecundity": 1,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[false, false, true],[false, false, true],[false, false, true],[false, false, true]],
+
+		"SoilTol": ["roof"],
+		"DepthReq": 5
+}
+}

@@ -30,7 +30,7 @@ FetchContent_Declare(
   googletest
   GIT_REPOSITORY https://github.com/google/googletest.git
   GIT_TAG        f6f920d2ba09f3951af59045cd31c42e95bf127a 
-  OVERRIDE_FIND_PACKAGE
+  #OVERRIDE_FIND_PACKAGE
 )
 FetchContent_MakeAvailable(googletest)
 

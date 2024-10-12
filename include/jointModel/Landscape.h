@@ -82,6 +82,9 @@ class Landscape{
 	 * \brief Constructor with set of keys
 	 * \details creates a Landscape object with a set of keys. The keys are checked for correct range, and values are set to 
 	 * default values (e.g. 0 for int, "" for string) 
+	 * LW: this is because val_T creates a default-initialized instance of the type val_T
+	 * and In C++, the default initialization for built-in types (like int, float, char, etc.) results in zero initialization. 
+	 * So, if val_T is an int, val_T() will be 0. If val_T is a float, val_T() will be 0.0, and so on.
 	 * \param keys the coordinates, usually formatted as "(x,y,z)"
 	 */
 	Landscape (std::vector<std::string> keys){
@@ -250,6 +253,7 @@ class Landscape{
 		if (!o.good()) LOG(FATAL) << "could not open file " << filename;
 		o << std::setw(4) << j << std::endl;
 	}
+
 	
 	//ignore these functions. used for template specialization.
 	const unsigned getNoVals() const { 
@@ -259,12 +263,24 @@ class Landscape{
 	void insertValue(const std::string& cell, const std::string& inner, double value){
 		LOG(FATAL) << "tried calling insertValue function, but this function is only for std::maps";
 	}
+	// // by LW
+	// void insertValue(const std::string& cell, const std::string& inner, std:vector<double> values){
+	// 	LOG(FATAL) << "tried calling insertValue function, but this function is only for std::maps";
+	// }
 	void replaceValue(const std::string& cell,const std::string& inner, double value){
 		LOG(FATAL) << "tried calling replaceValue function, but this function is only for std::maps";
 	}
+	// // by LW
+	// void replaceValue(const std::string& cell,const std::string& inner, std:vector<double> values){
+	// 	LOG(FATAL) << "tried calling replaceValue function, but this function is only for std::maps";
+	// }
 	void addElement(Landscape<std::string> &other, const std::string& name){
 		LOG(FATAL) << "tried calling addElement function, but this function is only for std::maps";
 	}
+	// // by LW
+	// void addElement(Landscape<std::string> &other, const std::string& name){
+	// 	LOG(FATAL) << "tried calling addElement function, but this function is only for std::maps";
+	// }
 
 
 	private:
@@ -379,6 +395,26 @@ inline void Landscape<std::map<std::string, double>>::insertValue(const std::str
 	}
 	m_values[cell][inner] = value;
 }
+
+// /**
+//  * \brief insert value to inner map element
+//  * \details access and modify the value of one of the std::map elements in a cell. 
+//  * \param cell which grid cell to acesss
+//  * \param inner which inner element to access
+//  * \param inner which inner element to access
+//  * \param value element that shuold be added to inner map
+//  */
+// template<>
+// inline void Landscape<std::map<std::string, std::vector<double>>>::insertValue(const std::string& cell, const std::string& inner, std::vector<double> values){
+// 	assert(m_values.size()!= 0);
+// 	if (!m_values.contains(cell)) {
+// 		LOG(FATAL) << "cell " << cell << " does not exist";
+// 	}
+// 	if (!m_values[cell].contains(inner)) {
+// 		LOG(FATAL) << "error when inserting inner map element to a landscape<map>: key " << inner << " does not exist";
+// 	}
+// 	m_values[cell][inner] = values;
+// }
 
 /**
  * \brief replace inner map element

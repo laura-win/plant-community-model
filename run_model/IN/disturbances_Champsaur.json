@@ -1,0 +1,257 @@
+{
+	"C1":{
+		"Name": "C1",
+        "Immature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        },
+        "Mature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        }
+    },
+    "C2":{
+		"Name": "C2",
+        "Immature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        },
+        "Mature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        }
+    },
+    "C3":{
+		"Name": "C3",
+        "Immature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        },
+        "Mature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        }
+    },
+    "C4":{
+		"Name": "C4",
+        "Immature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        },
+        "Mature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        }
+    },
+    "H1":{
+		"Name": "H1",
+        "Immature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        },
+        "Mature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        }
+    },
+    "H2":{
+		"Name": "H2",
+        "Immature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        },
+        "Mature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        }
+    },
+    "H3":{
+		"Name": "H3",
+        "Immature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        },
+        "Mature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        }
+    },
+    "H4":{
+		"Name": "H4",
+        "Immature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        },
+        "Mature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        }
+    },
+    "H5":{
+		"Name": "H5",
+        "Immature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        },
+        "Mature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        }
+    },
+    "H6":{
+		"Name": "H6",
+        "Immature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        },
+        "Mature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        }
+    },
+    "P1":{
+		"Name": "P1",
+        "Immature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        },
+        "Mature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        }
+    },
+    "P2":{
+		"Name": "P2",
+        "Immature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        },
+        "Mature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        }
+    },
+    "P3":{
+		"Name": "P3",
+        "Immature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        },
+        "Mature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        }
+    },
+    "P4":{
+		"Name": "P4",
+        "Immature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        },
+        "Mature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        }
+    },
+    "P5":{
+		"Name": "P5",
+        "Immature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        },
+        "Mature": {
+            "fire": {
+                "SeedKill": 0.0,
+                "PropResprout": 0.0,
+                "PropKilled": 0.0
+            }
+        }
+    }
+}
