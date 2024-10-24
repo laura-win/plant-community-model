@@ -296,7 +296,7 @@ int FuncGroup::getStratAbund(int stratum) const{
 	return static_cast<int> (getCount(youngest, oldest) * m_FGparams_ptr->LightShadeFactor);
 }
 
-
+// Light Shade Factor is not taken into account- this function is used for outputting the abundance per stratum in the csv files
 int FuncGroup::getStratAbund_LW(int stratum) const{
 	assert(stratum >= 0);
 	if (stratum > m_FGparams_ptr->MaxStratum ) return 0;
@@ -423,7 +423,7 @@ int FuncGroup::getMatTime(bool affected_by_env){
 int FuncGroup::doRecruitment(int seeds, const GSP_PLANTS* const gsp, const Resource& R0, const bool affected_by_env){
 	assert(seeds >= 0);
 	if (affected_by_env) return 0;
-	// do recruitment only if abundance in stratum 0 is <  max abund * (1 + ImmSize)
+	// do recruitment only if abundance of the PFG in the whole cell is <  max abund * (1 + ImmSize)
 	const std::vector<int> abunds{gsp->maxAbundLow,gsp->maxAbundMedium, gsp->maxAbundHigh};
 	if(getCount() >= ((1+ m_FGparams_ptr->ImmSize) * abunds[static_cast<int>(m_FGparams_ptr->MaxA)-1])) return 0;
 
