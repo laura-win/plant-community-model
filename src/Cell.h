@@ -96,7 +96,7 @@ class Cell{
 	 * \param shade percentage of shading in this cell
 	 * \param depth soil depth in this cell
 	 * \param commSize : vector of size 4, containing abundance, min and max year 
-	 * of each cohort, and the number of cohorts (same for all PFGs)
+	 * of each cohort, and the number of cohorts (same for all PFGs), this is used during initialization of the Cell objects. It does not contain cohorts but it is used to create the FuncGroup objects.
 	 * \param poolSize : seeds in the active seed pool
 	 */
 	Cell(const GSP_PLANTS* const gsp_plants, const PFGDefs* pfgs, const double shade, const int depth, const std::vector<int>& commSize, const int poolSize);

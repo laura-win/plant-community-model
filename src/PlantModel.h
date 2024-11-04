@@ -66,7 +66,7 @@ typedef Inputs<GSP_PLANTS, Data_PLANTS> Inputs_P;
  * 1) the dispersal and succession models
  * 2) seed maps
  * 3) functions to query data fom the other models and to invoke succession and dispersal
- * \note during construction the model will place 10 seeds of each PFG in each cell
+ * \note during construction the model will place 100 seeds of each PFG in each cell
  * 
  * \warning: seeds from regional model may be inserted twice (dispersal and inside Cell::germinateandRecruit). to check
  */

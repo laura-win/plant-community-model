@@ -129,6 +129,7 @@ void PFGDefs::createPFGs(const string& pathtodefs){
 			LOG(WARNING) << e.what();
 		 	LOG(FATAL) << "error in PFG definition" << pfg.at("Name") << ". Check your json file.";
 		}
+		std::cout << "Name" << pfg.at("Name") << "ID" << m_PFGs.size();
 	}
 	ifs.close();
 }

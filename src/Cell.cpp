@@ -128,6 +128,7 @@ std::map<std::string, int> Cell::DoSuccession(const std::map<std::string, int>& 
 		//m_funcGroups should become a map. until then it stays ugly.
 		for (auto foo : seeds_in){
 			std::string fg = foo.first;
+			
 			m_funcGroups.at(countme).germinateAndRecruit(m_gsp_ptr, seeds_in.at(fg), m_LightR.at(0), m_EnvUnsuitability[countme]);
 			countme++;
 		} 

@@ -425,11 +425,17 @@ int FuncGroup::doRecruitment(int seeds, const GSP_PLANTS* const gsp, const Resou
 	if (affected_by_env) return 0;
 	// do recruitment only if abundance of the PFG in the whole cell is <  max abund * (1 + ImmSize)
 	const std::vector<int> abunds{gsp->maxAbundLow,gsp->maxAbundMedium, gsp->maxAbundHigh};
+	std::cout << " " << m_FGparams_ptr->name << " "<< m_FGparams_ptr->ImmSize << " " << m_FGparams_ptr->MaxA << std::endl;
+
 	if(getCount() >= ((1+ m_FGparams_ptr->ImmSize) * abunds[static_cast<int>(m_FGparams_ptr->MaxA)-1])) return 0;
 
 	else {
+		std::cout << "New count before the seeds have been added " << getCount() << std::endl;
+		std::cout << "The seeds variable itself " << seeds << std::endl;
 		addCohort( static_cast<int>(seeds), 0, 0);
+		std::cout << "New count after the seeds have been added " << getCount() << std::endl;
 		return seeds;
+
 	}
 }
 

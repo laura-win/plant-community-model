@@ -137,4 +137,8 @@ void PFG::check(){
 		if (LightTolerance[i].size() != Resource::Rcount) LOG(FATAL) << "Error in PFG: LightTolerance should be given for each light level, but is in stage" << std::to_string(i) << "not of size " + std::to_string(static_cast<int>(Resource::Rcount));
 	}
 
+	std::cout << "MaxA" << MaxA << std::endl;
+	std::cout << "ImmSize" << ImmSize << std::endl;
+
+
 }

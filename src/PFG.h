@@ -95,7 +95,7 @@ class PFG{
 	std::vector<int> Strata;/*!< age at which PFG changes stratum */
 
 	/* Propagule biology */
-	std::vector<int> PoolL; /*!< Seed Pool Life Spans; for active and for dormant pool  */
+	std::vector<int> PoolL; /*!< Seed Pool Life Spans; for dormant and for active pool  */
 	// bool m_InnateDorm;   /*!< Do FG seeds have Innate dormancy properties */
 	int potentialFecundity; /*!< Potential Fecundity of mature plants */
 
