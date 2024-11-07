@@ -109,7 +109,7 @@ std::cout << "Plant model version " << VERSION << std::endl;
   LOG(INFO) << SECTIONBREAK << SECTIONBREAK << SECTIONBREAK;
 
   //............model............
-  GSP_BASE config{WD+input_file};
+  GSP_BASE config{WD+input_file}; // contains simulation duration and the years to save
 
   LOG(INFO) << SECTIONBREAK << "CREATE PLANT MODEL";
   PlantModel Plantmodel(WD+input_file, "", fix_RNG);
@@ -119,18 +119,23 @@ std::cout << "Plant model version " << VERSION << std::endl;
   Plantmodel.initialize(5);
   // Plantmodel.saveAll(0);
   // Plantmodel.saveAll_strata(0, "");
-  Plantmodel.appendCsv(0);
+  //Plantmodel.appendCsv(0);
   
 
   if (config.simulDuration == 0){ LOG(INFO) << "Warning: model only initialized, not running, because simulDuration == 0"; return 0; }
   else LOG(INFO) << SECTIONBREAK << "RUN MODEL";
 
+  LOG(INFO) << "Starting with the year 1" << std::endl; // checking
   for(int tplus1=1; tplus1< config.simulDuration; ++tplus1){
     Plantmodel.TPlusOne_JJ();
-    LOG(INFO) << "SAVING Year " << tplus1;
     // Plantmodel.saveAll(tplus1);
     // Plantmodel.saveAll_strata(tplus1, "");
     Plantmodel.appendCsv(tplus1);
+    LOG(INFO) << SECTIONBREAK << SECTIONBREAK << SECTIONBREAK; // checking
+    LOG(INFO) << "Above was the output for year " << tplus1; // checking
+    //LOG(INFO) << "SAVING Year " << tplus1;
+    std::cout << "Continue with the next year " << tplus1+1 << std::endl; // checking
+    LOG(INFO) << SECTIONBREAK << SECTIONBREAK << SECTIONBREAK; // checking
 
   }
 

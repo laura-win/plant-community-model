@@ -66,7 +66,14 @@ FuncGroup::FuncGroup(const PFG* pfg, const PFGDisturbances* disturbance, const s
 			int r = dis(RNGs::mersenne);
 			r = dis(RNGs::mersenne);
 			m_cohorts.reserve(1);
-			m_cohorts.push_back(Cohort{r, cohortSize[1], cohortSize[2]});
+			m_cohorts.push_back(Cohort{r, cohortSize[1], cohortSize[2]}); // when we check the abundance of the new plants, for the 0 year old ones it will be: ImmSize*r and for the 1 year old ones also if maturity is > 1, otherwise abundance will be r*1, the getCount() will give us the sum. 
+
+			std::cout << "We are at the end of the FuncGroup::FuncGroup constructor" << std::endl; //checking
+			std::cout << "Looking at PFG: " << pfg->name << std::endl; //checking
+			std::cout << "Cohort size (r) of the new cohort that was added: " << r << "; Age Ay: " << cohortSize[1] << "; Age Ao: "<< cohortSize[2] << std::endl; //checking
+			std::cout << "ImmSize is " << m_FGparams_ptr->ImmSize << std::endl; //checking
+			std::cout << "abdundance with getCount is " << getCount() << std::endl; //checking
+			std::cout << "check if abdundance with getCount is calculated as I think as r*2*ImmSize=  " << r*2*m_FGparams_ptr->ImmSize << "  (this is only true if maturity is not 1, otherwise getCount should be r*1+r*ImmSize)" <<  std::endl; //checking
 }
 
 FuncGroup::FuncGroup(const PFG* pfg, const PFGDisturbances* disturbance, const std::vector<int>& cohortSize, const int poolSize,
@@ -116,8 +123,10 @@ void FuncGroup::germinateAndRecruit(
 	/* 4. Recruitment */
 	// if (!gsp->doesLightInteraction) doRecruitment(AvailSeeds, gsp, R0, affected_by_env);
 	// else{
+	std::cout << "The Light Condition is: " << R0 << " and the light tolerance of the PFG in stratum 0 is: " <<  m_FGparams_ptr->LightTolerance[LifeStage::Germinant].at(R0) << std::endl; // checking
 		if (m_FGparams_ptr->LightTolerance[LifeStage::Germinant].at(R0)){
 			doRecruitment(GerminRate, gsp, R0, affected_by_env);
+			std::cout << "We are in FuncGroup::germinateAndRecruit after FuncGroup::doRecruitment() and the getCount() is: " << getCount() << std::endl; //checking"
 		} else{} //die
 	// }  
 	// 5. age inactive seeds
@@ -425,15 +434,38 @@ int FuncGroup::doRecruitment(int seeds, const GSP_PLANTS* const gsp, const Resou
 	if (affected_by_env) return 0;
 	// do recruitment only if abundance of the PFG in the whole cell is <  max abund * (1 + ImmSize)
 	const std::vector<int> abunds{gsp->maxAbundLow,gsp->maxAbundMedium, gsp->maxAbundHigh};
-	std::cout << " " << m_FGparams_ptr->name << " "<< m_FGparams_ptr->ImmSize << " " << m_FGparams_ptr->MaxA << std::endl;
 
+	std::cout << "->" << std::endl; //checking
+	std::cout << "We are in FuncGroup::doRecruitment" << std::endl; //checking
+	std::cout << "Name of the PFG: " << m_FGparams_ptr->name << "; ImmSize: "<< m_FGparams_ptr->ImmSize << "; MaxAbund " << m_FGparams_ptr->MaxA << std::endl; //checking
+
+
+	if(getCount() >= ((1+ m_FGparams_ptr->ImmSize) * abunds[static_cast<int>(m_FGparams_ptr->MaxA)-1])){ //checking
+		std::cout << "The getCount() is > than the max abund * (1 + ImmSize) and No seeds of this PFG can germinate" << std::endl; //checking
+		std::cout << "The getCount() is: " << getCount() << std::endl; //checking
+		std::cout << "The max threshold is: " << ((1+ m_FGparams_ptr->ImmSize) * abunds[static_cast<int>(m_FGparams_ptr->MaxA)-1]) << std::endl; //checking
+		std::cout << "The number of seeds would have been " << seeds << std::endl; //checking
+		std::cout << "   ### Next PFG ###   " << std::endl; //checking
+	};	
 	if(getCount() >= ((1+ m_FGparams_ptr->ImmSize) * abunds[static_cast<int>(m_FGparams_ptr->MaxA)-1])) return 0;
 
 	else {
-		std::cout << "New count before the seeds have been added " << getCount() << std::endl;
-		std::cout << "The seeds variable itself " << seeds << std::endl;
+		
+		std::cout << "The getCount() is < than the max abund * (1 + ImmSize) and seeds of this PFG can germinate" << std::endl; //checking
+		int getCountbeforeSuccession = getCount(); //checking
+		std::cout << "getCount() before the seeds have been added " << getCountbeforeSuccession << std::endl; //checking
+		std::cout << "The seeds variable itself " << seeds << std::endl; //checking
+
 		addCohort( static_cast<int>(seeds), 0, 0);
-		std::cout << "New count after the seeds have been added " << getCount() << std::endl;
+
+		std::cout << "getCount() after the seeds have been added " << getCount() << std::endl; //checking
+		int expectedCount = static_cast<int>(getCountbeforeSuccession + m_FGparams_ptr->ImmSize * seeds); //checking
+		bool doIUnderstandGetCount = (expectedCount == getCount()); //checking
+		std::cout << "Check if it is the same as getCountbefore + ImmSize * seeds: " << (doIUnderstandGetCount ? "True" : "False") << std::endl; //checking
+		std::cout << "The Csize of the new Cohort is exactly seeds but when we calculate getCount() we have to account for the Immature Size of the PFGs" << std::endl; //checking
+		std::cout << "CSize of the new cohort at position [0], should be the same as seeds, CSize:  " << m_cohorts[0].CSize << " and seeds: " << seeds << std::endl; //checking
+		std::cout << "   ### Next PFG ###   " << std::endl; //checking
+		
 		return seeds;
 
 	}

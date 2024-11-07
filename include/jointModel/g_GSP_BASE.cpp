@@ -39,7 +39,8 @@
 #include "easylogging++.h"
 /** @endcond */
 
-GSP_BASE::GSP_BASE(): simulDuration(0){
+// constructor initialization list
+GSP_BASE::GSP_BASE(): simulDuration(0){ // m_saveYears will be default initialized (empty)
 }
 
 GSP_BASE::GSP_BASE(const std::string& configFile){
@@ -52,7 +53,7 @@ GSP_BASE::GSP_BASE(const std::string& configFile){
 
   try {
     m_saveYears = j["SaveYears"].get<std::vector<int>>();
-    std::sort(m_saveYears.begin(), m_saveYears.end());
+    std::sort(m_saveYears.begin(), m_saveYears.end()); // sort in ascending order
   } catch(...) {
     LOG(WARNING) << "Problem in SaveYears. Saving only last year of simulation run";
     m_saveYears.emplace_back(simulDuration);

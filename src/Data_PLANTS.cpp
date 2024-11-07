@@ -65,7 +65,7 @@ Data_PLANTS::Data_PLANTS(const std::string& paramSimulFile, const GSP_PLANTS& gs
   LOG(INFO) << "--Functional Group Definitions";
   //----------------------------------------------------------------------------------------
 
-  PFGDefinitions = PFGDefs();
+  PFGDefinitions = PFGDefs(); // initalization with dummy PFGs, will be overridden later
   std::string pfg_string;
   std::string disturbance_string  ="";
   try{
@@ -186,13 +186,14 @@ void Data_PLANTS::checkContent(const GSP_PLANTS& gsp) const {
 
   LOG(INFO) << "***data checks for plant model done.";
 }
-
+// check that the Landscapes from the input have the same size as the keyList (mask)
 bool Data_PLANTS::checkKeys(const GSP_PLANTS& gsp) const{
   if (gsp.doesShadingPercentages && (shading.getTotncell() != keyList.getKeys().size())) return false; 
   if (gsp.doesSoilDepth && (soilDepth.getTotncell() != keyList.getKeys().size())) return false;
   if (gsp.doesSoilClass && (soilClass.getTotncell() != keyList.getKeys().size())) return false;
   if (gsp.doesDisturbance && (management.getTotncell() != keyList.getKeys().size())) return false;
 
+// check that in all Landscapes each key is only present once
   for (const auto& key : keyList.getKeys()){
     if (keyList.count(key) != 1) return false;
     if (gsp.doesShadingPercentages && shading.count(key) != 1) return false;

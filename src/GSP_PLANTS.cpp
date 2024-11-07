@@ -181,7 +181,7 @@ void GSP_PLANTS::checkContent() const{
   if (maxAbundMedium > maxAbundHigh)LOG(FATAL) << "Error in GSP:  Parameter MAX_ABUND_MEDIUM must be inferior or equal to MAX_ABUND_HIGH!";
   if (maxAbundHigh <= 0)            LOG(FATAL) << "Error in GSP:  Parameter MAX_ABUND_HIGH must be superior to 0!";
 
-  if (doesPlantDispersal & (seedInput <= 0))      LOG(FATAL) << "Error in GSP:  Parameter SEEDING_INPUT must be superior to 0!";
+  if (doesPlantDispersal & (seedInput <= 0))      LOG(FATAL) << "Error in GSP:  Parameter SEEDING_INPUT must be superior to 0!"; 
   //if (doesShading){
     if (lightThreshLow <= 0)      LOG(FATAL) << "Error in GSP:  Parameter LIGHT_THRESH_LOW must be superior to 0!";
     if (lightThreshMedium <= 0)   LOG(FATAL) << "Error in GSP:  Parameter LIGHT_THRESH_MEDIUM must be superior to 0!";

@@ -55,6 +55,7 @@ If not, see <https://www.gnu.org/licenses/>. */
  * by an integer representing the abundance of each age.
  * For example, a cohort defined by (100, 2, 4) contains 300 individuals aged
  * from 2 to 4 years.
+ * When calculating the abundance of a PFG in a cell the ImmSize will then be important too. 
  * \note JJ: not sure this way of storing information saves much memory (only if 
  * demography is quite homogenous, i.e. abundance of several age classes is the same);
  * but it increases computation time - see comment in FuncGroup.h

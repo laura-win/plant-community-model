@@ -154,6 +154,11 @@ class Cell{
 	// */
 	// int getPFGabund_stratum(const int pfg);
 
+/*! 
+	* \brief getter function for the shading in the cell 
+	*/
+	double getShadingInCell();
+
 
 //==============================================================================
 	private:

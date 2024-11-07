@@ -118,7 +118,7 @@ class Data_BASE{
   
   private:
   /**
-   * \brief check input for errors
+   * \brief checks input and saving directories
    * \details This function checks the input for errors. It is called by the constructor.
    * Uses the global simulation parameters to check for inconsistencies. In this (base) class, this makes no sense,
    * but derived classes may e.g. check if a submodule is turned on or off before checking the submodule-specific parameters

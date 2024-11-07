@@ -71,7 +71,7 @@ Data_BASE::Data_BASE(const std::string& paramSimulFile, const GSP_BASE& gsp){
   catch(nlohmann::json::out_of_range) {   
      LOG(FATAL) <<"MaskFile not found"; 
   }
-  checkContent(gsp);
+  checkContent(gsp); // does not use the gsp object, but will leave in for now becasue it is a virtual method and derived classes may use the GSP_BASE class
 }
 
 
@@ -84,9 +84,9 @@ void Data_BASE::checkContent(const GSP_BASE& gsp) const{
     //std::filesystem::create_directory(savingDir);
 
     if (std::filesystem::exists(savingDir)) {
-        std::cout << "Directory exists.\n";
+        std::cout << "Saving Directory exists.\n";
     } else {
-        std::cout << "Directory does not exist.\n";
+        std::cout << "Saving Directory does not exist.\n";
     }
 
     try {
@@ -102,6 +102,6 @@ void Data_BASE::checkContent(const GSP_BASE& gsp) const{
 }
 
 
-bool Data_BASE::checkKeys(const GSP_BASE& config) const{
+bool Data_BASE::checkKeys(const GSP_BASE& config) const{ // no actual checks, this is a placeholder for derived classes
     return true;
 }

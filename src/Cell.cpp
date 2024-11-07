@@ -67,8 +67,11 @@ void Cell::CreateHabSuit(bool killExisting, std::string_view soil){
 	assert(m_funcGroups.size()>0);
 	m_EnvSuitRefVal = UpdateEnvSuitRefVal();
 	for (auto i = 0; i< m_funcGroups.size(); ++i){
+
+		std::cout << "Looking at PFG: " << m_funcGroups[i].getName() << std::endl; //checking
 		bool suitable = (!m_gsp_ptr->doesSoilDepth || m_funcGroups[i].checkSoilDepth(m_depth)) &&
 			(!m_gsp_ptr->doesSoilClass || m_funcGroups[i].checkSoilClass(soil));
+		std::cout << "Suitable: " << suitable << std::endl; //checking	
 		m_EnvUnsuitability[i] = !suitable;
 
 		if(killExisting && !suitable){
@@ -116,9 +119,18 @@ std::map<std::string, int> Cell::DoSuccession(const std::map<std::string, int>& 
 			m_funcGroups.at(fg).die(m_LightR);
 			}	
 
+		
+		
 		// 2. Age cohorts and legions
+		std::cout << "We are in Cell::DoSuccession before aging on the FuncGroup is called and now we let the plants age" << std::endl; //checking
+		std::cout << "the getCount() before and after aging can differ, can increase because some plants get mature" << std::endl; //checking;
+		std::cout << "the getCount() before and after aging can differ, can decrease because some plants die of old age" << std::endl; //checking;
 		for (unsigned fg = 0; fg<noFG; fg++){
-			m_funcGroups.at(fg).age();}
+			std::cout << "For PFG:" << m_funcGroups.at(fg).getName() << std::endl; //checking
+			std::cout << "the getCount() of the PFG before aging " << m_funcGroups.at(fg).getCount() << std::endl; //checking
+			m_funcGroups.at(fg).age();
+			std::cout << "the getCount() of the PFG after aging " << m_funcGroups.at(fg).getCount() << std::endl; //checking
+			}
 
 		// 3. Recalculate the environment
 		updateLight(neighbour, m_gsp_ptr->lightAngle);
@@ -128,6 +140,11 @@ std::map<std::string, int> Cell::DoSuccession(const std::map<std::string, int>& 
 		//m_funcGroups should become a map. until then it stays ugly.
 		for (auto foo : seeds_in){
 			std::string fg = foo.first;
+			
+			std::cout << "###################################################" << std::endl; //checking
+			std::cout << "We are in still in Cell::DoSuccession before germinateAndRecruit on FuncGroup is called" << std::endl; //checking
+			std::cout << "*******************Looking at PFG: " << fg << std::endl; //checking
+			std::cout << "the getCount before Recruitment is " << m_funcGroups.at(countme).getCount() << std::endl; //checking
 			
 			m_funcGroups.at(countme).germinateAndRecruit(m_gsp_ptr, seeds_in.at(fg), m_LightR.at(0), m_EnvUnsuitability[countme]);
 			countme++;
@@ -158,6 +175,12 @@ int Cell::getPFGabund(const int pfg) {
 // 	assert(m_funcGroups.size()>0 && pfg < m_funcGroups.size());
 // 	return(m_funcGroups.at(pfg).getStratAbund_LW());
 // }
+
+
+double Cell::getShadingInCell() {
+	return(m_shading);
+}
+
 
 //==============================================================================
 //private

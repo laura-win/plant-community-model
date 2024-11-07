@@ -96,10 +96,14 @@ class PlantModel{
 	 */
 	void TPlusOne_JJ();
 
+
 	/**
 	 * \brief create inputs for plant model
-	 * \details Wrapper function to create habitat suitability and disturbance maps
-	 * Conceptually converts a Landscape<soils> and a landscape <effectsize> into a landscape<habitat suitability> and a landscape<disturbance>
+	 * \details Wrapper function to create habitat suitability and disturbance "maps". Habitat suitability is not saved in a map bur for every cell object 
+	 * there is a vector across the FuncGroups, indicating Unsuitability. 
+	 * I do not understand the description below, there are no new Landscape objects created here. What is created are std::vector<bool> m_EnvUnsuitability and std::map<std::string, double> m_disturbances
+	 * which are members of the Cell class.
+	 * Conceptually converts a Landscape<soils> and a landscape <effectsize> into a landscape<habitat suitability> and a landscape<disturbance>?
 	 * \param soils soil class map
 	 * \param disturbance map with the effect size of each disturbance (e.g. "mouse: 0.5, fire: 2")
 	 * \param init is this function used during initialization?

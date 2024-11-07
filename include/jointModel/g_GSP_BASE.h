@@ -38,7 +38,7 @@
  * \date 2023
  */
 
-#ifndef GSPB_H
+#ifndef GSPB_H // include guard to check if the header has already been included
 #define GSPB_H
 
 /** @cond */

@@ -58,7 +58,7 @@ std::string def_WD= DEFAULT_WD;
 //public
 
 PlantModel::PlantModel(const std::string& inputFile, const std::string& logConfig, bool FixRNG){
-	GSP_PLANTS config{inputFile};
+	GSP_PLANTS config{inputFile}; // instance of the PSP_PLANTS class named config
 	Data_PLANTS data{inputFile, config};
 	m_plantInputs_ptr = new const Inputs_P(config, data);
 
@@ -72,7 +72,7 @@ PlantModel::PlantModel(const std::string& inputFile, const std::string& logConfi
 	std::string WD = def_WD;
 
 	assert(m_plantInputs_ptr);
-	std::vector<std::string> keys = m_plantInputs_ptr->data.keyList.getKeys();
+	std::vector<std::string> keys = m_plantInputs_ptr->data.keyList.getKeys(); // keyList is a member of the Data_BASE class, it is a Landscape created form the mask file
 	assert(m_plantInputs_ptr->checkKeys());
 	assert(m_plantInputs_ptr->config.noStrata != 0); //checks that GSP wasn't default-constructed
 
@@ -91,6 +91,7 @@ PlantModel::PlantModel(const std::string& inputFile, const std::string& logConfi
 	LOG(INFO) << "--create data structures";
 
 	// if submodels are switched on, their variables get zero-d. Otherwise they are default-intialized(empty, not 0).
+	// LW: I do not see where this empty case would be created? 
 	if (m_plantInputs_ptr->config.doesPlantDispersal){
 		for (int i = 0; i< RegionalModel.size(); i++){
 			m_SeedMap.emplace(RegionalModel.at(i), Landscape<int>(keys));
@@ -103,19 +104,34 @@ PlantModel::PlantModel(const std::string& inputFile, const std::string& logConfi
 		double shading = m_plantInputs_ptr->config.doesShadingPercentages ? m_plantInputs_ptr->data.shading.at(*it) : 0.0;
 		int depth = m_plantInputs_ptr->config.doesSoilDepth ? m_plantInputs_ptr->data.soilDepth.at(*it) : 0;
 
+				std::cout << "####################" << std::endl; //checking
+				std::cout << "We are at the in the PlantModel::PlantModel constructor and now we are creating all Cell objects, we are currecntly at the cell: " << *it << std::endl; //checking
 				cellModels.emplace(*it, new Cell(&m_plantInputs_ptr->config, 
 					&m_plantInputs_ptr->data.PFGDefinitions, shading, depth,
 					std::vector<int>{100,0,1,1}, 10));
 	}
 
 	m_cells = Landscape <Cell*> (cellModels);
+
+	std::cout << "####################" << std::endl; //checking
+	std::cout << "We are at the very end of the PlantModel constructor" << std::endl; //checking
+	std::cout << "getPFGabund:" << std::endl; //checking
+	for (auto it = m_cells.begin(); it != m_cells.end(); ++it) { //checking
+    	std::cout << "We are looking at cell" << it->first << std::endl; //checking
+  
+		std::vector<std::string> pfgNames = m_plantInputs_ptr->data.PFGDefinitions.getNames(); //checking
+		for (size_t i = 0; i < m_plantInputs_ptr->data.PFGDefinitions.getNames().size(); ++i) { //checking
+			std::cout << "We are looking at PFG " << pfgNames[i] << std::endl; //checking
+			std::cout << "getPFGabund is " << it->second->getPFGabund(i) << std::endl; //checking
+		}	//checking
+	} //checking
 }
 
 //--------------------------------------------------------------------------
 
 void PlantModel::initialize(int years){
 	assert(years>=0);
-
+	// using the ternary operator to check if the submodels are activated, if not use default constrcutor for Landscape -> 0s 
 	const Landscape<std::string>& HabSuitMap = m_plantInputs_ptr->config.doesSoilClass? 
 		m_plantInputs_ptr->data.soilClass : Landscape<std::string>(m_plantInputs_ptr->data.keyList.getKeys());
     const Landscape<std::map<std::string, double>>& DisturbanceMap =  m_plantInputs_ptr->config.doesDisturbance?
@@ -126,9 +142,11 @@ void PlantModel::initialize(int years){
 	for (int i =0; i< years; i++){
 		LOG(DEBUG) << "year: " << i;
 		TPlusOne_JJ();
+		LOG(INFO) << SECTIONBREAK << SECTIONBREAK << SECTIONBREAK; //checking
 	}
 	LOG(DEBUG) << "done.";
 }
+
 
 
 void PlantModel::TPlusOne_JJ(){
@@ -168,6 +186,7 @@ void PlantModel::TPlusOne_JJ(){
 
 //--------------------------------------------------------------------------
 
+
 void PlantModel::createInputMaps(const Landscape<std::string>& soils, const Landscape<std::map<std::string, double>>& disturbance, bool init){
 	LOG(INFO) << "Creating habitat suitability";
 	if (m_plantInputs_ptr->config.doesSoilClass) {
@@ -176,6 +195,7 @@ void PlantModel::createInputMaps(const Landscape<std::string>& soils, const Land
 			cell.second->CreateHabSuit(init, soils.at(cell.first));}; //at initialization it will killExisting plants in !suitable cells
 	} else {
 		for (auto cell: m_cells) {
+			std::cout << "We are in cell: " << cell.first << std::endl; //checking
 			cell.second->CreateHabSuit(init);};
 	}
 	if (m_plantInputs_ptr->config.doesDisturbance){
@@ -313,6 +333,7 @@ void PlantModel::appendCsv(int year){
     else {
         LOG(DEBUG) << "Year not in saveYears, not appending data to CSV";
     }
+	std::cout << "Used my appendCsv() function for year " << year << std::endl; //checking
 }
 
 void PlantModel::deleteIfExists(std::string fileName) {
@@ -349,13 +370,41 @@ void PlantModel::DoSuccession(std::string cell, const std::vector<int>& neighbou
 		for(auto it = m_SeedMap.begin(); it != m_SeedMap.end(); ++it){
 			std::string fg = it->first;
 			seeds_in.insert(std::pair<std::string, int>(fg, it->second.at(cell)));
+
+		// Print the keys and values of the SeedMap landscape
+		std::cout << "###################################################" << std::endl; //checking
+		std::cout << "We are in PlantModel::DoSuccession" "****************************************************************************for the cell " << cell << " with a shading value of: " <<  m_cells.at(cell)->getShadingInCell() << std::endl; //checking
+		std::cout << "We just have inserted the seeds from SeedMap which are: " << it->second.at(cell) << " into seeds_in which is a map<fg,seeds> for the PFG: "<< fg << std::endl; //checking
+		std::cout << "If this not the first timestep then count of SeedMap for the cells will be roughly 100 (from region) + count of last timestep" << std::endl; //checking
+		std::cout << "the seed rain from the region happens in PlantModel::disperse() at the end of PlantModel::TPlusOne_JJ() of the last timestep" << std::endl; //checking
+
 		}
+
+		std::cout << "We are still in PlantModel::DoSuccession in the same cell before Cell::DoSuccession is called:" << std::endl; //checking
+		for (size_t i = 0; i < m_plantInputs_ptr->data.PFGDefinitions.size(); ++i) { //checking
+        	std::cout << "PFG " << i << ", which is " << m_plantInputs_ptr->data.PFGDefinitions.getNames()[i] << " getPFGabund() before Cell::DoSuccession: " << m_cells.at(cell)->getPFGabund(i) << std::endl; //checking
+			std::cout << "In the fist initialization step this should be the same as getPFGabund() at the end of the PlantModel ctor." << std::endl; //checking
+			std::cout << "Otherwise it should be the same as getPFGabund after Cell::DoSuccession of the last timestep" << std::endl; //checking
+			std::cout << "### Next PFG ###" << std::endl; //checking			
+		} //checking
 
 		std::map<std::string, int> seeds_out = m_cells.at(cell)-> DoSuccession(seeds_in, neighbour);
 		//convert back:
 		for (auto it = m_SeedMap.begin(); it != m_SeedMap.end(); ++it){
 			it->second.setValue(cell, seeds_out.at(it->first));
 		}
+
+		std::cout << std::endl; //checking
+		for (size_t i = 0; i < m_plantInputs_ptr->data.PFGDefinitions.size(); ++i) { //checking
+        	std::cout << "PFG " << i << " abundance with getPFGabund after Cell::DoSuccession: " << m_cells.at(cell)->getPFGabund(i) << std::endl; //checking
+    	} //checking
+
+		// Print the keys and values of the SeedMap landscape
+		std::cout << "We are back in the DoSuccession function of PlantModel" << std::endl; //checking
+    	std::cout << "SeedMap for cell " << cell << " after DoSuccession:" << std::endl; //checking
+    	for (auto it = m_SeedMap.begin(); it != m_SeedMap.end(); ++it){ //checking
+        	std::cout << "Functional Group: " << it->first << ", Seed Count: " << it->second.at(cell) << std::endl; //checking
+    	} //checking
 
 }
 

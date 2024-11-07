@@ -117,7 +117,7 @@ class Landscape{
 		if (!f.good()) LOG(FATAL) << "the file " << file << " cannot be opened. Please check!";
 		nlohmann::json j = nlohmann::json::parse(f);
 
-  		for (const auto& [key, value] : j.items()) {
+  		for (const auto& [key, value] : j.items()) { // iterate over the key value pairs in the json object
     		if (value.is_array() && value.size() == 1) {
 				m_values[key] = value[0];
 			} else {
@@ -185,6 +185,7 @@ class Landscape{
 	/* std::map functions  ----------------------*/
 	/*-------------------------------------------*/
 
+	// The auto keyword allows the compiler to deduce the return type of these functions based on the return expression
 	auto begin(){return m_values.begin();}
 	auto end(){return m_values.end();}
 	auto cbegin() const {return m_values.begin();}
@@ -200,6 +201,7 @@ class Landscape{
 	/* Get or change values----------------------*/
 	/*-------------------------------------------*/
 
+	// converts the internal std::map (m_values) of the Landscape object into a JSON object and returns it
 	const nlohmann::json get_json() const{
 		assert(m_values.size()!= 0);
 		nlohmann::json j;
@@ -231,6 +233,8 @@ class Landscape{
 		m_values.at(cell) = value;
 	}
 
+
+	// sets all values in the m_values map to the specified value.
 	void fillWith(val_T value){
 		assert(m_values.size()!= 0);
 		for (auto& x : m_values) {
@@ -256,6 +260,7 @@ class Landscape{
 
 	
 	//ignore these functions. used for template specialization.
+	// These functions are placeholders intended for template specialization. They are not meant to be called directly in the general Landscape class template. Instead, they are intended to be specialized for specific types of val_T.
 	const unsigned getNoVals() const { 
 		assert(m_values.size()!= 0);
 		return (getTotncell());
@@ -385,6 +390,7 @@ class Landscape{
  * \param value element that shuold be added to inner map
  */
 template<>
+// inline, meaning the compiler may choose to insert the function's code directly at the call site to optimize performance.
 inline void Landscape<std::map<std::string, double>>::insertValue(const std::string& cell, const std::string& inner, double value){
 	assert(m_values.size()!= 0);
 	if (!m_values.contains(cell)) {

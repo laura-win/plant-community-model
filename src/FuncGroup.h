@@ -391,5 +391,6 @@ class FuncGroup{
 	const PFG* m_FGparams_ptr; 	/*!< FG parameters */
 	const PFGDisturbances* m_FGdist_ptr; /*!< FG disturbance parameters */
 	int m_abundLimit; /*!maximum abundance that this pfg can reach (determined by PFG:maxAbund class and GSP)*/
+	int getCountbeforeSuccession; /*!< number of individuals before succession, just for DEBUGGING */ //checking
 };
 #endif //FUNCGROUP
