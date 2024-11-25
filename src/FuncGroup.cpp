@@ -123,10 +123,11 @@ void FuncGroup::germinateAndRecruit(
 	/* 4. Recruitment */
 	// if (!gsp->doesLightInteraction) doRecruitment(AvailSeeds, gsp, R0, affected_by_env);
 	// else{
-	std::cout << "The Light Condition is: " << R0 << " and the light tolerance of the PFG in stratum 0 is: " <<  m_FGparams_ptr->LightTolerance[LifeStage::Germinant].at(R0) << std::endl; // checking
+	std::cout << "The Light Condition is: " << R0 << " in stratum 0 and light tolerance of the PFG in stratum 0 is: " <<  m_FGparams_ptr->LightTolerance[LifeStage::Germinant].at(R0) << std::endl; // checking
 		if (m_FGparams_ptr->LightTolerance[LifeStage::Germinant].at(R0)){
 			doRecruitment(GerminRate, gsp, R0, affected_by_env);
-			std::cout << "We are in FuncGroup::germinateAndRecruit after FuncGroup::doRecruitment() and the getCount() is: " << getCount() << std::endl; //checking"
+			std::cout << "We are in FuncGroup::germinateAndRecruit after FuncGroup::doRecruitment()" << std::endl; //checking"
+			std::cout << "********************************************************************** the getCount after Recruitment is " << getCount() << std::endl; //checking"
 		} else{} //die
 	// }  
 	// 5. age inactive seeds
@@ -201,7 +202,9 @@ void FuncGroup::die(const std::vector<Resource>& light){
 					co++;
 					}
 			} else{  //no survival
+				// std::cout << "We are in FuncGroup::die right before FuncGroup::removeCohort() and the getCount() is: " << getCount() << std::endl; //checking
 				removeCohort(ayTemp, std::min(aoTemp, m_FGparams_ptr->Strata[st+1]-1));
+				// std::cout << "We are in FuncGroup::die after FuncGroup::removeCohort() and the getCount() is: " << getCount() << std::endl; //checking
 			}
 		} else{  /* If there are both immatures and matures plants in this cohort */
 			splitCohort(co, m_FGparams_ptr->M -1);
@@ -301,6 +304,13 @@ int FuncGroup::getStratAbund(int stratum) const{
 	const std::vector<int>& Strata {m_FGparams_ptr->Strata};
 	int youngest = Strata[stratum];
 	int oldest;
+
+	// make sure that the function does not overestimate the abundnace of PFGs that skip a stratum 	
+	// Check if Strata[stratum] == Strata[stratum + 1], modification by LW 
+    if (Strata[stratum] == Strata[stratum + 1]) { // modification by LW 
+       return 0;	// modification by LW
+    }	
+
 	if (stratum == m_FGparams_ptr->MaxStratum) oldest = m_FGparams_ptr->L; else oldest = Strata[stratum+1] - 1;
 	return static_cast<int> (getCount(youngest, oldest) * m_FGparams_ptr->LightShadeFactor);
 }
@@ -313,6 +323,13 @@ int FuncGroup::getStratAbund_LW(int stratum) const{
 	const std::vector<int>& Strata {m_FGparams_ptr->Strata};
 	int youngest = Strata[stratum];
 	int oldest;
+
+	// make sure that the function does not overestimate the abundnace of PFGs that skip a stratum
+	// Check if Strata[stratum] == Strata[stratum + 1], modification by LW 
+    if (Strata[stratum] == Strata[stratum + 1]) { // modification by LW 
+       return 0;	// modification by LW
+    }	
+
 	if (stratum == m_FGparams_ptr->MaxStratum) oldest = m_FGparams_ptr->L; else oldest = Strata[stratum+1] - 1;
 	return static_cast<int> (getCount(youngest, oldest));
 }
@@ -387,46 +404,6 @@ int FuncGroup::getMatTime(bool affected_by_env){
 	else {return m_FGparams_ptr->M;} 					// not affected by environment
 }
 
-// in this function I have added that for the building the light consumption value stops at a specific carrying capacity. 
-// int FuncGroup::doRecruitment(int seeds, const GSP_PLANTS* const gsp, const Resource& R0, const bool affected_by_env){
-// 	assert(seeds >= 0);
-// 	if (affected_by_env) return 0;
-// 	// do recruitment only if abundance in stratum 0 is <  max abund * (1 + ImmSize)
-// 	const std::vector<int> abunds{gsp->maxAbundLow,gsp->maxAbundMedium, gsp->maxAbundHigh};
-// 	if(getName() != "building" && getStratAbund(0) >= ((1+ m_FGparams_ptr->ImmSize) * abunds[static_cast<int>(m_FGparams_ptr->MaxA)-1])) return 0;
-
-// 	// add a while loop, while the getcount for for building is below car. pac. add cohorts. 
-
-// 	// added next line with Viky
-// 	// not use getStratAbund() becasue this way I can only check for one stratum but I need all the strata that are above a pfg
-// 	// so that means for full shade plants I need all light consumption that is above > stratum 0
-// 	// and for the half shade plants I need all light consumption that is above > stratum 1
-// 	// first try of with getCount(0, 299)
-// 	// add a for loop to add cohorts until the getStratAbund(4) is reached.
-// 	if(getName() == "building"){ 
-// 		while (getCount(0, 299) < (abunds[static_cast<int>(m_FGparams_ptr->MaxA)-1]))
-// 		{
-// 			addCohort( static_cast<int>(seeds), 0, 0);
-// 		}
-// 	}
-
-// 	if(getName() == "building" && getCount(0, 299) >= (abunds[static_cast<int>(m_FGparams_ptr->MaxA)-1])){ 
-// 				return 0;
-// 		}
-
-// 	// for a half shade building it has to be: x > MedThreshold && x < LowThreshold
-// 	// for a full shade building it has to be: >= LowThreshold
-// 	// a no shade building is not needed. 
-// 	// currently also the most upper startum with building is hardcoded to 4. 
-
-// 	if (getName() != "building"){
-// 		addCohort( static_cast<int>(seeds), 0, 0);
-// 		return seeds;
-// 	}
-
-// 	return 0; 
-// }
-
 
 // Version in which the getStratum was exchanged for getCount
 int FuncGroup::doRecruitment(int seeds, const GSP_PLANTS* const gsp, const Resource& R0, const bool affected_by_env){
@@ -470,6 +447,48 @@ int FuncGroup::doRecruitment(int seeds, const GSP_PLANTS* const gsp, const Resou
 
 	}
 }
+
+
+// Backup of the doRecruitment function
+// in this function I have added that for the building the light consumption value stops at a specific carrying capacity. 
+// int FuncGroup::doRecruitment(int seeds, const GSP_PLANTS* const gsp, const Resource& R0, const bool affected_by_env){
+// 	assert(seeds >= 0);
+// 	if (affected_by_env) return 0;
+// 	// do recruitment only if abundance in stratum 0 is <  max abund * (1 + ImmSize)
+// 	const std::vector<int> abunds{gsp->maxAbundLow,gsp->maxAbundMedium, gsp->maxAbundHigh};
+// 	if(getName() != "building" && getStratAbund(0) >= ((1+ m_FGparams_ptr->ImmSize) * abunds[static_cast<int>(m_FGparams_ptr->MaxA)-1])) return 0;
+
+// 	// add a while loop, while the getcount for for building is below car. pac. add cohorts. 
+
+// 	// added next line with Viky
+// 	// not use getStratAbund() becasue this way I can only check for one stratum but I need all the strata that are above a pfg
+// 	// so that means for full shade plants I need all light consumption that is above > stratum 0
+// 	// and for the half shade plants I need all light consumption that is above > stratum 1
+// 	// first try of with getCount(0, 299)
+// 	// add a for loop to add cohorts until the getStratAbund(4) is reached.
+// 	if(getName() == "building"){ 
+// 		while (getCount(0, 299) < (abunds[static_cast<int>(m_FGparams_ptr->MaxA)-1]))
+// 		{
+// 			addCohort( static_cast<int>(seeds), 0, 0);
+// 		}
+// 	}
+
+// 	if(getName() == "building" && getCount(0, 299) >= (abunds[static_cast<int>(m_FGparams_ptr->MaxA)-1])){ 
+// 				return 0;
+// 		}
+
+// 	// for a half shade building it has to be: x > MedThreshold && x < LowThreshold
+// 	// for a full shade building it has to be: >= LowThreshold
+// 	// a no shade building is not needed. 
+// 	// currently also the most upper startum with building is hardcoded to 4. 
+
+// 	if (getName() != "building"){
+// 		addCohort( static_cast<int>(seeds), 0, 0);
+// 		return seeds;
+// 	}
+
+// 	return 0; 
+// }
 
 // This is a backup of the function
 // int FuncGroup::doRecruitment(int seeds, const GSP_PLANTS* const gsp, const Resource& R0, const bool affected_by_env){

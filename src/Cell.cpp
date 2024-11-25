@@ -106,45 +106,95 @@ std::map<std::string, int> Cell::DoSuccession(const std::map<std::string, int>& 
 
 	if (noFG > 0){
 		// 0. Apply disturbances
+		std::cout << "########################################################################################################################################### Check if PFGs are disturbed" << std::endl; //checking
 		if (m_gsp_ptr->doesDisturbance){
 			for (unsigned fg = 0; fg<noFG; fg++){
 				m_funcGroups.at(fg).beDisturbed(m_disturbances);}
 		}
 
 		// 1. Kill plants which cannot tolerate current light availability
+
+		std::cout << "########################################################################################################################################### Check Survival in Light" << std::endl; //checking
+		std::cout << "The light condition in each stratum is (this is the light condition from the last timestep or High in the initialization step 0)" << std::endl; //checking
+		for (size_t stratum = 0; stratum < m_LightR.size(); ++stratum) { // checking
+			std::cout << "Light value for stratum " << stratum << ": " << m_LightR.at(stratum) << std::endl; // checking
+			switch (m_LightR.at(stratum)) {
+				case RLow:
+					std::cout << "Low light in this stratum" << std::endl;
+					break;
+				case RMedium:
+					std::cout << "Medium light in this stratum" << std::endl;
+					break;
+				case RHigh:
+					std::cout << "High light in this stratum" << std::endl;
+					break;
+				default:
+					std::cout << "Unknown light in this stratum" << std::endl;
+					break;
+			}
+		} // checking
+
 		for (unsigned fg =0; fg<noFG; fg++){
 			// for (const auto& element : m_LightR) {
     		// 	std::cout << element << " ";
 			// }
+
+			// if this is different than some cohorts have died 	
+			
+			std::cout << "We are in Cell::DoSuccessionm before check die (light); for " << m_funcGroups.at(fg).getName() << " getCount() is " << m_funcGroups.at(fg).getCount() << std::endl; //checking
+			std::cout << "getStratAbund_LW:" << std::endl; //checking
+			for (int stratum = 0; stratum < m_gsp_ptr->noStrata; ++stratum) { //checking
+    			std::cout << "Stratum " << stratum << ": Abundance = " << m_funcGroups.at(fg).getStratAbund_LW(stratum) << std::endl; //checking
+			} //checking	
+			
+			std::cout << "the size of m_LightR is: " << m_LightR.size() << std::endl; //checking
 			m_funcGroups.at(fg).die(m_LightR);
-			}	
+
+			std::cout << "after the check dying (light); for "<< m_funcGroups.at(fg).getName() << " getCount() is " << m_funcGroups.at(fg).getCount() << std::endl; //checking
+			std::cout << "####" << std::endl; //checking
+
+		}	
 
 		
 		
 		// 2. Age cohorts and legions
+
+		std::cout << "########################################################################################################################################### Check Abundance Before and after Aging" << std::endl; //checking
 		std::cout << "We are in Cell::DoSuccession before aging on the FuncGroup is called and now we let the plants age" << std::endl; //checking
-		std::cout << "the getCount() before and after aging can differ, can increase because some plants get mature" << std::endl; //checking;
-		std::cout << "the getCount() before and after aging can differ, can decrease because some plants die of old age" << std::endl; //checking;
+		std::cout << "the getCount() before and after aging can differ: can increase because some plants get mature and an decrease because some plants die of old age" << std::endl; //checking;
 		for (unsigned fg = 0; fg<noFG; fg++){
-			std::cout << "For PFG:" << m_funcGroups.at(fg).getName() << std::endl; //checking
+			std::cout << "For PFG: " << m_funcGroups.at(fg).getName() << std::endl; //checking
 			std::cout << "the getCount() of the PFG before aging " << m_funcGroups.at(fg).getCount() << std::endl; //checking
 			m_funcGroups.at(fg).age();
 			std::cout << "the getCount() of the PFG after aging " << m_funcGroups.at(fg).getCount() << std::endl; //checking
 			}
 
 		// 3. Recalculate the environment
+
+		std::cout << "neighbor is: [";    // checking
+			for (size_t i = 0; i < neighbour.size(); ++i) { // checking
+				std::cout << neighbour[i]; // checking
+				if (i < neighbour.size() - 1) { // checking
+					std::cout << ", "; // checking	
+				} // checking
+			} // checking
+		std::cout << "] and light angle is: " << m_gsp_ptr->lightAngle << std::endl; // checking
+		
 		updateLight(neighbour, m_gsp_ptr->lightAngle);
 
+		std::cout << "################################################### After Aging the Light Availability has been updated." << std::endl; //checking
+		
 		// 4. Calculate germination and recruitment
+
 		int countme = 0;
 		//m_funcGroups should become a map. until then it stays ugly.
+		std::cout << "########################################################################################################################################### Germination" << std::endl; //checking
+		std::cout << "We are in still in Cell::DoSuccession before germinateAndRecruit on FuncGroup is called" << std::endl; //checking
 		for (auto foo : seeds_in){
 			std::string fg = foo.first;
 			
-			std::cout << "###################################################" << std::endl; //checking
-			std::cout << "We are in still in Cell::DoSuccession before germinateAndRecruit on FuncGroup is called" << std::endl; //checking
-			std::cout << "*******************Looking at PFG: " << fg << std::endl; //checking
-			std::cout << "the getCount before Recruitment is " << m_funcGroups.at(countme).getCount() << std::endl; //checking
+			std::cout << "++++++++++++++++++++ Looking at PFG: " << fg << std::endl; //checking
+			std::cout << "********************************************************************** the getCount before Recruitment is " << m_funcGroups.at(countme).getCount() << std::endl; //checking
 			
 			m_funcGroups.at(countme).germinateAndRecruit(m_gsp_ptr, seeds_in.at(fg), m_LightR.at(0), m_EnvUnsuitability[countme]);
 			countme++;
@@ -258,6 +308,7 @@ void Cell::updateLight(const std::vector<int>& abundanceNeighbour, const int ang
 	// m_LightR[m_gsp_ptr->noStrata-1] = RHigh;
 
 	double Filter_Abundance;
+
 	// Here add that depending on the shading in the cell we adapt the "abundance" of the filter 
 	// Constants for readability and to avoid repeated calculations
 	const double ONE_THIRD = 1.0 / 3.0;
@@ -283,17 +334,47 @@ void Cell::updateLight(const std::vector<int>& abundanceNeighbour, const int ang
 		throw std::runtime_error("Error: architectural shading value is not between [0;1]");
 	}
 
+	std::cout << "################################################################################################################## Update the Light Condition in each Stratum after the cohorts have been aged" << std::endl; //checking
+	std::cout << "The Filter Abundance calculated from m_shading is " << Filter_Abundance << std::endl; //checking
+	std::cout << "XAbove before the architectural shading is added is " << XAbove << std::endl; //checking
+	
 	XAbove = XAbove + Filter_Abundance;
+	
+	std::cout << "XAbove after the architectural shading is added is " << XAbove << std::endl; //checking
+	std::cout << "The light threshold medium is " << m_gsp_ptr->lightThreshMedium << std::endl; //checking
+	std::cout << "The light threshold low is " << m_gsp_ptr->lightThreshLow << std::endl; //checking
 
 	for (int Stm = m_gsp_ptr->noStrata-1; Stm > -1; Stm--){
+		//if (m_gsp_ptr->doesNeighbourinfluence){ // modification by LW 
+		std::cout << "m_gsp_ptr->noStrata: " << m_gsp_ptr->noStrata << std::endl; //checking
+		std::cout << "Stm: " << Stm << std::endl; //checking
+		std::cout << "cellAbundances[7]: " << cellAbundances[7] << std::endl; //checking
+		std::cout << "cellAbundances[6]: " << cellAbundances[6] << std::endl; //checking
+		std::cout << "cellAbundances[5]: " << cellAbundances[5] << std::endl; //checking
+		std::cout << "cellAbundances[4]: " << cellAbundances[4] << std::endl; //checking
+		std::cout << "cellAbundances[3]: " << cellAbundances[3] << std::endl; //checking
+		std::cout << "cellAbundances[2]: " << cellAbundances[2] << std::endl; //checking
+		std::cout << "cellAbundances[1]: " << cellAbundances[1] << std::endl; //checking
+		std::cout << "cellAbundances[0]: " << cellAbundances[0] << std::endl; //checking
+		std::cout << "cellAbundances[Stm+1]: " << cellAbundances[Stm+1] << std::endl; //checking
+		std::cout << "angle: " << angle << std::endl; //checking
+		std::cout << "abundanceNeighbour[Stm]: " << abundanceNeighbour[Stm] << std::endl; //checking
+		std::cout << "abundanceNeighbour[Stm+1]: " << abundanceNeighbour[Stm+1] << std::endl; //checking
+		std::cout << "m_gsp_ptr->strataHeight[Stm+1]: " << m_gsp_ptr->strataHeight[Stm+1] << std::endl; //checking
+		//std::cout << cellAbundances[Stm+1] << ";" << angle << ";"  << abundanceNeighbour[Stm+1] << ";"  << m_gsp_ptr->strataHeight[Stm+1] << ";"  << std::endl; //checking
 		XAbove = XAbove + calculateLight(cellAbundances[Stm+1], angle, abundanceNeighbour[Stm+1], m_gsp_ptr->strataHeight[Stm+1]); //here the function does not actually calculate light, but shade
+		//} //  modification by LW
+		std::cout << "XAbove after the calculateLight was added account for shading by neighboring plants " << XAbove << std::endl; //checking
 		
 		if (XAbove < m_gsp_ptr->lightThreshMedium ){
 			m_LightR[Stm] = RHigh;
+			std::cout << "The light in stratum " << Stm << " is High" << std::endl; //checking
 		} else if (XAbove < m_gsp_ptr->lightThreshLow){
 			m_LightR[Stm] = RMedium;
+			std::cout << "The light in stratum " << Stm << " is Medium" << std::endl; //checking
 		} else{
 			m_LightR[Stm] = RLow;
+			std::cout << "The light in stratum " << Stm << " is Low" << std::endl; //checking
 		}
 	}
 }
@@ -303,8 +384,13 @@ int Cell::calculateLight(const int lightAbove, const int angle, const int lightN
 	assert(m_shading >= 0.0 && m_shading <= 1.0);
 	assert(angle > 0 && angle <= 90);
 	assert(lightAbove >= 0 && lightNeighbour >= 0);
+
+	std::cout << "lightAbove: " << lightAbove << ", angle: " << angle << ", lightNeighbour: " << lightNeighbour << ", height: " << height << std::endl; // checking
+
 	float x = std::min(1.0, height/100.0 * 1.0/tan(static_cast<float>(angle) * M_PI / 180.0));
 	float y = 1.0-x;
+
+	std::cout << "x: " << x << ", y: " << y << std::endl; // checking
 
 	return static_cast<int> (lightNeighbour * x + lightAbove * y);
 } 
