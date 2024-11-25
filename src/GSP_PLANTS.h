@@ -75,7 +75,7 @@ class GSP_PLANTS: public GSP_BASE{
 
     /*  global parameters*/
     int potentialFecundity; /*!< Potential Fecundity of mature plants (maximum value of seeds produced in optimal conditions) */
-    int noStrata;           /*!< Number of height strata */
+    int noStrata;           /*!< Number of height strata, thes correspond to the actual strata that can be reachedd by PFGs not inclusing the one empty stratum with 1000 on top */
     std::vector<int> strataHeight; /*!< Height of each strata */
     int maxAbundLow;        /*!< Maximum abundance or space a PFG can occupy : low value */
     int maxAbundMedium;     /*!< Maximum abundance or space a PFG can occupy : medium value */

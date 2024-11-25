@@ -204,7 +204,7 @@ class PlantModel{
 	private:
 
 	const Inputs<GSP_PLANTS, Data_PLANTS>* m_plantInputs_ptr;
-	std::map<std::string, Landscape<int>> m_SeedMap;
+	std::map<std::string, Landscape<int>> m_SeedMap; // in the Plant model constructor the values are initiated to 0. It saves: std::map<PFG names, map<cell, number of seeds>>
 	Landscape <Cell*> m_cells;
 
 

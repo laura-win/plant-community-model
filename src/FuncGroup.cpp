@@ -69,9 +69,11 @@ FuncGroup::FuncGroup(const PFG* pfg, const PFGDisturbances* disturbance, const s
 			m_cohorts.push_back(Cohort{r, cohortSize[1], cohortSize[2]}); // when we check the abundance of the new plants, for the 0 year old ones it will be: ImmSize*r and for the 1 year old ones also if maturity is > 1, otherwise abundance will be r*1, the getCount() will give us the sum. 
 
 			std::cout << "We are at the end of the FuncGroup::FuncGroup constructor" << std::endl; //checking
+			std::cout << std::endl; //checking
 			std::cout << "Looking at PFG: " << pfg->name << std::endl; //checking
 			std::cout << "Cohort size (r) of the new cohort that was added: " << r << "; Age Ay: " << cohortSize[1] << "; Age Ao: "<< cohortSize[2] << std::endl; //checking
 			std::cout << "ImmSize is " << m_FGparams_ptr->ImmSize << std::endl; //checking
+			std::cout << "Maturity is " << m_FGparams_ptr->M << std::endl; //checking
 			std::cout << "abdundance with getCount is " << getCount() << std::endl; //checking
 			std::cout << "check if abdundance with getCount is calculated as I think as r*2*ImmSize=  " << r*2*m_FGparams_ptr->ImmSize << "  (this is only true if maturity is not 1, otherwise getCount should be r*1+r*ImmSize)" <<  std::endl; //checking
 }

@@ -180,7 +180,8 @@ class FuncGroup{
 	 *
 	 *	\param Age0 : age of the youngest individuals
 	 *	\param Age1 : age of the oldest individuals
-	 * \return : the number of individuals between two ages
+	 * \return : the number of individuals between two ages. 
+	 * The int type truncates the decimal part of the number, effectively rounding down to the nearest integer.
 	 */
 	int getCount(int Age0, int Age1) const;
 
@@ -200,9 +201,8 @@ class FuncGroup{
 	 * \brief calculate the abundance in a stratum
 	 * 
 	 * \param stratum stratum on which to perform the calculation
-	 * @return This function returns the abundance of individuals. It
-	 * DOES NOT consider the relative size of mature and immature individuals 
-	 * (abundMature + abundImmature * ImmSize).
+	 * @return This function returns the abundance of individuals scaled by the shaidng factor for a specific stratum. It gives the shading effect of a specific PFG for a specific stratum. Calls Funcgroup::getCount() internally for the cohort ages that span this stratum.
+	 * on the abundnace returned by getCount() the function then multiplies the shading factor to get the shading potential of the PFG in this stratum.
 	 */
 	int getStratAbund(int stratum) const;
 
@@ -211,9 +211,7 @@ class FuncGroup{
 	 * \brief calculate the abundance in a stratum but without the light shade factor to get the actual abundance per stratum
 	 * 
 	 * \param stratum stratum on which to perform the calculation
-	 * @return This function returns the abundance of individuals. It
-	 * DOES NOT consider the relative size of mature and immature individuals 
-	 * (abundMature + abundImmature * ImmSize).
+	 * @return This function returns the abundance of individuals. 
 	 */
 	int getStratAbund_LW(int stratum) const;
 	

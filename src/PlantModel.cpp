@@ -379,12 +379,12 @@ void PlantModel::DoSuccession(std::string cell, const std::vector<int>& neighbou
 		assert(neighbour.size() == m_plantInputs_ptr->config.noStrata);
 		// seedMap format: {PFG1: {(0,0,0): 5, (0,0,1): 10...}, PFG2: {(0,0,0): 8, (0,0,1): 9...}, ...}
 		// succession model needs {(0,0,0): {PFG1: 4, PFG2: 5, ...}} -> conversion necessary
-		std::map<std::string, int> seeds_in;  //{clover: 4, grass: 5}
+		std::map<std::string, int> seeds_in;  // map<fg, seeds>. seeds_in does not contain the spatial information of what cell the seeds are in but the seeds_in is kind of a temporary varaiable that is then directly passed on to Cell::DoSuccession
 		
-		std::cout << "We are in PlantModel::DoSuccession" "****************************************************************************for the cell " << cell << " with a shading value of: " <<  m_cells.at(cell)->getShadingInCell() << std::endl; //checking
+		std::cout << "We are in PlantModel::DoSuccession" "*****************************************************************************************************************************************for the cell " << cell << " with a shading value of: " <<  m_cells.at(cell)->getShadingInCell() << std::endl; //checking
 		std::cout << "We will now insert the seeds from SeedMap into seeds_in which is a map<fg,seeds> for the PFG: "<< std::endl; //checking
-		std::cout << "If this not the first timestep then count of SeedMap for the cells will be roughly 100 (from region) + count of last timestep" << std::endl; //checking
-		std::cout << "the seed rain from the region happens in PlantModel::disperse() at the end of PlantModel::TPlusOne_JJ() of the last timestep" << std::endl; //checking
+		std::cout << "If this not the first timestep then count of SeedMap for the cells will be roughly 100 (from region) + count of last timestep." << std::endl; //checking
+		std::cout << "The seed rain from the region happens in PlantModel::disperse() at the end of PlantModel::TPlusOne_JJ() of the last timestep" << std::endl; //checking
 		for(auto it = m_SeedMap.begin(); it != m_SeedMap.end(); ++it){
 			std::string fg = it->first;
 			seeds_in.insert(std::pair<std::string, int>(fg, it->second.at(cell)));
@@ -397,6 +397,7 @@ void PlantModel::DoSuccession(std::string cell, const std::vector<int>& neighbou
 		std::cout << "We are still in PlantModel::DoSuccession in the same cell before Cell::DoSuccession is called:" << std::endl; //checking
 		std::cout << "Checking getPFGabund() before Cell::DoSuccession is called. In the fist initialization step this should be the same as getPFGabund() at the end of the PlantModel ctor." << std::endl; //checking
 		std::cout << "Otherwise it should be the same as getPFGabund after Cell::DoSuccession of the last timestep" << std::endl; //checking
+		std::cout << std::endl; //checking
 		for (size_t i = 0; i < m_plantInputs_ptr->data.PFGDefinitions.size(); ++i) { //checking
         	std::cout << "PFG " << i << ", which is " << m_plantInputs_ptr->data.PFGDefinitions.getNames()[i] << " getPFGabund() before Cell::DoSuccession: " << m_cells.at(cell)->getPFGabund(i) << std::endl; //checking
 			std::cout << "### Next PFG ###" << std::endl; //checking			
