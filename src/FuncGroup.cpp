@@ -125,7 +125,7 @@ void FuncGroup::germinateAndRecruit(
 	/* 4. Recruitment */
 	// if (!gsp->doesLightInteraction) doRecruitment(AvailSeeds, gsp, R0, affected_by_env);
 	// else{
-	std::cout << "The Light Condition is: " << R0 << " in stratum 0 and light tolerance of the PFG in stratum 0 is: " <<  m_FGparams_ptr->LightTolerance[LifeStage::Germinant].at(R0) << std::endl; // checking
+	std::cout << "The Light Condition is: " << R0 << " in stratum 0 and light tolerance for germination the PFG in stratum 0 is: " <<  m_FGparams_ptr->LightTolerance[LifeStage::Germinant].at(R0) << std::endl; // checking
 		if (m_FGparams_ptr->LightTolerance[LifeStage::Germinant].at(R0)){
 			doRecruitment(GerminRate, gsp, R0, affected_by_env);
 			std::cout << "We are in FuncGroup::germinateAndRecruit after FuncGroup::doRecruitment()" << std::endl; //checking"
