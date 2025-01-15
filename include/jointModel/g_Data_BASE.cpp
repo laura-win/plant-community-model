@@ -64,7 +64,7 @@ Data_BASE::Data_BASE(const std::string& paramSimulFile, const GSP_BASE& gsp){
   try{listPlantFunctionalGroups = j.at("listPlantFunctionalGroups");}
     catch(nlohmann::json::out_of_range) {  LOG(FATAL) << "listPlantFunctionalGroups not found";}
   
-  std::sort(listPlantFunctionalGroups.begin(), listPlantFunctionalGroups.end());
+  std::sort(listPlantFunctionalGroups.begin(), listPlantFunctionalGroups.end()); // order would be: A_1 A_2 B_1 B_2 C_1 C_2
   //----------------------------------------------------------------------------------------
   LOG(DEBUG) << "--Input Data";
   try{keyList = readFile<double>(j, "MaskFile" , inputDir);}

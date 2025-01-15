@@ -37,6 +37,9 @@ If not, see <https://www.gnu.org/licenses/>. */
 // This file includes unit tests for the class Cell. See tests/CMake file 
 // and google test documentation.
 
+// Public members of the base class remain public in the derived class.
+// Protected members of the base class remain protected in the derived class.
+// Private members of the base class remain private and are not accessible in the derived class.
 class CellTest : public ::testing::Test{
   protected: 
   Cell* c;
@@ -118,6 +121,8 @@ class CellTest : public ::testing::Test{
 PFGDefs* CellTest::pfg = nullptr;
 GSP_PLANTS* CellTest::gsp = nullptr;
 
+
+// define test cases
 TEST_F(CellTest, getPFGabund){
   bool condition = (c->getPFGabund(0) == 724 || c->getPFGabund(0) == 486);
   EXPECT_TRUE(condition) << "Initial size is not as expected ("<< c->getPFGabund(0) << "). Mersenne Twister should work on any platform, but FuncGroup calls std::uniform_int_distribution, whose implementation is platform-specific.";

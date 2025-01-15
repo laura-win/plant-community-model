@@ -49,7 +49,7 @@
  * \brief stores inputs
  * \details to be used with GSP_BASE and Data_BASE and their derived classes
  * 
- * \tparam gsp_T GSP of type GSP_BASE, or any derived class
+ * \tparam gsp_T GSP of type GSP_BASE, or any derived class (this can only be seen in PlantModel.h when Inputs_P object is instantiated)
  * \tparam data_T Data of type Data_BASE, or any derived class
  * \note this template class does not check whether types provided match (e.g. GSP_BASE and Data_ANIMAL)
  * \note one could also use gsp_BASE and data_BASE member variables, which would accept any derived type (i.e. not a template function). However,
@@ -61,6 +61,7 @@ struct Inputs{
     gsp_T config;
     data_T data;
 
+    // Constructor that initializes Inputs from a JSON file
     explicit Inputs(const std::string& inputsFile){
          LOG(DEBUG) << "Create Inputs from file " << inputsFile << ".";
         nlohmann::json j = generalFunctions::readJsonFile(inputsFile);
@@ -72,6 +73,7 @@ struct Inputs{
          LOG(DEBUG) << "***Inputs created.";
     }
 
+    // Constructor that initializes Inputs from existing config and data objects
     explicit Inputs(const gsp_T& c, const data_T& d): config(c), data(d){}
 
     bool checkKeys() const{

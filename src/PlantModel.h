@@ -48,7 +48,7 @@ If not, see <https://www.gnu.org/licenses/>. */
 #include "g_Inputs.h"
 #include "GSP_PLANTS.h"
 #include "Data_PLANTS.h"
-typedef Inputs<GSP_PLANTS, Data_PLANTS> Inputs_P;
+typedef Inputs<GSP_PLANTS, Data_PLANTS> Inputs_P; // typedef or alias for a specific instantiation of Inputs template, here specify the actual types for the template parameters during the instantiation
 
 /** @cond */
 #include <vector>
@@ -204,7 +204,7 @@ class PlantModel{
 	private:
 
 	const Inputs<GSP_PLANTS, Data_PLANTS>* m_plantInputs_ptr;
-	std::map<std::string, Landscape<int>> m_SeedMap; // in the Plant model constructor the values are initiated to 0. It saves: std::map<PFG names, map<cell, number of seeds>>
+	std::map<std::string, Landscape<int>> m_SeedMap; // in the Plant model constructor the values are initialized to 0. It saves: std::map<PFG names, map<cell, number of seeds>>
 	Landscape <Cell*> m_cells;
 
 

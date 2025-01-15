@@ -76,7 +76,7 @@ class Landscape{
 	 \details this constructor creates a landscape with spatial extent of 0 (const), so any use of this map will throw an error. 
 	 The default constructor is used when some inputs cannot be read or are not provided.
 	 */
-	Landscape() = default;
+	Landscape() = default; // members will be default-initialized
 
 	/**
 	 * \brief Constructor with set of keys
@@ -88,7 +88,7 @@ class Landscape{
 	 * \param keys the coordinates, usually formatted as "(x,y,z)"
 	 */
 	Landscape (std::vector<std::string> keys){
-  		for (const auto& key : keys) {m_values[key] = val_T();}
+  		for (const auto& key : keys) {m_values[key] = val_T();} // int() is value-initialized with 0
 		checkSize();
 		checkKeys();
 	}
@@ -442,7 +442,7 @@ inline void Landscape<std::map<std::string, double>>::replaceValue(const std::st
 }
 
 /**
- * \brief add one element to a Landscape<map>
+ * \brief add elements to a Landscape<map>
  * \details copies the values of "other" Landscape into this Landscape. Example: this Landscape may contain
  * (0,0,0): {"soilclass": "sand"}. other may have (0,0,0): "low", and "name" may be "structure". Then the result
  * of this landscape will be (0,0,0): {"soilclass": "sand", "structure": "low"}

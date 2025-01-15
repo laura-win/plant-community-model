@@ -58,9 +58,9 @@ std::string def_WD= DEFAULT_WD;
 //public
 
 PlantModel::PlantModel(const std::string& inputFile, const std::string& logConfig, bool FixRNG){
-	GSP_PLANTS config{inputFile}; // instance of the PSP_PLANTS class named config
+	GSP_PLANTS config{inputFile}; // instance of the GSP_PLANTS class named config
 	Data_PLANTS data{inputFile, config};
-	m_plantInputs_ptr = new const Inputs_P(config, data);
+	m_plantInputs_ptr = new const Inputs_P(config, data); // typedef  if the Inputs template
 
     el::Configurations conf;
 	conf  =  logConfig.empty()? el::Configurations(data.logger) : el::Configurations(logConfig);
@@ -84,7 +84,7 @@ PlantModel::PlantModel(const std::string& inputFile, const std::string& logConfi
   }
 
 	//-----------------------------------------------------------------------------
-	const std::vector<std::string>& RegionalModel= m_plantInputs_ptr->data.listPlantFunctionalGroups;
+	const std::vector<std::string>& RegionalModel= m_plantInputs_ptr->data.listPlantFunctionalGroups; // curecntly only used to get the PFG names for SeedMap
 	assert(RegionalModel.size()>0); 
 
 	LOG(DEBUG) << "no. plant FGs:" << RegionalModel.size();
@@ -94,7 +94,7 @@ PlantModel::PlantModel(const std::string& inputFile, const std::string& logConfi
 	// LW: I do not see where this empty case would be created? 
 	if (m_plantInputs_ptr->config.doesPlantDispersal){
 		for (int i = 0; i< RegionalModel.size(); i++){
-			m_SeedMap.emplace(RegionalModel.at(i), Landscape<int>(keys));
+			m_SeedMap.emplace(RegionalModel.at(i), Landscape<int>(keys)); // instantiate a Landscape object with keys and fill with 0
 		}
 	}
 
@@ -336,7 +336,7 @@ void PlantModel::appendCsv(int year){
 						// Write the specified columns to the CSV
 						file << cell->first << ";" << year << ";" << pfgName << ";";
 						// Assuming calcAbundances_per_PFG returns a single value or the specific element can be accessed here
-						file << cell->second->calcAbundances_per_PFG(i)[st] << ";" << st << std::endl;
+						file << cell->second->calcAbundances_per_PFG(i).at(st) << ";" << st << std::endl;
 					}
 			}  
 		}
@@ -385,6 +385,7 @@ void PlantModel::DoSuccession(std::string cell, const std::vector<int>& neighbou
 		std::cout << "We will now insert the seeds from SeedMap into seeds_in which is a map<fg,seeds> for the PFG: "<< std::endl; //checking
 		std::cout << "If this not the first timestep then count of SeedMap for the cells will be roughly 100 (from region) + count of last timestep." << std::endl; //checking
 		std::cout << "The seed rain from the region happens in PlantModel::disperse() at the end of PlantModel::TPlusOne_JJ() of the last timestep" << std::endl; //checking
+		
 		for(auto it = m_SeedMap.begin(); it != m_SeedMap.end(); ++it){
 			std::string fg = it->first;
 			seeds_in.insert(std::pair<std::string, int>(fg, it->second.at(cell)));
