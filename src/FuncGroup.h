@@ -43,6 +43,7 @@ If not, see <https://www.gnu.org/licenses/>. */
 #include "PropPool.h"
 #include "FGUtils.h"
 #include "Cohort.h"
+#include "VerbosePrint.h" // Include the header file
 /** @cond */
 #include <string>
 #include <vector>

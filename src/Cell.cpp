@@ -118,20 +118,20 @@ std::map<std::string, int> Cell::DoSuccession(const std::map<std::string, int>& 
 		std::cout << "The light condition in each stratum is (this is the light condition from the last timestep or High in the initialization step 0)" << std::endl; //checking
 		for (size_t stratum = 0; stratum < m_LightR.size(); ++stratum) { // checking
 			std::cout << "Light value for stratum " << stratum << ": " << m_LightR.at(stratum) << std::endl; // checking
-			switch (m_LightR.at(stratum)) {
-				case RLow:
-					std::cout << "Low light in this stratum" << std::endl;
-					break;
-				case RMedium:
-					std::cout << "Medium light in this stratum" << std::endl;
-					break;
-				case RHigh:
-					std::cout << "High light in this stratum" << std::endl;
-					break;
-				default:
-					std::cout << "Unknown light in this stratum" << std::endl;
-					break;
-			}
+			switch (m_LightR.at(stratum)) { // checking
+				case RLow: // checking
+					std::cout << "Low light in this stratum" << std::endl; // checking
+					break; // checking
+				case RMedium: // checking
+					std::cout << "Medium light in this stratum" << std::endl; // checking
+					break; // checking
+				case RHigh: // checking
+					std::cout << "High light in this stratum" << std::endl; // checking
+					break; // checking
+				default: // checking
+					std::cout << "Unknown light in this stratum" << std::endl; // checking
+					break; // checking
+			} // checking
 		} // checking
 
 		for (unsigned fg =0; fg<noFG; fg++){

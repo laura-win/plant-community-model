@@ -38,6 +38,7 @@ If not, see <https://www.gnu.org/licenses/>. */
 #include "g_Data_BASE.h"
 #include "g_GSP_BASE.h"
 #include "PlantModel.h"
+#include "VerbosePrint.h" // Include the header file
 
 /** @cond */
 #include <string>
@@ -71,7 +72,9 @@ std::cout << "Plant model version " << VERSION << std::endl;
   std::string WD = default_WD;
   std::string input_file = "test.json";
   bool fix_RNG = false;
-  for (int i = 1; i < argc; i++) {
+  bool verbose = false; // Add a boolean variable for verbose option
+  
+  for (int i = 1; i < argc; i++) { //command-line argument parser
     std::string arg = argv[i];
     if ((arg == "-w") && (i + 1 < argc)) { // -w
       WD = argv[++i];
@@ -82,6 +85,9 @@ std::cout << "Plant model version " << VERSION << std::endl;
     } else if (arg == "-r") { // -r
         fix_RNG = true;
         std::cout << "RNG fixed. This is not recommended for production runs";
+    } else if (arg == "-v" || arg == "--verbose") { // -v or --verbose
+            verbose = true;
+            std::cout << "Verbose mode enabled." << std::endl;
     } else if (arg == "-h") { // -h
       std::cout << "Please use -w to set working directory and -f to set input file.";
       return 0;

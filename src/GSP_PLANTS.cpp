@@ -48,7 +48,7 @@ If not, see <https://www.gnu.org/licenses/>. */
 /*-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-*/
 
 
-GSP_PLANTS::GSP_PLANTS():GSP_BASE() { //calls base default ctor and then adds stuff
+GSP_PLANTS::GSP_PLANTS():GSP_BASE() { //calls base default ctor and then adds stuff, currently it does not add anything
   // defaultBuild(); //leaving eveything false/zero for now
 }
 

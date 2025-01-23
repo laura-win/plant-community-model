@@ -56,6 +56,7 @@ typedef Inputs<GSP_PLANTS, Data_PLANTS> Inputs_P; // typedef or alias for a spec
 #include <map>
 /** @endcond */
 #include "easylogging++.h"
+#include "VerbosePrint.h" // Include the header file
 
 
 /*!

@@ -41,6 +41,7 @@ If not, see <https://www.gnu.org/licenses/>. */
 #include "GSP_PLANTS.h"
 #include "PFGDefs.h"
 #include "FGUtils.h"
+#include "VerbosePrint.h" // Include the header file
 /** @cond */
 #include <vector>
 #include <string>

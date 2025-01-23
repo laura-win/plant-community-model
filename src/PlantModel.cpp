@@ -105,7 +105,7 @@ PlantModel::PlantModel(const std::string& inputFile, const std::string& logConfi
 		int depth = m_plantInputs_ptr->config.doesSoilDepth ? m_plantInputs_ptr->data.soilDepth.at(*it) : 0;
 
 				std::cout << "####################" << std::endl; //checking
-				std::cout << "We are at the in the PlantModel::PlantModel constructor and now we are creating all Cell objects, we are currecntly at the cell: " << *it << std::endl; //checking
+				std::cout << "We are in the PlantModel::PlantModel constructor and now we are creating all Cell objects, we are currecntly at the cell: " << *it << std::endl; //checking
 				cellModels.emplace(*it, new Cell(&m_plantInputs_ptr->config, 
 					&m_plantInputs_ptr->data.PFGDefinitions, shading, depth,
 					std::vector<int>{100,0,1,1}, 10));

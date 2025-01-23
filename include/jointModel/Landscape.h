@@ -95,7 +95,7 @@ class Landscape{
 
 	/*!
 	 *	\brief std::map-based constructor
-	 *  \details copies a std::map into the Landscape object. Essentially a copy constructor.
+	 *  \details copies a std::map into the Landscape object.
 	 * 	\param map : std::map containing all values to store
 	 */
 	Landscape(const std::map<std::string, val_T>& map): m_values(map){
