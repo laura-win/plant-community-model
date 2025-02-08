@@ -37,6 +37,8 @@ If not, see <https://www.gnu.org/licenses/>. */
 #include "Data_PLANTS.h"
 #include "rng.h"
 #include "config.h"
+#include "ConficVerbose.h"
+
 
 
 #include "PFG.h"
@@ -103,6 +105,7 @@ PlantModel::PlantModel(const std::string& inputFile, const std::string& logConfi
 		//use inputs or make inputs 0, depending on doesSubModel entries in config
 		double shading = m_plantInputs_ptr->config.doesShadingPercentages ? m_plantInputs_ptr->data.shading.at(*it) : 0.0;
 		int depth = m_plantInputs_ptr->config.doesSoilDepth ? m_plantInputs_ptr->data.soilDepth.at(*it) : 0;
+
 
 				std::cout << "####################" << std::endl; //checking
 				std::cout << "We are in the PlantModel::PlantModel constructor and now we are creating all Cell objects, we are currecntly at the cell: " << *it << std::endl; //checking

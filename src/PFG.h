@@ -97,7 +97,7 @@ class PFG{
 	/* Propagule biology */
 	std::vector<int> PoolL; /*!< Seed Pool Life Spans; for dormant and for active pool  */
 	// bool m_InnateDorm;   /*!< Do FG seeds have Innate dormancy properties */
-	int potentialFecundity; /*!< Potential Fecundity of mature plants */
+	double potentialFecundity; /*!< Potential Fecundity of mature plants */
 
 	/* Light interaction module */
 	int LightShadeFactor;               /*!< how much shade does one biomass unit produce */
