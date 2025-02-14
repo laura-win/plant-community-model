@@ -87,19 +87,16 @@ class FuncGroup{
 	 * \param cohortSize vector of size 4, containing abundance, min and max year 
 	 * of each cohort, and number of cohorts (keep number at 1!)
 	 * \param poolSize seeds in the active seed pool
-	 * \param low maximum abundance that a "low" Abund PFG can reach
-	 * \param med maximum abundance that a "med" Abund PFG can reach
-	 * \param high maximum abundance that a "high" Abund PFG can reach
 	 * \note the fourth number in the cohortSize vector is silently ignored. will be removed entirley
 	 */
-	FuncGroup(const PFG* pfg, const PFGDisturbances* pfgdisturbance, const std::vector<int>& cohortSize, const int poolSize, 
-	const int low, const int med, const int high);
+	FuncGroup(const PFG* pfg, const PFGDisturbances* pfgdisturbance, const std::vector<int>& cohortSize, const int poolSize);
 
-		FuncGroup(const PFG* pfg, const PFGDisturbances* pfgdisturbance, const std::vector<int>& cohortSize, const int poolSize, 
-	const int low, const int med, const int high, int n); //added for debugging of unit tests. To delete.
-
+	FuncGroup(const PFG* pfg, const PFGDisturbances* pfgdisturbance, const std::vector<int>& cohortSize, const int poolSize, int n); //added for debugging of unit tests. To delete.
+	
 /*----------------------------------------------------------------------------*/
 //main functions
+
+	int getMaxAValue() const; // Getter function declaration
 
 	/*!
 	 * \brief calculate seed germination and recruitment
@@ -389,7 +386,8 @@ class FuncGroup{
 	std::vector<Cohort> m_cohorts; 	/*!< cohort list */
 	const PFG* m_FGparams_ptr; 	/*!< FG parameters */
 	const PFGDisturbances* m_FGdist_ptr; /*!< FG disturbance parameters */
-	int m_abundLimit; /*!maximum abundance that this pfg can reach (determined by PFG:maxAbund class and GSP)*/
+	//int m_abundLimit; /*!maximum abundance that this pfg can reach (determined by PFG:maxAbund class and GSP)*/
 	int getCountbeforeSuccession; /*!< number of individuals before succession, just for DEBUGGING */ //checking
+	int m_MaxA_value; /*!< maximum abundance value of the PFG */
 };
 #endif //FUNCGROUP

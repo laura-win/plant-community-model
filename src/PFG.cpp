@@ -39,12 +39,24 @@ If not, see <https://www.gnu.org/licenses/>. */
 /** @endcond */
 
 
+// PFG::PFG(std::string_view name, const int m, const int l, const Abund& maxa, const double& immsize, const int maxstratum,
+// 	const std::vector<int>& strata, const std::vector<int>& pooll, 
+// 	const int potentialfecundity, const int lightshadefactor,
+// 	const std::vector<Fract>& lightactivegerm, const std::vector<std::vector<bool>>& lighttolerance, 
+// 	const std::vector<std::string>& soiltol, const int depthReq):
+// 	name(name), M(m), L(l), MaxA(maxa), ImmSize(immsize), MaxStratum(maxstratum), Strata(strata), PoolL(pooll),
+// 	potentialFecundity(potentialfecundity), LightShadeFactor(lightshadefactor), LightActiveGerm(lightactivegerm),
+// 	LightTolerance(lighttolerance), soilTol(soiltol), DepthReq(depthReq)
+// 	{}
+
+
+// deleted MaxA from the member initialization list
 PFG::PFG(std::string_view name, const int m, const int l, const Abund& maxa, const double& immsize, const int maxstratum,
 	const std::vector<int>& strata, const std::vector<int>& pooll, 
 	const int potentialfecundity, const int lightshadefactor,
 	const std::vector<Fract>& lightactivegerm, const std::vector<std::vector<bool>>& lighttolerance, 
 	const std::vector<std::string>& soiltol, const int depthReq):
-	name(name), M(m), L(l), MaxA(maxa), ImmSize(immsize), MaxStratum(maxstratum), Strata(strata), PoolL(pooll),
+	name(name), M(m), L(l), ImmSize(immsize), MaxStratum(maxstratum), Strata(strata), PoolL(pooll),
 	potentialFecundity(potentialfecundity), LightShadeFactor(lightshadefactor), LightActiveGerm(lightactivegerm),
 	LightTolerance(lighttolerance), soilTol(soiltol), DepthReq(depthReq)
 	{}
@@ -58,14 +70,17 @@ PFG::PFG(const nlohmann::json& pfg){
 	try {L = pfg.at("Life_Span");} 
 		catch(nlohmann::json::out_of_range){LOG(FATAL) << "Error in PFG: Life_Span Span not found";}
 
-	try {std::string temp0 = pfg.at("Max_Abund");
-		//convert string to enum Abund
-		if (temp0[0] == 'N') MaxA = ANone;  //only first letter is used, while json file contains full word. Capitalization matters
-		else if (temp0[0] == 'L') MaxA = ALow;
-		else if (temp0[0] == 'M') MaxA = AMedium;
-		else if (temp0[0] == 'H') MaxA = AHigh;
-		else throw std::runtime_error("Error in PFG::PFG(nlohmann::json pfg, PFGresponse response) : Abund not recognized");
-		} catch(nlohmann::json::out_of_range){LOG(FATAL) << "Error in PFG: Max_Abund not found";}
+	// try {std::string temp0 = pfg.at("Max_Abund");
+	// 	//convert string to enum Abund
+	// 	if (temp0[0] == 'N') MaxA = ANone;  //only first letter is used, while json file contains full word. Capitalization matters
+	// 	else if (temp0[0] == 'L') MaxA = ALow;
+	// 	else if (temp0[0] == 'M') MaxA = AMedium;
+	// 	else if (temp0[0] == 'H') MaxA = AHigh;
+	// 	else throw std::runtime_error("Error in PFG::PFG(nlohmann::json pfg, PFGresponse response) : Abund not recognized");
+	// 	} catch(nlohmann::json::out_of_range){LOG(FATAL) << "Error in PFG: Max_Abund not found";}
+
+	try {MaxA_value = pfg.at("Max_Abund_Value");}
+		catch(nlohmann::json::out_of_range){LOG(FATAL) << "Error while reading in Max_Abund_Value";}
 
 	try {ImmSize = pfg.at("ImmSize");} 
 		catch(nlohmann::json::out_of_range){LOG(FATAL) << "Error in PFG: ImmSize not found";}
@@ -137,8 +152,8 @@ void PFG::check(){
 		if (LightTolerance[i].size() != Resource::Rcount) LOG(FATAL) << "Error in PFG: LightTolerance should be given for each light level, but is in stage" << std::to_string(i) << "not of size " + std::to_string(static_cast<int>(Resource::Rcount));
 	}
 
-	std::cout << "MaxA" << MaxA << std::endl;
-	std::cout << "ImmSize" << ImmSize << std::endl;
+	//std::cout << "MaxA" << MaxA << std::endl; // checking
+	//std::cout << "ImmSize" << ImmSize << std::endl; // checking
 
 
 }

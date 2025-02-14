@@ -56,8 +56,15 @@ Cell::Cell(const GSP_PLANTS* const gsp_plants, const PFGDefs* pfgs,
 			assert(commSize.size() == 4);
 			m_funcGroups.reserve(pfgs->size());
 			for (auto i : pfgs->getNames()){
-				m_funcGroups.push_back(FuncGroup(&pfgs->getPFG(i), &pfgs->getDisturbance(i), commSize, poolSize, m_gsp_ptr->maxAbundLow, m_gsp_ptr->maxAbundMedium, m_gsp_ptr->maxAbundHigh));
+				m_funcGroups.push_back(FuncGroup(&pfgs->getPFG(i), &pfgs->getDisturbance(i), commSize, poolSize));
 			}
+
+
+			for (const auto& funcGroup : m_funcGroups) { //checking
+				std::cout << "m_MaxA_value for FuncGroup: " << funcGroup.getMaxAValue() << std::endl; //cheking
+				std::cout << funcGroup.getName() << std::endl; //checking
+			} //checking
+
 			m_EnvUnsuitability.resize(m_funcGroups.size());
 }
 
@@ -150,6 +157,7 @@ std::map<std::string, int> Cell::DoSuccession(const std::map<std::string, int>& 
 			//std::cout << "the size of m_LightR is: " << m_LightR.size() << std::endl; //checking
 			
 			m_funcGroups.at(fg).die(m_LightR);
+			
 
 			std::cout << "+++++++++++++++++++++++++++++++++++++++++++after the check dying (light); for "<< m_funcGroups.at(fg).getName() << " getCount() is " << m_funcGroups.at(fg).getCount() << std::endl; //checking
 			for (int stratum = 0; stratum < m_gsp_ptr->noStrata; ++stratum) { //checking
@@ -212,6 +220,8 @@ std::map<std::string, int> Cell::DoSuccession(const std::map<std::string, int>& 
 			std::cout << "++++++++++++++++++++ Looking at PFG: " << fg << std::endl; //checking
 			std::cout << "********************************************************************** the getCount before Recruitment is " << m_funcGroups.at(countme).getCount() << std::endl; //checking
 			
+			std::cout << "We are in Cell::DoSuccession before germinateAndRecruit on the FuncGroup is called" << std::endl; //checking
+			std::cout << m_funcGroups.at(countme).getMaxAValue() << std::endl; //checking
 			m_funcGroups.at(countme).germinateAndRecruit(m_gsp_ptr, seeds_in.at(fg), m_LightR.at(0), m_EnvUnsuitability[countme]);
 			countme++;
 		} 
@@ -362,14 +372,10 @@ void Cell::updateLight(const std::vector<int>& abundanceNeighbour, const int ang
 	std::cout << "The light threshold medium is " << m_gsp_ptr->lightThreshMedium << std::endl; //checking
 	std::cout << "The light threshold low is " << m_gsp_ptr->lightThreshLow << std::endl; //checking
 
-	std::cout << "cellAbundances[7]: " << cellAbundances[7] << std::endl; //checking
-	std::cout << "cellAbundances[6]: " << cellAbundances[6] << std::endl; //checking
-	std::cout << "cellAbundances[5]: " << cellAbundances[5] << std::endl; //checking
-	std::cout << "cellAbundances[4]: " << cellAbundances[4] << std::endl; //checking
-	std::cout << "cellAbundances[3]: " << cellAbundances[3] << std::endl; //checking
-	std::cout << "cellAbundances[2]: " << cellAbundances[2] << std::endl; //checking
-	std::cout << "cellAbundances[1]: " << cellAbundances[1] << std::endl; //checking
-	std::cout << "cellAbundances[0]: " << cellAbundances[0] << std::endl; //checking
+	// Print cellAbundances up to noStrata-1
+	for (int i = 0; i < m_gsp_ptr->noStrata; ++i) {
+		std::cout << "cellAbundances[" << i << "]: " << cellAbundances[i] << std::endl; //checking
+	}
 	std::cout << "m_gsp_ptr->noStrata: " << m_gsp_ptr->noStrata << std::endl; //checking
 
 	// The light in the highest stratum is calculated differently because there are no plants in higher strata and the Filter size does only depend on the external shading
@@ -408,7 +414,9 @@ void Cell::updateLight(const std::vector<int>& abundanceNeighbour, const int ang
 
 		XAbove = XAbove + calculateLight(cellAbundances.at(Stm), angle, abundanceNeighbour.at(Stm), m_gsp_ptr->strataHeight.at(Stm)); //here the function does not actually calculate light, but shade
 	
-		std::cout << "XAbove after the calculateLight() was added which accounts for shading by neighboring plants if activated " << XAbove << std::endl; //checking
+		std::cout << std::endl; //checking	
+		//std::cout << "for Stm = 0 not mentioned yet, becuse the shading in this stratum is not part of XAbove" << std::endl; //checking
+		std::cout << "XAbove over the stratum and after the calculateLight() was added which accounts for shading by neighboring plants if activated " << XAbove << std::endl; //checking
 		
 		if (XAbove < m_gsp_ptr->lightThreshMedium ){
 			m_LightR[Stm-1] = RHigh;

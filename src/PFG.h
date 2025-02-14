@@ -89,7 +89,8 @@ class PFG{
 	private: 
 	int M;                  /*!< Maturation time */
 	int L;                  /*!< Life span */
-	Abund MaxA;             /*!< Maximum Abundance [none, low, medium, high] */
+	//Abund MaxA;             /*!< Maximum Abundance [none, low, medium, high] */
+	int MaxA_value; 		/*!< Maximum Abundance value, added to allow for more than 3 MaxAbund classes */
 	double ImmSize;         /*!< Proportion of immature plants relative to mature abundance */
 	int MaxStratum;         /*!< Maximum stratum reached */
 	std::vector<int> Strata;/*!< age at which PFG changes stratum */

@@ -48,23 +48,27 @@ If not, see <https://www.gnu.org/licenses/>. */
 
 //==============================================================================
 //public:
-FuncGroup::FuncGroup(): m_FGparams_ptr(nullptr), m_FGdist_ptr(nullptr), m_pools(std::vector<PropPool> { PropPool(0, false, 0), PropPool(0, true, 0)}), m_abundLimit(0){}
+FuncGroup::FuncGroup(): m_FGparams_ptr(nullptr), m_FGdist_ptr(nullptr), m_pools(std::vector<PropPool> { PropPool(0, false, 0), PropPool(0, true, 0)}), m_MaxA_value(0){}
 
 FuncGroup::FuncGroup(const FuncGroup& other): 
-	m_FGparams_ptr(other.m_FGparams_ptr), m_FGdist_ptr(other.m_FGdist_ptr), m_pools(other.m_pools), m_cohorts(other.m_cohorts), m_abundLimit(other.m_abundLimit){}
+	m_FGparams_ptr(other.m_FGparams_ptr), m_FGdist_ptr(other.m_FGdist_ptr), m_pools(other.m_pools), m_cohorts(other.m_cohorts), m_MaxA_value(other.m_MaxA_value){}
 
-FuncGroup::FuncGroup(const PFG* pfg, const PFGDisturbances* disturbance, const std::vector<int>& cohortSize, const int poolSize,
-	const int low, const int med, const int high): //to do: pack these into a vector
+FuncGroup::FuncGroup(const PFG* pfg, const PFGDisturbances* disturbance, const std::vector<int>& cohortSize, const int poolSize): //to do: pack these into a vector
 		m_FGparams_ptr(pfg), m_FGdist_ptr(disturbance),
 		m_pools(std::vector<PropPool> { PropPool(0, false, 0), PropPool(poolSize, true, 0)}),
-		m_abundLimit(std::vector<int> {low, med, high}[pfg->MaxA-1]){
+		m_MaxA_value(pfg->MaxA_value)
+{
+			
+			std::cout << "Constructor: m_MaxA_value = " << m_MaxA_value << std::endl; //checking
 			//very simple way to create random starting distribution (random abundances)
 			std::uniform_int_distribution<> dis(0, cohortSize[0]);
 			
+			
+
 			assert (cohortSize.size() == 4); //note that cohorts[3] is silently ignored!
 			assert(poolSize>= 0);
 			int r = dis(RNGs::mersenne);
-			r = dis(RNGs::mersenne);
+			// r = dis(RNGs::mersenne);
 			m_cohorts.reserve(1);
 			m_cohorts.push_back(Cohort{r, cohortSize[1], cohortSize[2]}); // when we check the abundance of the new plants, for the 0 year old ones it will be: ImmSize*r and for the 1 year old ones also if maturity is > 1, otherwise abundance will be r*1, the getCount() will give us the sum. 
 
@@ -75,21 +79,53 @@ FuncGroup::FuncGroup(const PFG* pfg, const PFGDisturbances* disturbance, const s
 			std::cout << "ImmSize is " << m_FGparams_ptr->ImmSize << std::endl; //checking
 			std::cout << "Maturity is " << m_FGparams_ptr->M << std::endl; //checking
 			std::cout << "abdundance with getCount is " << getCount() << std::endl; //checking
+			std::cout << "Max_Abund_value is in the Funcgroup ctr is " << m_MaxA_value << std::endl; //checking
+			std::cout << "pfg->MaxA_value used for the Funcgroup ctr is" << pfg->MaxA_value << std::endl; //checking
 			std::cout << "check if abdundance with getCount is calculated as I think as r*2*ImmSize=  " << r*2*m_FGparams_ptr->ImmSize << "  (this is only true if maturity is not 1, otherwise getCount should be r*1+r*ImmSize)" <<  std::endl; //checking
+
+			// here we can add FuncGroup::removeCohort(0, 1) for plants that can not germinate in high light consitions. 
+			// for this it would be best to add a getter function for the light tolerance of the func group in the func group class
+			
+			// if (m_FGparams_ptr->LightTolerance[LifeStage::Germinant][RHigh]) {
+			// 	// Add your code here
+			// 	std::cout << "Light tolerance for Germinant at RHigh is true for the PFG" << pfg->name << std::endl;
+			// 	std::cout << "The germinant plants of this PFG will be removed at the end of the FuncGroup ctr" << std::endl;
+			// 	// Example action: remove cohort
+			// 	removeCohort(0, 0);
+			// }
+
+			// if m_FGparams_ptr->M > 1
+			// if (m_FGparams_ptr->LightTolerance[LifeStage::Immature][RHigh]) {
+			// 	// Add your code here
+			// 	std::cout << "Light tolerance for Germinant at RHigh is true for the PFG" << pfg->name << std::endl;
+			// 	std::cout << "The germinant plants of this PFG will be removed at the end of the FuncGroup ctr" << std::endl;
+			// 	// Example action: remove cohort
+			// 	removeCohort(0, 0);
+			// }
+
+			// if m_FGparams_ptr->M = 1 
+			// if (m_FGparams_ptr->LightTolerance[LifeStage::Mature][RHigh]) 
+
+
 }
 
-FuncGroup::FuncGroup(const PFG* pfg, const PFGDisturbances* disturbance, const std::vector<int>& cohortSize, const int poolSize,
-	const int low, const int med, const int high, int n): //to do: pack these into a vector
+FuncGroup::FuncGroup(const PFG* pfg, const PFGDisturbances* disturbance, const std::vector<int>& cohortSize, const int poolSize, int n): //to do: pack these into a vector
 		m_FGparams_ptr(pfg), m_FGdist_ptr(disturbance),
 		m_pools(std::vector<PropPool> { PropPool(0, false, 0), PropPool(poolSize, true, 0)}),
-		m_abundLimit(std::vector<int> {low, med, high}[pfg->MaxA-1]){
+		m_MaxA_value(pfg->MaxA_value)
+{
+			
+			std::cout << "Constructor: m_MaxA_value = " << m_MaxA_value << std::endl; //checking
 			//very simple way to create random starting distribution (random abundances)
 			std::uniform_int_distribution<> dis(0, cohortSize[0]);
-			
+
+
+			std::cout << "Max_Abund_value is in the Funcgroup ctr is" << m_MaxA_value << std::endl; //checking
+			std::cout << "pfg->MaxA_value used for the Funcgroup ctr is" << pfg->MaxA_value << std::endl; //checking
 			assert (cohortSize.size() == 4); //note that cohorts[3] is silently ignored!
 			assert(poolSize>= 0);
 			int r = dis(RNGs::mersenne);
-			r = dis(RNGs::mersenne);
+			// r = dis(RNGs::mersenne);
 			m_cohorts.reserve(1);
 			m_cohorts.push_back(Cohort{n, cohortSize[1], cohortSize[2]});
 }
@@ -98,8 +134,15 @@ FuncGroup::FuncGroup(const PFG* pfg, const PFGDisturbances* disturbance, const s
 /*----------------------------------------------------------------------------*/
 //main functions
 
+// Getter function definition
+int FuncGroup::getMaxAValue() const {
+    return m_MaxA_value;
+}
+
 void FuncGroup::germinateAndRecruit(
 	const GSP_PLANTS* const gsp, const int seeds_in, const Resource& R0, const bool affected_by_env ){
+
+	std::cout << "The m_MaxA_value in germinateAndRecruit is: " << m_MaxA_value << std::endl; //checking
 	assert(seeds_in >= 0);
 	assert(R0 >= 0 && R0 < Rcount);
 	assert(gsp != nullptr);
@@ -112,8 +155,12 @@ void FuncGroup::germinateAndRecruit(
 	int AvailSeeds = App_ptr->getSize() + SeedInput;
 	
 	//2. calculate germination rate
-	const std::vector<int> abunds{gsp->maxAbundLow,gsp->maxAbundMedium, gsp->maxAbundHigh};
-	double GerminRate = static_cast<double>(std::min(abunds[static_cast<int>(m_FGparams_ptr->MaxA)-1], AvailSeeds)) ; 
+	// const std::vector<int> abunds{gsp->maxAbundLow,gsp->maxAbundMedium, gsp->maxAbundHigh}; // make MaxAbund continous
+	// double GerminRate = static_cast<double>(std::min(abunds[static_cast<int>(m_FGparams_ptr->MaxA)-1], AvailSeeds)) ; // make MaxAbund continous
+	double GerminRate = static_cast<double>(std::min(m_MaxA_value, AvailSeeds)) ;
+	
+	std::cout << "The GerminRate is: " << GerminRate << std::endl; //checking
+	std::cout << "The AvailSeeds is: " << AvailSeeds << std::endl; //checking
 	// if (gsp->doesLightInteraction){
 		assert(m_FGparams_ptr->LightActiveGerm[R0] < Fract::Fcount);
 		GerminRate *= FractToDouble(m_FGparams_ptr->LightActiveGerm[R0]);
@@ -345,7 +392,7 @@ int FuncGroup::getFecund() const{
 	  matAbund = getCount(m_FGparams_ptr->M, m_FGparams_ptr->L);
 	 }
 //	 logg.debug("matAbund = ", matAbund, "  m_abundLimit = ", m_abundLimit, "  m_FGparams->getPotentialFecund() = ", m_FGparams->getPotentialFecund());
-	return std::min(matAbund, m_abundLimit) * m_FGparams_ptr->potentialFecundity;
+	return std::min(matAbund, m_MaxA_value) * m_FGparams_ptr->potentialFecundity;
 }
 
 std::string FuncGroup::getName() const{return(m_FGparams_ptr->name);}
@@ -409,24 +456,26 @@ int FuncGroup::getMatTime(bool affected_by_env){
 
 // Version in which the getStratum was exchanged for getCount
 int FuncGroup::doRecruitment(int seeds, const GSP_PLANTS* const gsp, const Resource& R0, const bool affected_by_env){
+	std::cout << "We are in FuncGroup::doRecruitment" << std::endl; //checking
+	std::cout << "The number of seeds is: "<< seeds << std::endl; //checking
 	assert(seeds >= 0);
 	if (affected_by_env) return 0;
 	// do recruitment only if abundance of the PFG in the whole cell is <  max abund * (1 + ImmSize)
-	const std::vector<int> abunds{gsp->maxAbundLow,gsp->maxAbundMedium, gsp->maxAbundHigh};
+	//const std::vector<int> abunds{gsp->maxAbundLow,gsp->maxAbundMedium, gsp->maxAbundHigh};
 
 	std::cout << "->" << std::endl; //checking
 	std::cout << "We are in FuncGroup::doRecruitment" << std::endl; //checking
-	std::cout << "Name of the PFG: " << m_FGparams_ptr->name << "; ImmSize: "<< m_FGparams_ptr->ImmSize << "; MaxAbund " << m_FGparams_ptr->MaxA << std::endl; //checking
+	std::cout << "Name of the PFG: " << m_FGparams_ptr->name << "; ImmSize: "<< m_FGparams_ptr->ImmSize << "; MaxAbund " << m_MaxA_value << std::endl; //checking
 
 
-	if(getCount() >= ((1+ m_FGparams_ptr->ImmSize) * abunds[static_cast<int>(m_FGparams_ptr->MaxA)-1])){ //checking
+	if(getCount() >= ((1+ m_FGparams_ptr->ImmSize) * m_MaxA_value)){ //checking
 		std::cout << "The getCount() is > than the max abund * (1 + ImmSize) and No seeds of this PFG can germinate" << std::endl; //checking
 		std::cout << "The getCount() is: " << getCount() << std::endl; //checking
-		std::cout << "The max threshold is: " << ((1+ m_FGparams_ptr->ImmSize) * abunds[static_cast<int>(m_FGparams_ptr->MaxA)-1]) << std::endl; //checking
+		std::cout << "The max threshold is: " << ((1+ m_FGparams_ptr->ImmSize) * m_MaxA_value) << std::endl; //checking
 		std::cout << "The number of seeds would have been " << seeds << std::endl; //checking
 		std::cout << "   ### Next PFG ###   " << std::endl; //checking
 	};	
-	if(getCount() >= ((1+ m_FGparams_ptr->ImmSize) * abunds[static_cast<int>(m_FGparams_ptr->MaxA)-1])) return 0;
+	if(getCount() >= ((1+ m_FGparams_ptr->ImmSize) * m_MaxA_value)) return 0;
 
 	else {
 		
