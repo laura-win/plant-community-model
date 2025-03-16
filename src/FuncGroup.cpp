@@ -53,13 +53,18 @@ FuncGroup::FuncGroup(): m_FGparams_ptr(nullptr), m_FGdist_ptr(nullptr), m_pools(
 FuncGroup::FuncGroup(const FuncGroup& other): 
 	m_FGparams_ptr(other.m_FGparams_ptr), m_FGdist_ptr(other.m_FGdist_ptr), m_pools(other.m_pools), m_cohorts(other.m_cohorts), m_MaxA_value(other.m_MaxA_value){}
 
-FuncGroup::FuncGroup(const PFG* pfg, const PFGDisturbances* disturbance, const std::vector<int>& cohortSize, const int poolSize): //to do: pack these into a vector
+    // FuncGroup(const PFG* pfg, const PFGDisturbances* disturbance, const std::vector<int>& cohortSize, const int poolSize, const std::vector<Resource>& lightR);
+    // // Other members...
+
+
+FuncGroup::FuncGroup(const PFG* pfg, const PFGDisturbances* disturbance, const std::vector<int>& cohortSize, const int poolSize, const std::vector<Resource>& lightR): //to do: pack these into a vector
 		m_FGparams_ptr(pfg), m_FGdist_ptr(disturbance),
 		m_pools(std::vector<PropPool> { PropPool(0, false, 0), PropPool(poolSize, true, 0)}),
-		m_MaxA_value(pfg->MaxA_value)
+		m_MaxA_value(pfg->MaxA_value),
+		m_LightR(lightR)
 {
 			
-			std::cout << "Constructor: m_MaxA_value = " << m_MaxA_value << std::endl; //checking
+			std::cout << "Constructor: m_MaxA_value = " << m_MaxA_value << std::endl << std::flush; //checking
 			//very simple way to create random starting distribution (random abundances)
 			std::uniform_int_distribution<> dis(0, cohortSize[0]);
 			
@@ -72,40 +77,65 @@ FuncGroup::FuncGroup(const PFG* pfg, const PFGDisturbances* disturbance, const s
 			m_cohorts.reserve(1);
 			m_cohorts.push_back(Cohort{r, cohortSize[1], cohortSize[2]}); // when we check the abundance of the new plants, for the 0 year old ones it will be: ImmSize*r and for the 1 year old ones also if maturity is > 1, otherwise abundance will be r*1, the getCount() will give us the sum. 
 
-			std::cout << "We are at the end of the FuncGroup::FuncGroup constructor" << std::endl; //checking
+			std::cout << "check minAge of the cohorts before possible removal" << m_cohorts.front().Ay << std::endl  << std::flush; //checking
+			std::cout << "check maxAge of the cohorts before possible removal" <<m_cohorts.back().Ao << std::endl  << std::flush; //checking
+
+
+
+
+			std::cout << "We are at the end of the FuncGroup::FuncGroup constructor" << std::endl << std::flush; //checking
 			std::cout << std::endl; //checking
-			std::cout << "Looking at PFG: " << pfg->name << std::endl; //checking
-			std::cout << "Cohort size (r) of the new cohort that was added: " << r << "; Age Ay: " << cohortSize[1] << "; Age Ao: "<< cohortSize[2] << std::endl; //checking
-			std::cout << "ImmSize is " << m_FGparams_ptr->ImmSize << std::endl; //checking
-			std::cout << "Maturity is " << m_FGparams_ptr->M << std::endl; //checking
-			std::cout << "abdundance with getCount is " << getCount() << std::endl; //checking
-			std::cout << "Max_Abund_value is in the Funcgroup ctr is " << m_MaxA_value << std::endl; //checking
-			std::cout << "pfg->MaxA_value used for the Funcgroup ctr is" << pfg->MaxA_value << std::endl; //checking
-			std::cout << "check if abdundance with getCount is calculated as I think as r*2*ImmSize=  " << r*2*m_FGparams_ptr->ImmSize << "  (this is only true if maturity is not 1, otherwise getCount should be r*1+r*ImmSize)" <<  std::endl; //checking
+			std::cout << "Looking at PFG: " << pfg->name << std::endl << std::flush; //checking
+			std::cout << "Cohort size (r) of the new cohort that was added: " << r << "; Age Ay: " << cohortSize[1] << "; Age Ao: "<< cohortSize[2] << std::endl << std::flush; //checking
+			std::cout << "ImmSize is " << m_FGparams_ptr->ImmSize << std::endl << std::flush; //checking
+			std::cout << "Maturity is " << m_FGparams_ptr->M << std::endl << std::flush; //checking
+			std::cout << "abdundance with getCount is " << getCount() << std::endl << std::flush; //checking
+			std::cout << "Max_Abund_value is in the Funcgroup ctr is " << m_MaxA_value << std::endl << std::flush; //checking
+			std::cout << "pfg->MaxA_value used for the Funcgroup ctr is" << pfg->MaxA_value << std::endl << std::flush; //checking
+			std::cout << "check if abdundance with getCount is calculated as I think as r*2*ImmSize=  " << r*2*m_FGparams_ptr->ImmSize << "  (this is only true if maturity is not 1, otherwise getCount should be r*1+r*ImmSize)" <<  std::endl << std::flush; //checking
 
-			// here we can add FuncGroup::removeCohort(0, 1) for plants that can not germinate in high light consitions. 
-			// for this it would be best to add a getter function for the light tolerance of the func group in the func group class
-			
-			// if (m_FGparams_ptr->LightTolerance[LifeStage::Germinant][RHigh]) {
-			// 	// Add your code here
-			// 	std::cout << "Light tolerance for Germinant at RHigh is true for the PFG" << pfg->name << std::endl;
-			// 	std::cout << "The germinant plants of this PFG will be removed at the end of the FuncGroup ctr" << std::endl;
-			// 	// Example action: remove cohort
-			// 	removeCohort(0, 0);
-			// }
 
-			// if m_FGparams_ptr->M > 1
-			// if (m_FGparams_ptr->LightTolerance[LifeStage::Immature][RHigh]) {
-			// 	// Add your code here
-			// 	std::cout << "Light tolerance for Germinant at RHigh is true for the PFG" << pfg->name << std::endl;
-			// 	std::cout << "The germinant plants of this PFG will be removed at the end of the FuncGroup ctr" << std::endl;
-			// 	// Example action: remove cohort
-			// 	removeCohort(0, 0);
-			// }
+			// Added that the cohorts that are placed during the initialization step are removed if they can not germinate or tolerate the architecture shading as a 0 or 1 year old plant
+			if (!m_FGparams_ptr->LightTolerance[LifeStage::Germinant][lightR[0]]) {
+				std::cout << "We are still in the FuncGroup ctr" << std::endl << std::flush;
+				std::cout << "The light condition lightR[0] is " << lightR[0] << std::endl;
+				std::cout << "and the light tolerance for Germinant for this conidtion is " << m_FGparams_ptr->LightTolerance[LifeStage::Germinant][lightR[0]] << std::endl << std::flush;
+				std::cout << "Light tolerance for Germinant does not match the condition for " << pfg->name << std::endl << std::flush;
+				std::cout << "The germinant plants of this PFG will be removed at the end of the FuncGroup ctr" << std::endl << std::flush;
+				removeCohort(0, 0);
+			}
 
-			// if m_FGparams_ptr->M = 1 
-			// if (m_FGparams_ptr->LightTolerance[LifeStage::Mature][RHigh]) 
+			if (m_FGparams_ptr->M > 1){
+				if (!m_FGparams_ptr->LightTolerance[LifeStage::Immature][lightR[1]]) {
+					std::cout << "We are still in the FuncGroup ctr" << std::endl << std::flush;
+					std::cout << "The light condition lightR[1] is " << lightR[1] << std::endl << std::flush;
+					std::cout << "and the light tolerance for Immatures (M > 1) for this condition is " << m_FGparams_ptr->LightTolerance[LifeStage::Immature][lightR[1]] << std::endl << std::flush;
+					std::cout << "Light tolerance for Immatures does not match the condition for" << pfg->name << std::endl << std::flush;
+					std::cout << "The cohort 1-1 will be removed at the end of the FuncGroup ctr" << std::endl << std::flush;
+					removeCohort(1, 1);
+				}
+			}
 
+			if (m_FGparams_ptr->M == 1){
+				if (!m_FGparams_ptr->LightTolerance[LifeStage::Mature][lightR[1]]) {
+					std::cout << "We are still in the FuncGroup ctr" << std::endl << std::flush;
+					std::cout << "The light condition lightR[1] is " << lightR[1] << std::endl << std::flush;
+					std::cout << "and the light tolerance for Matures (M == 1) for this condition is " << m_FGparams_ptr->LightTolerance[LifeStage::Mature][lightR[1]] << std::endl << std::flush;
+					std::cout << "Light tolerance for Matures does not match the condition for" << pfg->name << std::endl << std::flush;
+					std::cout << "The cohort 1-1 will be removed at the end of the FuncGroup ctr" << std::endl << std::flush;
+					removeCohort(1, 1);
+				}
+			}
+
+
+			if (m_cohorts.empty()) { // added by laura becasue I got an error that I an segmentation fault because the m_cohorts vector was empty
+				std::cout << "Attention! we are at the end of the FuncGroup ctr and removing the cohort(s) leads to m_cohorts being empty" << std::endl << std::flush; //checking
+				std::cout << "We are adding an empty cohort with Csize 0 and age 0-0" << std::endl << std::flush; //checking
+				m_cohorts.push_back(Cohort{0, 0, 0}); // added by laura becasue I got an error that I an segmentation fault because the m_cohorts vector was empty
+			}
+
+			std::cout << "check minAge of the cohorts after possible removal" << m_cohorts.front().Ay << std::endl  << std::flush; //checking
+			std::cout << "check maxAge of the cohorts after possible removal" <<m_cohorts.back().Ao << std::endl  << std::flush; //checking
 
 }
 
@@ -142,6 +172,9 @@ int FuncGroup::getMaxAValue() const {
 void FuncGroup::germinateAndRecruit(
 	const GSP_PLANTS* const gsp, const int seeds_in, const Resource& R0, const bool affected_by_env ){
 
+	// check the youngest and oldest individual 
+	// m_cohorts
+		
 	std::cout << "The m_MaxA_value in germinateAndRecruit is: " << m_MaxA_value << std::endl; //checking
 	assert(seeds_in >= 0);
 	assert(R0 >= 0 && R0 < Rcount);
@@ -234,6 +267,9 @@ void FuncGroup::die(const std::vector<Resource>& light){
 		// std::cout << m_FGparams_ptr->Strata.size();
 		// std::cout << light.size();
 
+		std::cout << "m_FGparams_ptr->Strata.size() =" << m_FGparams_ptr->Strata.size() << std::endl; //checking
+		std::cout << "light.size()+1 =" << light.size()+1 << std::endl; //checking	
+		
 		assert(m_FGparams_ptr->Strata.size() == (light.size()+1));
 		while (ayTemp >= m_FGparams_ptr->Strata[st+1]) { st++; }
 
@@ -573,6 +609,15 @@ void FuncGroup::addCohort(const int& cSize, int ay, int ao){
 	if (cSize == 0){ return;}
 	int tempCSize = cSize;
 
+	// if (m_cohorts.empty()) { // added by laura becasue I got an error that I an segmentation fault because the m_cohorts vector was empty
+    //     std::cout << "attention m_cohorts is empty" << std::endl; //checking
+	// 	std::cout << "We are adding an empty cohort with Csize 0 and age 0-0" << std::endl; //checking
+	// 	m_cohorts.push_back(Cohort{0, 0, 0}); // added by laura becasue I got an error that I an segmentation fault because the m_cohorts vector was empty
+    // }
+
+	std::cout << "m_cohorts.front().Ay = " << m_cohorts.front().Ay << std::endl; //checking
+	std::cout << "m_cohorts.back().Ao = " << m_cohorts.back().Ao << std::endl; //checking
+
 	int minAge = m_cohorts.front().Ay;
 	int maxAge = m_cohorts.back().Ao;
 
@@ -633,6 +678,7 @@ void FuncGroup::removeCohort(int ay, int ao){
 			}
 		}
 	}
+
 }
 
 /*-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-*/

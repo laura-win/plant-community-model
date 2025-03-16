@@ -89,7 +89,7 @@ class FuncGroup{
 	 * \param poolSize seeds in the active seed pool
 	 * \note the fourth number in the cohortSize vector is silently ignored. will be removed entirley
 	 */
-	FuncGroup(const PFG* pfg, const PFGDisturbances* pfgdisturbance, const std::vector<int>& cohortSize, const int poolSize);
+	FuncGroup(const PFG* pfg, const PFGDisturbances* pfgdisturbance, const std::vector<int>& cohortSize, const int poolSize, const std::vector<Resource>& lightR);
 
 	FuncGroup(const PFG* pfg, const PFGDisturbances* pfgdisturbance, const std::vector<int>& cohortSize, const int poolSize, int n); //added for debugging of unit tests. To delete.
 	
@@ -389,5 +389,6 @@ class FuncGroup{
 	//int m_abundLimit; /*!maximum abundance that this pfg can reach (determined by PFG:maxAbund class and GSP)*/
 	int getCountbeforeSuccession; /*!< number of individuals before succession, just for DEBUGGING */ //checking
 	int m_MaxA_value; /*!< maximum abundance value of the PFG */
+	const std::vector<Resource> m_LightR; // Add this member variable to make sure that in the initialization phase only plants are added that can survive in the shading of the architecture
 };
 #endif //FUNCGROUP
