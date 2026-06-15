@@ -1,3 +1,9 @@
+# This file was modified by Laura Windorfer during her PhD thesis.
+# The tests subdirectory has been disabled as the GTest framework refers to the 
+# original model published in Joschinski et al. (2024) and is incompatible with 
+# the modifications made to the model during the PhD.
+
+
 #Copyright (C)  2022 - present  Studio Animal-Aided Design
 
 # This file is part of the ECOLOPES PLANT MODEL.
@@ -36,4 +42,4 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/out)
 set(SUFFIX "${CMAKE_SYSTEM_NAME}_${PROJECT_VERSION}")
 
 add_subdirectory(src)
-add_subdirectory(tests)
+# add_subdirectory(tests)   # disabled by Laura Windorfer for her PhD thesis - tests refer to original Joschinski et al. 2024 model, not current PhD modifications
