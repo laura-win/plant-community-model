@@ -145,6 +145,7 @@ void PlantModel::initialize(int years){
 	for (int i =0; i< years; i++){
 		LOG(DEBUG) << "year: " << i;
 		TPlusOne_JJ();
+		appendCsv(i);
 		//appendCsv(); // here we would need to write a new version of the funtion that does not check for the save years but saves all initalization steps
 		LOG(INFO) << SECTIONBREAK << SECTIONBREAK << SECTIONBREAK; //checking
 	}

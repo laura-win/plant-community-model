@@ -53,10 +53,10 @@ Cell::Cell(const GSP_PLANTS* const gsp_plants, const PFGDefs* pfgs,
 	const double shade, const int depth, const std::vector<int>& commSize, const int poolSize):
 	m_gsp_ptr(gsp_plants), m_shading(shade), m_depth(depth), m_LightR(gsp_plants->noStrata, RHigh){
 			
-			std::vector<int> zeroVector(m_gsp_ptr->noStrata, 0);  // added by Laura to make sure that the shading of the acrhcitecture is affecting the light condition also when the cell is created 
-			updateLight(zeroVector, m_gsp_ptr->lightAngle);  // added by Laura to make sure that the shading of the acrhcitecture is affecting the light condition also when the cell is created
+			std::vector<int> zeroVector(m_gsp_ptr->noStrata, 0);  // added by Laura to make sure that the shading of the architecture is affecting the light condition also when the cell is created 
+			updateLight(zeroVector, m_gsp_ptr->lightAngle);  // added by Laura to make sure that the shading of the architecture is affecting the light condition also when the cell is created
 
-			// light_in_startum_0 = m_LightR.at(0); // added by Laura to make sure that the shading of the acrhcitecture is affecting the light condition also when the cell is created
+			// light_in_startum_0 = m_LightR.at(0); // added by Laura to make sure that the shading of the architecture is affecting the light condition also when the cell is created
 			assert(commSize.size() == 4);
 			m_funcGroups.reserve(pfgs->size());
 			for (auto i : pfgs->getNames()){

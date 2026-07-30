@@ -128,7 +128,7 @@ FuncGroup::FuncGroup(const PFG* pfg, const PFGDisturbances* disturbance, const s
 			}
 
 
-			if (m_cohorts.empty()) { // added by laura becasue I got an error that I an segmentation fault because the m_cohorts vector was empty
+			if (m_cohorts.empty()) { // added by laura because of error segmentation fault because the m_cohorts vector was empty
 				std::cout << "Attention! we are at the end of the FuncGroup ctr and removing the cohort(s) leads to m_cohorts being empty" << std::endl << std::flush; //checking
 				std::cout << "We are adding an empty cohort with Csize 0 and age 0-0" << std::endl << std::flush; //checking
 				m_cohorts.push_back(Cohort{0, 0, 0}); // added by laura becasue I got an error that I an segmentation fault because the m_cohorts vector was empty
@@ -197,10 +197,17 @@ void FuncGroup::germinateAndRecruit(
 	// if (gsp->doesLightInteraction){
 		assert(m_FGparams_ptr->LightActiveGerm[R0] < Fract::Fcount);
 		GerminRate *= FractToDouble(m_FGparams_ptr->LightActiveGerm[R0]);
+
+
+	std::cout << "FractToDouble(m_FGparams_ptr->LightActiveGerm[R0]): " << FractToDouble(m_FGparams_ptr->LightActiveGerm[R0]) << std::endl; //checking
+	std::cout << "LightActiveGerm[R0]: " << m_FGparams_ptr->LightActiveGerm[R0] << std::endl; //checking
+	std::cout << "The GerminRate after LightActiveGerminationwas applied is: " << GerminRate << std::endl; //checking
 	// }
 	/* 3. put inactive seeds back */
 	App_ptr->EmptyPool();
 	App_ptr->PutSeedInPool(AvailSeeds - GerminRate);
+
+	std::cout << "(AvailSeeds - GerminRate): " << AvailSeeds - GerminRate << std::endl; //checking
 
 	/* 4. Recruitment */
 	// if (!gsp->doesLightInteraction) doRecruitment(AvailSeeds, gsp, R0, affected_by_env);

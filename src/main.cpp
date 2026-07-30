@@ -135,7 +135,7 @@ std::cout << "Plant model version " << VERSION << std::endl;
   else LOG(INFO) << SECTIONBREAK << "RUN MODEL";
 
   LOG(INFO) << "Starting with the year 1" << std::endl; // checking
-  for(int tplus1=1; tplus1< config.simulDuration; ++tplus1){
+  for(int tplus1=5; tplus1< config.simulDuration; ++tplus1){
     Plantmodel.TPlusOne_JJ();
     // Plantmodel.saveAll(tplus1);
     // Plantmodel.saveAll_strata(tplus1, "");

@@ -39,6 +39,23 @@ Fract getLeavingFract(Fract f1, Fract f2){
 
 /*-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-*/
 
+// When JSON input > 1 (like [5, 8, 9] or [9, 9, 9]):
+
+// DoubleToFract(5.0), DoubleToFract(8.0), DoubleToFract(9.0) → all fall through to else return Fract(10)
+// FractToDouble(Fract(10)) → 1.0
+// GerminRate *= 1.0 → no reduction ✗
+// When JSON input < 1 (like [0.5, 0.8, 0.9]):
+
+// DoubleToFract(0.5) → Fract(5) → FractToDouble(Fract(5)) → 0.5
+// DoubleToFract(0.8) → Fract(8) → FractToDouble(Fract(8)) → 0.8
+// DoubleToFract(0.9) → Fract(9) → FractToDouble(Fract(9)) → 0.9
+// GerminRate *= [0.5, 0.8, 0.9] → proper light-dependent reduction ✓
+// So the bug was in the JSON values being > 1. Now that you have decimals < 1, germination is properly modulated by light conditions!
+
+
+
+
+
 double FractToDouble(Fract fract){
 	const double Fract_Real [ Fcount ] = {0.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0};
 	return Fract_Real[static_cast<int>(fract)];

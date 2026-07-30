@@ -107,12 +107,34 @@ PFG::PFG(const nlohmann::json& pfg){
 	try {LightShadeFactor = pfg.at("LightShadeFactor");} 
 		catch(nlohmann::json::out_of_range){LOG(FATAL) << "Error in PFG: LightShadeFactor not found";}
 
-	try {std::vector<double> temp3 = pfg.at("LightActiveGerm");
-		LightActiveGerm.reserve(temp3.size());
-		LightActiveGerm.resize(temp3.size());
-		for (int i = 0; i < temp3.size(); i++) {
-			LightActiveGerm[i] = DoubleToFract(temp3[i]);
-		}} catch(nlohmann::json::out_of_range){LOG(FATAL) << "Error in PFG: LightActiveGerm not found";}
+	// try {std::vector<double> temp3 = pfg.at("LightActiveGerm");
+	// 	LightActiveGerm.reserve(temp3.size());
+	// 	LightActiveGerm.resize(temp3.size());
+	// 	for (int i = 0; i < temp3.size(); i++) {
+	// 		LightActiveGerm[i] = DoubleToFract(temp3[i]);
+	// 		std::cout << "Processing value: " << temp3[i] << ", Converted: " << DoubleToFract(temp3[i]) << std::endl; //checking
+    //     	std::cout << "LightActiveGerm size: " << LightActiveGerm.size() << std::endl; //checking  
+	// 	}} catch(nlohmann::json::out_of_range){LOG(FATAL) << "Error in PFG: LightActiveGerm not found";}
+
+	// RIGHT BEFORE trying to read LightActiveGerm
+std::cout << "About to read LightActiveGerm from JSON..." << std::endl; //checking
+
+try {std::vector<double> temp3 = pfg.at("LightActiveGerm");
+    std::cout << "Successfully read LightActiveGerm from JSON, size: " << temp3.size() << std::endl; //checking
+    LightActiveGerm.reserve(temp3.size());
+    LightActiveGerm.resize(temp3.size());
+    for (int i = 0; i < temp3.size(); i++) {
+        LightActiveGerm[i] = DoubleToFract(temp3[i]);
+        std::cout << "Processing value: " << temp3[i] << ", Converted: " << DoubleToFract(temp3[i]) << std::endl; //checking
+            std::cout << "LightActiveGerm size: " << LightActiveGerm.size() << std::endl; //checking  
+    }
+    // After loop completes, show final state
+    std::cout << "LightActiveGerm final state:" << std::endl; //checking
+    for (int i = 0; i < LightActiveGerm.size(); i++) {
+        std::cout << "  LightActiveGerm[" << i << "] = " << static_cast<int>(LightActiveGerm[i]) << std::endl; //checking
+    }
+} catch(nlohmann::json::out_of_range){LOG(FATAL) << "Error in PFG: LightActiveGerm not found";}
+
 
 	try {LightTolerance = pfg.at("LightTolerance");} catch(nlohmann::json::out_of_range){LOG(FATAL) << "Error in PFG: LightTolerance not found";}
 	try {soilTol = pfg.at("SoilTol");} catch(nlohmann::json::out_of_range){LOG(FATAL) << "Error in PFG: SoilTol not found";}
