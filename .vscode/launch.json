@@ -21,7 +21,7 @@
             "type": "cppdbg",
             "request": "launch",
             "program": "${workspaceFolder}/out/Model_Linux_1.0.2",
-            "args": ["-f", "/run_model/IN/test_one_alternative_paper_2024/controlfile_test_one_alternative_paper_2024_R13_1.json", "-w", "/home/haussperling/plantmodel"],
+            "args": ["-f", "IN/controlfile_forest_fringe.json", "-w", "/home/haussperling/plant-mod/run_model/IN/example_runs_grassland_and_forest_fringe/",],
             "stopAtEntry": false,
             "cwd": "${workspaceRoot}",  
             "environment": [],
