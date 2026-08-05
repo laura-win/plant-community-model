@@ -8,6 +8,7 @@ This model is based on: Isabelle, B., Damien, G., & Wilfried, T. (2014). FATE‐
 
 This README focuses on (1) the changes introduced relative to the original model, (2) the model's parameters and inputs, (3) an overview of the processes governing plant community development, and (4) instructions for running the model.
 
+
 ## Model Summary
 
 This model extends the ECOLOPES Plant Model (Joschinski, 2022), itself derived from FATE-HD (Boulangeat, 2014). It is an individual-based, spatially explicit model that simulates plant functional group (PFG) dynamics across years in environments characterized by spatially heterogeneous soil depth and shading. While developed for building envelopes, the model generalizes to any system where these two gradients structure plant communities — e.g., cliffs or mountain habitats.
@@ -181,6 +182,11 @@ The model outputs PFG abundance values per stratum at every timestep, exported a
 ## How to Run the Model
 
 For instructions on how to run the model, please refer to the README of the predecessor model at https://gitlab.com/ecolopes-team/plantmodel — running this model works the same way. Note that, unlike the original model, this version requires `MaxAbund` to be provided as a direct numerical value in the PFG definition file (see *MaxAbund as a per-PFG numeric value* above).
+
+After building the executable you can run as example: 
+
+cd ~/plant-mod
+./out/Model_Linux_1.0.2 -f IN/controlfile_forest_fringe.json -w /home/haussperling/plant-mod/run_model/IN/example_runs_grassland_and_forest_fringe/
 
 ## Notes for Users
 
