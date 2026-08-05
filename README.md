@@ -1,6 +1,12 @@
 # Plant Community Model
 
-This document describes the plant community model used in this repository. For an extensive description of the underlying model, see the original model description and supplementary material in Joschinski et al. (2024). This README focuses on (1) the changes introduced relative to the original model, (2) the model's parameters and inputs, and (3) an overview of the processes governing plant community development.
+This document describes the plant community model used in Windorfer et al. (in preparation). For an extensive description of the underlying model see Windorfer et al. (in preparation) and the original model (The Ecolopes Plant Model) description and supplementary material in Joschinski et al. (2024); git: https://gitlab.com/ecolopes-team/plantmodel. 
+
+Joschinski, J., Boulangeat, I., Calbi, M., Hauck, T. E., Vogler, V., & Mimet, A. (2024). The ECOLOPES PLANT MODEL: a high-resolution model to simulate plant community dynamics in cities and other human-dominated and managed environments. bioRxiv, 2024-09.
+
+This model is based on: Isabelle, B., Damien, G., & Wilfried, T. (2014). FATE‐HD: a spatially and temporally explicit integrated model for predicting vegetation structure and diversity at regional scale. Global change biology, 20(7), 2368-2378.
+
+This README focuses on (1) the changes introduced relative to the original model, (2) the model's parameters and inputs, (3) an overview of the processes governing plant community development, and (4) instructions for running the model.
 
 ## Model Summary
 
@@ -55,7 +61,7 @@ At full shading ($s=1$), `Filter_Abundance` equals `LT_medium + LT_low`, ensurin
 
 *Figure 3. Conceptual relationship between the percentage of architectural shading and its equivalent canopy effect. The x-axis shows the static shading contribution from architecture; the y-axis shows the corresponding canopy effect ("light consumption"), added to the dynamic plant canopy effect each timestep. Reproduced from Windorfer et al. (in preparation).*
 
-This approach can be validated by simulating a small set of mock-up species differing only in shade tolerance (e.g., low, medium, high) across a gradient of architectural shading values. As shading increases, species whose light-requirement niche does not match the emerging shade condition are progressively excluded.
+This approach was validated by simulating three mock-up species differing only in shade tolerance (low, medium, high) across cells with 0%, 50%, and 100% architectural shading. As architectural shading increases, species whose light-requirement niche does not match the emerging shade condition are progressively excluded.
 
 <p align="center">
 <img src="figures/Picture3.png" alt="Validation test of shading filter" width="600">
@@ -69,7 +75,7 @@ In the original model, soil depth only affected germination — plants placed du
 
 ### Output from timestep 0
 
-The original model runs several warm-up timesteps after initialization that are not saved, so the recorded simulation begins with a more developed age structure. Here, all timesteps are saved beginning immediately after initialization — appropriate since the soil depth/shade filtering above already ensures a locally realistic starting community.
+The original model runs five warm-up timesteps after initialization that are not saved, so the recorded simulation begins with a more developed age structure. Here, all timesteps are saved beginning immediately after initialization — appropriate since the soil depth/shade filtering above already ensures a locally realistic starting community.
 
 ### Carrying capacity calculation
 
@@ -123,7 +129,7 @@ Model entities represent **cohorts** — local stands of plants of the same age 
 ### PFG-specific parameters
 
 - **`LightTolerance`** (shade tolerance): suitability of each shade condition (low/medium/high) for germination, immature growth, and mature survival. Given as a nested array of four life stages [seed, germinant, immature, mature] × tolerance for [low, medium, high]; the seed-stage entry is required by the data structure but ignored by the model — only germinant, immature, and mature tolerances are used.
-- **`LightActiveGerm`**: proportion of available seeds activated (eligible for the density-dependence check) under a given light condition. Ideally specified per PFG and light condition, allowing light availability to modulate recruitment independently of the binary light-tolerance filter. Note: the original ECOLOPES test parameterization (Joschinski et al., 2024) supplied integer enum indices rather than the required [0,1] decimal input; users should check that their own parameterization uses decimal values if fine-grained control over this parameter is desired.
+- **`LightActiveGerm`**: proportion of available seeds activated (eligible for the density-dependence check) under a given light condition. Ideally specified per PFG and light condition, allowing light availability to modulate recruitment independently of the binary light-tolerance filter. The parameter is passed through a `DoubleToFract()` function that maps a decimal value in [0, 1] to a discrete fraction (0%, 10%, ..., 90%, 100%); values ≥ 1.0 all map to 100%. Note: the test file provided by Joschinski et al. (2024) (`plant-mod/tests/IN/fullPFG.json`) supplied integer enum indices rather than the required [0,1] decimal input, causing all values to map to 100%. In Windorfer et al. (in preparation), this same effective behavior was retained: `LightActiveGermination` was fixed at 100% for all PFGs and light conditions, with germination still gated by each PFG's `LightTolerance` filter. Users working with their own parameterization should provide decimal values in [0, 1] if fine-grained control over this parameter is desired.
 - **`DepthReq`**: minimum soil depth (cm) for survival; plants survive when depth exactly matches the requirement. If unmet, seeds cannot germinate.
 - **`StrataChangeAge`, `MaxStratum`**: age (years) at which a PFG transitions to the next stratum (one value per transition; a very large value indicates the transition is never reached within the simulated time horizon — plants shift canopy representation without further physiological growth), and the maximum stratum reachable. Can be derived via the RFate package.
 - **`LifeSpan`**: maximum age before mortality (dies at `LifeSpan + 1`).
@@ -171,3 +177,19 @@ The model outputs PFG abundance values per stratum at every timestep, exported a
 - **Gamma diversity** across the entire simulated area
 - **Beta diversity**, e.g. as Whittaker's multiplicative beta (gamma ÷ mean alpha), and the number of unique community assemblages (distinct PFG combinations per cell); composition can also be visualized via ordination methods such as NMDS
 - **Temporal trajectories** of community composition and succession
+
+## How to Run the Model
+
+For instructions on how to run the model, please refer to the README of the predecessor model at https://gitlab.com/ecolopes-team/plantmodel — running this model works the same way. Note that, unlike the original model, this version requires `MaxAbund` to be provided as a direct numerical value in the PFG definition file (see *MaxAbund as a per-PFG numeric value* above).
+
+## Notes for Users
+
+### Terminal output / verbose logging
+
+This version produces verbose terminal output tracking each cohort through the model at every timestep. This was intentionally added for debugging and model exploration purposes and is useful for verifying model behavior. If runtime speed is a priority, these lines can be commented out — they have no effect on model outputs. All verbose output lines are marked with the comment `//checking` and can be found by searching for this tag in the model code.
+
+## References
+
+- Boulangeat, I. (2014). FATE-HD: A spatially and temporally explicit integrated model for predicting vegetation structure and diversity at regional scale. *Global Change Biology*, 20(7), 2368–2378. https://doi.org/10.1111/gcb.12466
+- Boulangeat, I., Georges, D., Guéguen, M., & Thuiller, W. (2023). *RFate: Vegetation modelling with FATE*. https://leca-dev.github.io/RFate/index.html
+- Joschinski, J., Boulangeat, I., Calbi, M., Hauck, T. E., Vogler, V., & Mimet, A. (2024). The ECOLOPES Plant Model: A high-resolution model to simulate plant community dynamics in cities and other human-dominated and managed environments. *bioRxiv*. https://doi.org/10.1101/2024.09.23.614561
