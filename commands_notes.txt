@@ -1,3 +1,0 @@
-stay in the plantmodel directory 
-
-out/Model_Linux_1.0.2 -f IN/vary_shading_and_soil_depth/controlfile_vary_s_fl_5_1.json -w /home/haussperling/plantmodel/run_model/ &

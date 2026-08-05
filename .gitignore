@@ -1,4 +1,40 @@
 *.log
 *.Rproj
 *.DS_Store
-run_model/OUT/
+
+# Ignore everything in run_model by default
+run_model/*
+
+# Un-ignore the IN folder itself (needed to reach inside it)
+!run_model/IN/
+
+# Ignore everything inside IN by default
+run_model/IN/*
+
+# Un-ignore only the specific subfolder you want tracked
+!run_model/IN/example_runs_grassland_and_forest_fringe/
+!run_model/IN/example_runs_grassland_and_forest_fringe/**
+
+
+build/
+tests/
+rscripts/
+googletest/
+
+out/libPlants_Darwin_0.5.2.dylib
+out/libPlants_Linux_1.0.2.so
+out/Model_Darwin_0.5.2
+out/myeasylog.log
+out/test_changing_func_group_constructor
+out/test_changing_func_group_constructor.txt
+out/Tests_Darwin_0.5.2
+out/Tests_Linux_1.0.2
+
+
+check_light_calculation.txt
+gtest_terminaloutput.txt
+test_after_grenoble.txt
+test_debugging.txt
+
+
+*:Zone.Identifier
