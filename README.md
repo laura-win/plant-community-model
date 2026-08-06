@@ -195,7 +195,7 @@ cd ~/plant-mod
 
 This is a forest fringe community (see Windorfer et al. in preparation) simulated in two cells. 
 
-Or as an example you can run the model for the forest fringe: 
+Or as an example you can run the model for the grassland: 
 
 cd ~/plant-mod
 ./out/Model_Linux_1.0.2 -f IN/controlfile_grassland.json -w /home/haussperling/plant-mod/run_model/IN/example_runs_grassland_and_forest_fringe/
