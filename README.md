@@ -179,6 +179,11 @@ The model outputs PFG abundance values per stratum at every timestep, exported a
 - **Beta diversity**, e.g. as Whittaker's multiplicative beta (gamma ÷ mean alpha), and the number of unique community assemblages (distinct PFG combinations per cell); composition can also be visualized via ordination methods such as NMDS
 - **Temporal trajectories** of community composition and succession
 
+## Analyse Model Output
+
+Please see the supplementary material of Windorfer et al (in preparation). 
+For example the folder 02_parametrization_model contains examples in make_plots.Rmd on how to visualize the plant model output and visualize abundance values across time.  
+
 ## How to Run the Model
 
 For instructions on how to run the model, please refer to the README of the predecessor model at https://gitlab.com/ecolopes-team/plantmodel — running this model works the same way. Note that, unlike the original model, this version requires `MaxAbund` to be provided as a direct numerical value in the PFG definition file (see *MaxAbund as a per-PFG numeric value* above).
