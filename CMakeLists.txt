@@ -34,7 +34,7 @@ set(WorkDir ${CMAKE_CURRENT_SOURCE_DIR})
 add_definitions(-DDEFAULT_WD="${WorkDir}/tests/")
 configure_file(config.h.in ${PROJECT_SOURCE_DIR}/config.h)
 configure_file(Doxyfile.in ${PROJECT_SOURCE_DIR}/Doxyfile)
-configure_file(README.md.in ${PROJECT_SOURCE_DIR}/README.md)
+# configure_file(README.md.in ${PROJECT_SOURCE_DIR}/README.md)  # disabled - README is now manually maintained
 configure_file(USER_GUIDE.md.in ${PROJECT_SOURCE_DIR}/USER_GUIDE.md)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/out)
@@ -42,4 +42,4 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/out)
 set(SUFFIX "${CMAKE_SYSTEM_NAME}_${PROJECT_VERSION}")
 
 add_subdirectory(src)
-# add_subdirectory(tests)   # disabled by Laura Windorfer for her PhD thesis - tests refer to original Joschinski et al. 2024 model, not current PhD modifications
+# add_subdirectory(tests)   # disabled by Laura Windorfer 
