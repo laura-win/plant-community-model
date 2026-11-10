@@ -46,3 +46,30 @@ README.md.in
 USER_GUIDE.md
 USER_GUIDE.md.in
 commands_notes.txt
+
+
+# ---------------------------------------------------------------
+# analysis_pipeline: files that must NOT be committed
+# ---------------------------------------------------------------
+# Unpublished third-party data (Culshaw & Calbi, in prep.)
+**/pl_tr_soil_PFGS2_05_7_24.csv
+**/PFG2smeanmodePA_08_07_24.csv
+
+# Third-party data that readers download themselves (see README)
+**/Characteristic-species-combinations*.xlsx
+**/UTaxonstand/
+
+# Large raw outputs -> archived in a separate Zenodo dataset
+analysis_pipeline/04_plant_model_simulation/raster/*/OUT/biomass_stratum.csv
+
+# R / Windows / OneDrive clutter
+.Rhistory
+.RData
+.Rproj.user/
+desktop.ini
+~$*
+
+# The root rules "tests/" and "build/" would otherwise also hide
+# folders of that name inside the pipeline
+!analysis_pipeline/**/tests/
+!analysis_pipeline/**/build/
