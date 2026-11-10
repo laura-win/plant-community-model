@@ -15,8 +15,7 @@
 #                                         # output from Zenodo in 04_.../raster/*/OUT/)
 #   Rscript check_pipeline.R --keep       # keep the temporary copy for inspection
 #
-# A report is written to check_report.md (in analysis_pipeline/). See the section
-# "Analysis Pipeline" in the main README.md.
+# A report is written to check_report.md (in analysis_pipeline/).
 # =============================================================================
 
 args      <- commandArgs(trailingOnly = TRUE)
@@ -35,7 +34,7 @@ unlink(work, recursive = TRUE)
 dir.create(work)
 invisible(file.copy(list.files(repo, full.names = TRUE, all.files = FALSE), work, recursive = TRUE))
 
-# Prerequisite documented in the main README.md: the ordination scripts read the
+# Prerequisite documented in the README: the ordination scripts read the
 # Stage 4 outputs from beta_paper1_input/
 ord_in <- file.path(work, "05_diversity_analysis", "ordination", "beta_paper1_input")
 invisible(file.copy(file.path(work, "04_plant_model_simulation", "outputs", c("R13_raster.Rds", "R51_raster.Rds")), ord_in))
