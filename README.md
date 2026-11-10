@@ -88,7 +88,7 @@ In the original model, `MaxAbund` was categorical (low/medium/high) with one glo
 
 ### Resolving period-cycling behavior
 
-Joschinski et al. (2024) describe period-cycling behavior in plant abundance values, attributing it to downscaling from the FATE-HD cell resolution (100 × 100 m²) to 1 × 1 m² — at this scale, abundance values across strata for larger plants no longer represent distinct age cohorts but different physical parts of the same individual — and to abrupt shifts in light conditions following canopy-plant death. Comparing FATE-HD with the ECOLOPES implementation, we identified an additional, correctable source: the value of `PotentialFecundity`. In FATE-HD (RFate 1.4.1), `POTENTIAL_FECUNDITY` is an input parameter (given per PFG or as one global value), and no formula for deriving it was transferred to the ECOLOPES Plant Model. Setting `PotentialFecundity = 1 / (LifeSpan − Maturity)` per PFG (see below) resolves the unrealistic cycling.
+Joschinski et al. (2024) describe period-cycling behavior in plant abundance values, attributing it to downscaling from the FATE-HD cell resolution (100 × 100 m²) to 1 × 1 m² — at this scale, abundance values across strata for larger plants no longer represent distinct age cohorts but different physical parts of the same individual — and to abrupt shifts in light conditions following canopy-plant death. In our simulations, the cycling also depended on the value of `PotentialFecundity`. In both FATE-HD (RFate 1.4.1) and the ECOLOPES Plant Model, `PotentialFecundity` is an input parameter without a prescribed way of deriving it. Setting `PotentialFecundity = 1 / (LifeSpan − Maturity)` per PFG (see below) removed the unrealistic cycling (Windorfer et al., in preparation).
 
 ## Model Inputs
 
