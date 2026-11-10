@@ -1,0 +1,47 @@
+"PFGs","name_to_match_to_PFG","Species_typ","Habitat_code","Habitat_name","Species","Value","Accepted_SPNAME"
+"herbs_137","Sedum acre","Diagnostic","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Sedum acre",24.4,NA
+"herbs_137","Sedum acre","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Sedum acre",42,NA
+"herbs_3","Erophila verna","Diagnostic","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Draba verna",25.5,"Erophila verna"
+"herbs_3","Arenaria serpyllifolia","Diagnostic","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Arenaria serpyllifolia",23.5,NA
+"herbs_3","Hornungia petraea","Diagnostic","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Hornungia petraea",17.5,NA
+"herbs_3","Arenaria serpyllifolia","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Arenaria serpyllifolia",48,NA
+"herbs_3","Erophila verna","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Draba verna",42,"Erophila verna"
+"herbs_3","Poa bulbosa","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Poa bulbosa",22,NA
+"herbs_3","Medicago minima","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Medicago minima",22,NA
+"herbs_3","Cerastium pumilum","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Cerastium pumilum",22,NA
+"herbs_3","Sanguisorba minor","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Sanguisorba minor",20,NA
+"herbs_3","Euphorbia cyparissias","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Euphorbia cyparissias",20,NA
+"herbs_3","Poa compressa","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Poa compressa",18,NA
+"herbs_3","Cerastium semidecandrum","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Cerastium semidecandrum",18,NA
+"herbs_3","Artemisia campestris","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Artemisia campestris",18,NA
+"herbs_3","Echium vulgare","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Echium vulgare",15,NA
+"herbs_3","Hornungia petraea","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Hornungia petraea",14,NA
+"herbs_3","Galium verum","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Galium verum",13,NA
+"herbs_3","Plantago lanceolata","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Plantago lanceolata",12,NA
+"herbs_3","Pilosella officinarum","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Pilosella officinarum",12,NA
+"herbs_3","Medicago lupulina","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Medicago lupulina",12,NA
+"herbs_3","Centaurea stoebe","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Centaurea stoebe",12,NA
+"herbs_3","Taraxacum erythrospermum","Diagnostic","R13",NA,NA,NA,"Taraxacum erythrospermum"
+"herbs_3","Taraxacum rubicundum","Diagnostic","R13",NA,NA,NA,"Taraxacum rubicundum"
+"herbs_38","Taraxacum taeniatum","Diagnostic","R13",NA,NA,NA,"Taraxacum taeniatum"
+"herbs_72","Festuca ovina","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Festuca ovina",18,NA
+"herbs_72","Sedum sexangulare","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Sedum sexangulare",16,NA
+"herbs_73","Saxifraga tridactylites","Diagnostic","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Saxifraga tridactylites",32,NA
+"herbs_73","Sedum album","Diagnostic","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Sedum album",18.8,NA
+"herbs_73","Sedum album","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Sedum album",40,NA
+"herbs_73","Saxifraga tridactylites","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Saxifraga tridactylites",26,NA
+"herbs_75","Veronica arvensis","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Veronica arvensis",15,NA
+"herbs_75","Erodium cicutarium","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Erodium cicutarium",15,NA
+"herbs_75","Holosteum umbellatum","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Holosteum umbellatum",12,NA
+"herbs_78","Taraxacum brachyglossum","Diagnostic","R13",NA,NA,NA,"Taraxacum brachyglossum"
+"herbs_78","Taraxacum proximum","Diagnostic","R13",NA,NA,NA,"Taraxacum proximum"
+"herbs_8","Clinopodium acinos","Diagnostic","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Clinopodium acinos",27.3,NA
+"herbs_8","Clinopodium acinos","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Clinopodium acinos",35,NA
+"herbs_80","Alyssum alyssoides","Diagnostic","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Alyssum alyssoides",18.2,NA
+"herbs_80","Alyssum alyssoides","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Alyssum alyssoides",19,NA
+"herbs_80","Taraxacum lacistophyllum","Diagnostic","R13",NA,NA,NA,"Taraxacum lacistophyllum"
+"shrubs_trees_3","Teucrium chamaedrys","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Teucrium chamaedrys",12,NA
+"small_shrubs_83","Thymus pulegioides","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Thymus pulegioides",13,NA
+NA,"Potentilla tabernaemontani","Diagnostic","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Potentilla tabernaemontani",16.5,NA
+NA,"Potentilla tabernaemontani","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Potentilla tabernaemontani",23,NA
+NA,"Taraxacum sect. Erythrosperma","Constant","R13","Cryptogam- and annual-dominated vegetation on calcareous and ultramafic rock outcrops","Taraxacum sect. Erythrosperma",11,NA

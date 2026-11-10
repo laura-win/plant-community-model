@@ -1,0 +1,1843 @@
+---
+title: "PARAMETRIZATION of PFGs FOR ECOL MOD/FATE HD"
+output: html_notebook
+---
+
+
+# ==== SET YOUR LOCAL PATH HERE ====
+# Change this to the "scripts" folder on your own machine.
+# All other paths below are built automatically from this one line.
+```{r setup, include=FALSE}
+# set the working directory to the source of this file
+```
+
+
+```{r}
+library(dplyr)
+library(RFate)
+library(tidyr)
+library(Hmisc)
+library(ggplot2)
+library(cowplot)
+library(ggbeeswarm)
+library(readr)
+library(ggrepel)
+
+knitr::opts_chunk$set(echo = FALSE)
+
+```
+
+
+# Load in input data, PFG trait data table
+
+In this script we derive the PFG parameters for the use in FATE-HD and the Ecolopes Plant model.
+Some traits can be directly derived from the PFG traits, some will be derived with PreFATE functions
+```{r Inputs}
+PFGdata <- readRDS(file = "Parametrization_folder/PFGdata_modify.Rds")
+
+pfg_R13 <- readRDS(file = "Parametrization_folder/pfg_R13_after_default_parametrization.Rds")
+pfg_R51 <- readRDS(file = "Parametrization_folder/pfg_R51_after_default_parametrization.Rds")
+eunis_T19 <- readRDS(file = "eunis_species_T19.Rds")
+
+parameters <- readRDS(file = "Parametrization_folder/parameters_after_default_parametrization.Rds")
+
+eunis <- readRDS(file = "eunis_with_species_names_TPL.rds")
+eunis_species_R13_printing <- read_delim("eunis_species_R13_printing.csv", 
+    delim = ",", escape_double = FALSE, trim_ws = TRUE)
+eunis_species_R51_printing <- read_delim("eunis_species_R51_printing.csv", 
+    delim = ",", escape_double = FALSE, trim_ws = TRUE)
+eunis_T19 <- readRDS(eunis_T19, file = "eunis_species_T19.Rds")
+
+
+
+eunis_species_R51_printing <- read_delim("eunis_species_R51_printing.csv", 
+    delim = ",", escape_double = FALSE, trim_ws = TRUE)
+
+# species - PFG 2.1, contains the species names and Sole's traits, contains the mapping form the species names to the PFG names 
+species_in_PFGs <- read_delim("species_in_PFGs_with_trait_names.csv",delim = ",", escape_double = FALSE, trim_ws = TRUE)
+species_in_PFGs <- species_in_PFGs %>% left_join(PFGdata %>% select(PFGs, type), by = "PFGs")
+
+# very important to only filter for the target habitats, otherwise the means of the trait values will be calculated for the the PFGs across all of Sole's species
+#species_in_PFGs <- species_in_PFGs %>% filter(PFGs %in% c(pfg_R13, pfg_R51, unique(eunis_T19$PFGs))) # We must not filter by the pfgs but by the species names!
+species_in_the_3_habitats <- rbind(eunis_species_R13_printing %>% select(name_to_match_to_PFG, PFGs, Habitat_code), 
+      eunis_species_R51_printing %>% select(name_to_match_to_PFG, PFGs, Habitat_code), 
+      eunis_T19 %>% select(name_to_match_to_PFG, PFGs, Habitat_code))
+
+
+
+species_in_PFGs <- species_in_PFGs %>% filter(tip %in% unique(species_in_the_3_habitats %>% pull(name_to_match_to_PFG)))
+
+#species_in_PFGs %>% View()
+
+
+eunis_species_R51_printing %>% filter(PFGs == "herbs_13")
+eunis_T19 %>% filter(PFGs == "herbs_13")
+```
+# need to set single trait values for the traits 
+
+make sure that these columns contain the single values: 
+
+
+longevity
+height
+maturity
+PoolL_active
+DepthReq
+Foliage_longevity_value
+Plant_woodiness_value
+Canopy_width_value
+Stem_specific_density_wood_value
+DBH_value
+```{r}
+# first add the trait values for the classes to PFGdata
+
+# show all instances when maturity > longevity?
+species_in_PFGs$maturity <- species_in_PFGs$Maturity
+species_in_PFGs$longevity <- species_in_PFGs$Plant_lifespan
+species_in_PFGs$height <- species_in_PFGs$Plant_height_vegetative
+
+species_in_PFGs[species_in_PFGs$maturity > species_in_PFGs$longevity, ]
+#correct errors!
+species_in_PFGs <- species_in_PFGs %>%
+  mutate(longevity = case_when(
+    maturity == 3 & longevity == 1 ~ 4,
+    maturity == 3 & longevity == 2 ~ 4,
+    maturity == 2 & longevity == 1 ~ 3,
+    maturity == 2 & longevity == 2 ~ 3,
+    TRUE ~ longevity
+  ))
+
+# show all instances when maturity > longevity?
+species_in_PFGs[species_in_PFGs$maturity > species_in_PFGs$longevity, ]
+
+
+# height: 6: very_low, low, medium_low, medium_high, very_high, ≤0.1, > 0.1 ≤ 0.5, > 0.5 ≤ 5, > 5 ≤ 15, > 15 ≤ 30, > 30 m 
+species_in_PFGs <- species_in_PFGs %>%
+  mutate(height = case_when(
+    height == 1 ~ 5,
+    height == 2 ~ 30,
+    height == 3 ~ 275,
+    height == 4 ~ 1000,
+    height == 5 ~ 2250,
+    height == 6 ~ 3500
+  ))
+
+
+# maturity: 4: medium, early, late, variable, 0-5, 5-10, 10+
+species_in_PFGs <- species_in_PFGs %>%
+  mutate(maturity = case_when(
+    maturity == 1 ~ 1,  # would be 2.5 but these are also often PFGs with longevity of 1, so have to take 1
+    maturity == 2 ~ 7,  # 7.5
+    maturity == 3 ~ 10
+  ))
+
+
+# longevity: 4: annual biennial perennial long_lived, 0-1, 1-2, 2-100,100+
+species_in_PFGs <- species_in_PFGs %>%
+  mutate(longevity = case_when(
+    longevity == 1 ~ 1,  # 1
+    longevity == 2 ~ 2,  # 2
+    longevity == 3 ~ 51, # 50
+    longevity == 4 ~ 200, # 500
+  ))
+
+
+species_in_PFGs$PFGs <- as.character(species_in_PFGs$PFGs)
+species_in_PFGs$type <- as.character(species_in_PFGs$type)
+species_in_PFGs$height <- as.numeric(species_in_PFGs$height)
+species_in_PFGs$maturity <- as.numeric(species_in_PFGs$maturity)
+species_in_PFGs$longevity <- as.numeric(species_in_PFGs$longevity)
+
+
+species_in_PFGs %>% 
+  filter(!(longevity > maturity | longevity == maturity))
+
+
+
+species_in_PFGs <- species_in_PFGs %>% mutate(
+  PoolL_active = case_when(Seed_seedbank_longevity == 0 ~ 1,
+                           Seed_seedbank_longevity == 1 ~ 3,
+                           Seed_seedbank_longevity == 2 ~ 13,#12.5
+                           Seed_seedbank_longevity == 3 ~ 30)
+)
+
+species_in_PFGs <- species_in_PFGs %>%
+  mutate(DepthReq = case_when(
+    Root_rooting_depth == "1" ~ 5,   # 10
+    Root_rooting_depth == "2" ~ 16,  # 25
+    Root_rooting_depth == "3" ~ 38,  # 50
+    Root_rooting_depth == "4" ~ 75,  # 100
+    Root_rooting_depth == "5" ~ 300, # 500
+    Root_rooting_depth == "6" ~ 700  # 1000
+  ))
+
+
+
+########################### Canopy Density 
+species_in_PFGs %>% pull(Canopy_density) %>% unique() %>% sort()
+
+########################### Foliage longevity
+print("Foliage longevity")
+species_in_PFGs %>% pull(Foliage_longevity) %>% unique() %>% sort()
+species_in_PFGs <- species_in_PFGs %>%
+  mutate(Foliage_longevity_value = case_when(
+    Foliage_longevity == 1 ~ 2,
+    Foliage_longevity == 2 ~ 11,
+    Foliage_longevity == 3 ~ 20))
+species_in_PFGs %>% pull(Foliage_longevity_value) %>% unique() %>% sort()
+
+
+
+########################### Plant Woodiness
+print("Plant Woodiness")
+species_in_PFGs %>% pull(Plant_woodiness) %>% unique() %>% sort()
+species_in_PFGs$Plant_woodiness_value <- species_in_PFGs$Plant_woodiness+1
+species_in_PFGs %>% pull(Plant_woodiness_value) %>% unique() %>% sort()
+
+########################### DBH
+print("DBH")
+species_in_PFGs %>% pull(DBH) %>% unique() %>% sort()
+species_in_PFGs <- species_in_PFGs %>%
+  mutate(DBH_value = case_when(
+    DBH == 1 ~ 3,
+    DBH == 2 ~ 28,
+    DBH == 3 ~ 275,
+    DBH == 4 ~ 700))
+species_in_PFGs %>% pull(DBH_value) %>% unique() %>% sort()
+
+########################### Canopy width 
+print("Canopy Width")
+species_in_PFGs %>% pull(Canopy_width) %>% unique() %>% sort()
+species_in_PFGs <- species_in_PFGs %>%
+  mutate(Canopy_width_value = case_when(
+    Canopy_width == 1 ~ 1,
+    Canopy_width == 2 ~ 3,
+    Canopy_width == 3 ~ 6,
+    Canopy_width == 4 ~ 15, 
+    Canopy_width == 5 ~ 25))
+species_in_PFGs %>% pull(Canopy_width_value) %>% unique() %>% sort()
+
+########################### Stem_specific_density_wood
+print("Stem_specific_density_wood")
+species_in_PFGs %>% pull(Stem_specific_density_wood) %>% unique() %>% sort()
+species_in_PFGs <- species_in_PFGs %>%
+  mutate(Stem_specific_density_wood_value = case_when(
+    Stem_specific_density_wood == 1 ~ 0.22,
+    Stem_specific_density_wood == 2 ~ 0.595,
+    Stem_specific_density_wood == 3 ~ 1.06))
+species_in_PFGs %>% pull(Stem_specific_density_wood_value) %>% unique() %>% sort()
+
+
+
+species_in_PFGs$shade_tol <- species_in_PFGs$"Species_tolerance_to_shade"
+species_in_PFGs <- species_in_PFGs %>%
+  mutate(light_need = case_when(
+    shade_tol == 0 ~ 5,
+    shade_tol == 1 ~ 4,
+    shade_tol == 2 ~ 3,
+    shade_tol == 3 ~ 2,
+    shade_tol == 4 ~ 1,
+    shade_tol == 5 ~ 0
+  ))
+
+
+species_in_PFGs %>% filter(tip %in% c("Dictamnus albus", "Buglossoides purpurocaerulea", "Securigera varia", "Poa nemoralis")) %>% select(tip, shade_tol)
+```
+
+
+
+# Check the life form of the PFGs 
+
+Notes - checking life form
+For the small_shrubs and shrubs_trees PFGs, the individual species often best fit into two life forms.
+For building EUNIS communities, I suppose it is best to split the PFG into two groups for C and H.
+Be careful to calculate the PFG traits accordingly! 
+
+This would be the case for:
+shrubs_trees_3
+small_shrubs_3
+
+and herbs_137 should be classified as C.
+
+More precisely by habitat:
+T19:
+shrubs_trees_3 -> all P, except Ruscus aculeatus, Teucrium chamaedrys (C)
+small_shrubs_3 -> C, except Hippocrepis emerus (P)
+
+R51: 
+shrubs_trees_3 -> all P, except Helianthemum nummularium, Teucrium chamaedrys (C)
+
+R13:
+herbs_72 -> H, except Sedum sexangulare (C)
+herbs_73 -> H, except Sedum album (C)
+
+shrubs_trees_3 only contains Teucrium chamaedrys as C (originally classified as P).
+
+```{r}
+# make new column, PFG_rev, then group by PFG_rev, then also mutate type_rev or keep the old type as type_old and PFGs_old and override the new type and PFGs, probably makes it easier downstream 
+species_in_PFGs$PFGs_old <- species_in_PFGs$PFGs
+species_in_PFGs$type_old <- species_in_PFGs$type
+
+# Sedum acre herbs_137 -> herbs_137 in R13
+eunis_species_R13_printing %>% filter(name_to_match_to_PFG == "Sedum acre")
+eunis_species_R51_printing %>% filter(name_to_match_to_PFG == "Sedum acre")
+eunis_T19  %>% filter(name_to_match_to_PFG == "Sedum acre")
+
+#change the type of species
+#R13
+species_in_PFGs$type[species_in_PFGs$tip == "Teucrium chamaedrys"] <- "C"
+species_in_PFGs$type[species_in_PFGs$tip == "Sedum sexangulare"] <- "C"
+species_in_PFGs$type[species_in_PFGs$tip == "Sedum album"] <- "C"
+species_in_PFGs$type[species_in_PFGs$tip == "Sedum acre"] <- "C"
+
+# R51
+species_in_PFGs$type[species_in_PFGs$tip == "Helianthemum nummularium"] <- "C"
+species_in_PFGs$type[species_in_PFGs$tip == "Teucrium chamaedrys"] <- "C"
+
+#T19
+species_in_PFGs$type[species_in_PFGs$tip == "Ruscus aculeatus"] <- "C"
+species_in_PFGs$type[species_in_PFGs$tip == "Teucrium chamaedrys"] <- "C"
+species_in_PFGs$type[species_in_PFGs$tip == "Hippocrepis emerus"] <- "P"
+
+# now split PFG names
+#R13
+species_in_PFGs$PFGs[species_in_PFGs$tip == "Teucrium chamaedrys"] <- "shrubs_trees_3_C"
+species_in_PFGs$PFGs[species_in_PFGs$tip == "Sedum sexangulare"] <- "herbs_72_C"
+species_in_PFGs$PFGs[species_in_PFGs$tip == "Sedum album"] <- "herbs_73_C"
+species_in_PFGs$PFGs[species_in_PFGs$tip == "Sedum acre"] <- "herbs_137_C"
+
+#R51
+species_in_PFGs$PFGs[species_in_PFGs$tip == "Helianthemum nummularium"] <- "shrubs_trees_3_C"
+species_in_PFGs$PFGs[species_in_PFGs$tip == "Teucrium chamaedrys"] <- "shrubs_trees_3_C"
+
+#T19
+species_in_PFGs$PFGs[species_in_PFGs$tip == "Ruscus aculeatus"] <- "shrubs_trees_3_C"
+species_in_PFGs$PFGs[species_in_PFGs$tip == "Teucrium chamaedrys"] <- "shrubs_trees_3_C"
+species_in_PFGs$PFGs[species_in_PFGs$tip == "Hippocrepis emerus"] <- "small_shrubs_3_P"
+
+
+species_in_PFGs %>% glimpse()
+
+# also have to add the new PFGs to the pfg list and delete the ones that are no longer needed, this is only the case for the grassland habitat 
+pfg_R13 <- c(pfg_R13, "shrubs_trees_3_C", "herbs_72_C", "herbs_73_C", "herbs_137_C")
+pfg_R13 <- pfg_R13[!pfg_R13 %in% c("herbs_137", "shrubs_trees_3")]
+
+pfg_R51 <- c(pfg_R51, "shrubs_trees_3_C")
+
+pfg_T19 <- c(unique(eunis_T19$PFGs), "shrubs_trees_3_C", "small_shrubs_3_P")
+
+
+saveRDS(pfg_R13, file = "pfg_R13_after_grenoble_january_succession_specific.Rds")
+saveRDS(pfg_R51, file = "pfg_R51_after_grenoble_january_succession_specific.Rds")
+saveRDS(pfg_T19, file = "pfg_T19_after_grenoble_january_succession_specific.Rds")
+
+
+write.csv(pfg_R13, "pfg_R13_after_grenoble_january_succession_specific.csv", row.names = FALSE)
+write.csv(pfg_R51, "pfg_R51_after_grenoble_january_succession_specific.csv", row.names = FALSE)
+write.csv(pfg_T19, "pfg_T19_after_grenoble_january_succession_specific.csv", row.names = FALSE)
+```
+
+
+
+
+# Make Trait values habitat specific
+the grouping for this can be done based on the column PFGs (was revised).
+
+The trait values that we are refining are:
+for PreFATE: 
+-height
+-maturity
+-longevity
+-Soil Depth Req
+-Seed pool lifespan
+
+For the calculation of a custom MaxAbund & Shading factor that are more habitat specific:
+-(height)
+-DBH
+-stem specific density
+-woodiness
+
+names to use: 
+longevity
+height
+maturity
+PoolL_active
+DepthReq
+Foliage_longevity_value
+Plant_woodiness_value
+Canopy_width_value
+Stem_specific_density_wood_value
+DBH_value
+```{r}
+species_in_PFGs %>% pull(PFGs) %>% unique()
+
+
+calculate_grouped_stats <- function(data, target_col) {
+  # Create dynamic column names
+  mean_col_name <- paste0(target_col, "_mean_species")
+  median_col_name <- paste0(target_col, "_median_species")
+  
+  # Perform the grouped calculation and assign back to the original dataframe
+  data <- data %>%
+    group_by(PFGs) %>%
+    mutate(
+      !!mean_col_name := mean(!!sym(target_col), na.rm = TRUE),
+      !!median_col_name := median(!!sym(target_col), na.rm = TRUE)
+    ) %>% ungroup()
+  
+  return(data)
+}
+
+
+species_in_PFGs <- calculate_grouped_stats(species_in_PFGs, "longevity")
+species_in_PFGs <- calculate_grouped_stats(species_in_PFGs, "height")
+species_in_PFGs <- calculate_grouped_stats(species_in_PFGs, "maturity")
+species_in_PFGs <- calculate_grouped_stats(species_in_PFGs, "PoolL_active")
+species_in_PFGs <- calculate_grouped_stats(species_in_PFGs, "DepthReq")
+species_in_PFGs <- calculate_grouped_stats(species_in_PFGs, "Foliage_longevity_value")
+species_in_PFGs <- calculate_grouped_stats(species_in_PFGs, "Plant_woodiness_value")
+species_in_PFGs <- calculate_grouped_stats(species_in_PFGs, "Canopy_width_value")
+species_in_PFGs <- calculate_grouped_stats(species_in_PFGs, "Stem_specific_density_wood_value")
+species_in_PFGs <- calculate_grouped_stats(species_in_PFGs, "DBH_value")
+
+
+
+species_in_PFGs %>% glimpse()
+
+
+# Here only round light need 
+species_in_PFGs <- calculate_grouped_stats(species_in_PFGs, "Species_tolerance_to_shade")
+species_in_PFGs <- calculate_grouped_stats(species_in_PFGs, "light_need")
+
+```
+
+
+
+
+
+
+
+
+# Check the distribution of the mean and median species values
+
+In generally not really normally distributed but I will also check the mean values. 
+
+```{r fig.height= 10}
+# Function to plot distributions of selected columns
+# Function to plot distributions of selected columns
+plot_distributions <- function(data, plot_title, columns, pfg_column) {
+  # Gather the selected columns into long format, excluding the grouping column
+  data_long <- data %>%
+    select(all_of(pfg_column), all_of(columns)) %>%
+    pivot_longer(cols = -all_of(pfg_column), names_to = "variable", values_to = "value")
+  
+  # Plot the distributions
+  ggplot(data_long, aes(x = value)) +
+    geom_histogram(bins = 30, fill = "black", alpha = 0.7) +
+    facet_wrap(~ variable, scales = "free_x") +
+    theme_minimal() +
+    theme(panel.spacing = unit(3, "lines")) + 
+    labs(title = "Distribution of Selected Columns", x = "Value", y = "Frequency") +
+    ggtitle(paste0(plot_title))
+}
+
+# Example usage
+plot_distributions(species_in_PFGs, "Species Traits", c("longevity", 
+                                                        "height", 
+                                                        "maturity", 
+                                                        "PoolL_active", 
+                                                        "DepthReq", 
+                                                        "Foliage_longevity_value", 
+                                                        "Plant_woodiness_value", 
+                                                        "Canopy_width_value", 
+                                                        "Stem_specific_density_wood_value",
+                                                        "DBH_value",
+                                                        "Species_tolerance_to_shade",
+                                                        "light_need"), 
+                   "PFGs")
+
+mean_columns <- species_in_PFGs %>% select(contains("mean_species")) %>% colnames()
+median_columns <- species_in_PFGs %>% select(contains("median_species")) %>% colnames()
+
+
+plot_distributions(species_in_PFGs, "mean species Traits per PFG", mean_columns, "PFGs")
+plot_distributions(species_in_PFGs, "median species Traits per PFG", median_columns, "PFGs")
+
+species_in_PFGs %>% glimpse()
+
+for (i in unique(species_in_PFGs$PFGs)){
+plot <- plot_distributions(species_in_PFGs %>% filter(PFGs == i), paste0("Species Traits for PFG ",i ), c("longevity", 
+                                                        "height", 
+                                                        "maturity", 
+                                                        "PoolL_active", 
+                                                        "DepthReq", 
+                                                        "Foliage_longevity_value", 
+                                                        "Plant_woodiness_value", 
+                                                        "Canopy_width_value", 
+                                                        "Stem_specific_density_wood_value",
+                                                        "DBH_value",
+                                                        "light_need"), 
+                   "PFGs")
+
+ggsave(paste0("traits_and_parameters/Habitat_combine_species_in_PFGs_mean/trait_per_PFG/", "species_traits_for_",i ,".png"), plot = plot, width = 10, height =18, bg = "white")
+}
+```
+
+
+
+
+# Translate the size column into MaxAbund values
+```{r fig.height= 10}
+# scales the size column from the range of min_value to max_value to a new range defined by min_MaxAbund_target and max_MaxAbund_target.
+inverse_relation <- function(size_column, min_MaxAbund_target, max_MaxAbund_target) {
+  # Apply the transformation using linear scaling
+  transformed_value <- max_MaxAbund_target - (max_MaxAbund_target - min_MaxAbund_target) * size_column
+  
+  # Ensure the transformed value does not go below target_min
+  transformed_value <- max(transformed_value, 1)
+  
+  return(round(transformed_value))
+}
+
+
+
+# Shading Factor
+relation_linear <- function(size_column, min_Shading_factor_target, max_Shading_factor_target) {
+  # Apply the transformation using linear scaling for a direct relationship
+  transformed_value <- min_Shading_factor_target + (max_Shading_factor_target - min_Shading_factor_target) * (size_column)
+  
+  return(round(transformed_value))
+}
+
+# Define the normalization function to handle NA values
+normalize_range <- function(x, ref_column) {
+  return((x - min(ref_column, na.rm = TRUE)) / (max(ref_column, na.rm = TRUE) - min(ref_column, na.rm = TRUE)))
+}
+
+
+normalize <- function(x) {
+  if (max(x) == min(x)) {
+    return(rep(0, length(x)))
+  } else {
+    return((x - min(x)) / (max(x) - min(x)))
+  }
+}
+
+
+####### Test 
+# Shading Factor with Exponential Increase
+relation_exponential <- function(size_column, min_Shading_factor_target, max_Shading_factor_target) {
+  # Apply the transformation using exponential scaling for a non-linear relationship
+  transformed_value <- min_Shading_factor_target + (max_Shading_factor_target - min_Shading_factor_target) * exp(size_column)
+  
+  return(round(transformed_value))
+}
+```
+
+
+# Make Figures for the Functions - MaxAbund
+```{r}
+
+
+# Generate random numbers
+random_numbers <- runif(1000, min = 0, max = 1)
+
+# Apply the inverse_relation function to the random numbers
+max_abund_test <- sapply(random_numbers, 
+                         inverse_relation, 
+                         min_MaxAbund_target = 30, 
+                         max_MaxAbund_target = 100)
+
+
+# Multiply the result by 100
+max_abund_test <- max_abund_test*100
+
+# Save the random numbers and the transformed values in the dataframe
+df_test_Max_abund_calculation <- data.frame(Random_Number = random_numbers, Max_Abund = max_abund_test)
+
+
+
+
+# Apply the inverse_relation function to the random numbers
+shading_factor_test <- sapply(random_numbers,
+                         relation_exponential,
+                         1,
+                         10000)
+
+
+# Save the random numbers and the transformed values in the dataframe
+df_test_Shading_Factor_calculation <- data.frame(Random_Number = random_numbers, Shading_Factor = shading_factor_test)
+
+
+
+
+# Make Figures for the Functions - Shading Factor
+
+df_Max_abund_Shading_Factor <- df_test_Shading_Factor_calculation %>% left_join(df_test_Max_abund_calculation, by = "Random_Number")
+# df_Max_abund_Shading_Factor$Shading_Factor <- (1/df_Max_abund_Shading_Factor$Max_Abund)*100
+df_Max_abund_Shading_Factor$Imm_Size <-df_Max_abund_Shading_Factor$Max_Abund/10000
+
+df_Max_abund_Shading_Factor <- df_Max_abund_Shading_Factor %>% 
+  mutate(Threshold = Max_Abund + Max_Abund*Imm_Size)
+
+df_Max_abund_Shading_Factor <- df_Max_abund_Shading_Factor %>% 
+  mutate(Max_Shading = Threshold*Shading_Factor)
+
+df_Max_abund_Shading_Factor <- df_Max_abund_Shading_Factor %>% 
+  mutate(Max_Shading_only_based_on_MaxAbund = Max_Abund*Shading_Factor)
+
+data_long <- pivot_longer(df_Max_abund_Shading_Factor, cols = c(Shading_Factor, Max_Abund, Imm_Size, Max_Shading, Threshold, Max_Shading_only_based_on_MaxAbund), 
+                          names_to = "Variable", values_to = "Value")
+
+
+# Create the plot
+ggplot(data_long %>% filter(Variable %in% c("Max_Abund", "Imm_Size")), aes(x = Random_Number, y = Value, color = Variable)) +
+  geom_point() +
+  #geom_line() +
+  labs(title = "Max Abund vs Normalized Size Values",
+       x = "Random Number",
+       y = "Value") +
+  #scale_y_log10() +
+  theme_minimal()+
+  geom_vline(xintercept = 0.6, linetype = "dashed", color = "red")
+
+
+ggplot(data_long %>% filter(Variable %in% c("Shading_Factor")), aes(x = Random_Number, y = Value, color = Variable)) +
+  geom_point() +
+  #geom_line() +
+  labs(title = "Shading Factor vs Normalized Size Values",
+       x = "Random Number",
+       y = "Value") +
+  #scale_y_log10() +
+  theme_minimal()+
+  geom_vline(xintercept = 0.6, linetype = "dashed", color = "red")
+
+
+ggplot(data_long %>% filter(Variable == "Threshold"), aes(x = Random_Number, y = Value, color = Variable)) +
+  geom_point() +
+  #geom_line() +
+  labs(title = "Max Abund of Matures and Immatures (Threshold) vs Normalized Size Values",
+       x = "Random Number",
+       y = "Value") +
+  #scale_y_log10() +
+  theme_minimal()+
+  geom_vline(xintercept = 0.6, linetype = "dashed", color = "red")
+
+
+max_max_shading <- data_long %>% filter(Variable == "Max_Shading") %>% pull(Value) %>% max()
+ggplot(data_long %>% filter(Variable == "Max_Shading"), aes(x = Random_Number, y = Value, color = Variable)) +
+  geom_point() +
+  #geom_line() +
+  labs(title = "Max Shading vs Normalized Size Values",
+       x = "Random Number",
+       y = "Value") +
+  #scale_y_log10() +
+  theme_minimal()#+
+  #geom_vline(xintercept = max_max_shading, linetype = "dashed", color = "red")
+
+
+max_max_shading <- data_long %>% filter(Variable == "Max_Shading_only_based_on_MaxAbund") %>% pull(Value) %>% max()
+ggplot(data_long %>% filter(Variable == "Max_Shading_only_based_on_MaxAbund"), aes(x = Random_Number, y = Value, color = Variable)) +
+  geom_point() +
+  #geom_line() +
+  labs(title = "Max Shading vs Normalized Size Values",
+       x = "Random Number",
+       y = "Value") +
+  #scale_y_log10() +
+  theme_minimal()#+
+  #geom_vline(xintercept = max_max_shading, linetype = "dashed", color = "red")
+
+
+
+
+
+```
+
+
+# Normalized Trait values
+
+longevity
+height
+maturity
+PoolL_active
+DepthReq
+Foliage_longevity_value
+Plant_woodiness_value
+Canopy_width_value
+Stem_specific_density_wood_value
+DBH_value
+```{r}
+
+
+column_for_range <- c( 
+  "height", 
+  "Foliage_longevity_value", 
+  "Plant_woodiness_value", 
+  "Canopy_width_value",
+  "Stem_specific_density_wood_value",
+  "DBH_value")
+
+
+
+# List of columns to normalize
+columns_to_normalize <- c(
+  "height_mean_species",
+  "Foliage_longevity_value_mean_species", 
+  "Plant_woodiness_value_mean_species", 
+  "Canopy_width_value_mean_species",
+  "Stem_specific_density_wood_value_mean_species",
+  "DBH_value_mean_species")
+
+
+
+# Apply normalization to each column
+species_in_PFGs <- species_in_PFGs %>%
+  mutate(across(all_of(columns_to_normalize), 
+                ~ normalize_range(., PFGdata[[column_for_range[which(columns_to_normalize == cur_column())]]]), 
+                .names = "norm_{col}"))
+
+
+
+```
+
+
+
+```{r}
+colors_life_form <- c("H" = "darkolivegreen1", "C" = "darkviolet", "P" = "forestgreen")
+
+
+make_overview_label_habitat_specific <- function(parameter, sub_folder_name, y_lab, y_scale){
+  
+  plot_species_in_PFGs <- species_in_PFGs %>% 
+    select(type, PFGs, all_of(parameter)) %>% unique() %>% 
+    filter(PFGs %in% pfg_R13) %>% 
+    ggplot(aes(y = round(!!sym(parameter), digits = 2), x = type, fill = type, label = PFGs)) +
+    geom_point() +
+    geom_label_repel(aes(fill = type), color = "black", size = 2, nudge_y = 0.1, max.overlaps = Inf) +
+    ylab(paste0(y_lab)) +
+    xlab("Type") +
+    theme_bw() +
+    ggtitle("R13 - Grassland") +
+    scale_fill_manual(values = colors_life_form) +
+    (if (!is.null(y_scale)) scale_y_continuous(limits = y_scale) else NULL)
+  
+  plot_species_in_PFGs_R51 <- species_in_PFGs %>% 
+    select(type, PFGs, all_of(parameter)) %>% unique() %>% 
+    filter(PFGs %in% pfg_R51) %>%
+    ggplot(aes(y = round(!!sym(parameter), digits = 2), x = type, fill = type, label = PFGs)) +
+    geom_point() +
+    geom_label_repel(aes(fill = type), color = "black", size = 2, nudge_y = 0.1, max.overlaps = Inf) +
+    ylab(paste0(y_lab)) +
+    xlab("Type") +
+    theme_bw() +
+    ggtitle("R51 - Forest Fringe") +
+    scale_fill_manual(values = colors_life_form) +
+    (if (!is.null(y_scale)) scale_y_continuous(limits = y_scale) else NULL)
+    
+  plot_species_in_PFGs_T19 <- species_in_PFGs %>% 
+    select(type, PFGs, all_of(parameter)) %>% unique() %>% 
+    filter(PFGs %in% pfg_T19) %>%
+    ggplot(aes(y = round(!!sym(parameter), digits = 2), x = type, fill = type, label = PFGs)) +
+    geom_point() +
+    geom_label_repel(aes(fill = type), color = "black", size = 2, nudge_y = 0.1, max.overlaps = Inf) +
+    ylab(paste0(y_lab)) +
+    xlab("Type") +
+    theme_bw() +
+    ggtitle("T19 - Forest") +
+    scale_fill_manual(values = colors_life_form) +
+    (if (!is.null(y_scale)) scale_y_continuous(limits = y_scale) else NULL)
+  
+  combined_plot <- plot_grid(plot_species_in_PFGs, plot_species_in_PFGs_R51, plot_species_in_PFGs_T19, nrow = 1, ncol = 3)
+
+  ggsave(paste0("traits_and_parameters/", sub_folder_name, "/label_", parameter, ".png"), plot = combined_plot, width = 20, height = 6)
+}
+
+```
+
+
+# Calculate the PFG Size 
+
+
+
+
+```{r}
+
+species_in_PFGs <- species_in_PFGs %>%
+  mutate(
+    size_1 = normalize(norm_height_mean_species + norm_DBH_value_mean_species),
+    size_2 = normalize(norm_height_mean_species + norm_Plant_woodiness_value_mean_species),
+    size_3 = normalize(norm_height_mean_species + norm_Stem_specific_density_wood_value_mean_species),
+    size_4 = normalize(norm_height_mean_species + norm_Canopy_width_value_mean_species),
+    size_5 = normalize(norm_DBH_value_mean_species + norm_Plant_woodiness_value_mean_species),
+    size_6 = normalize(norm_DBH_value_mean_species + norm_Stem_specific_density_wood_value_mean_species),
+    size_7 = normalize(norm_DBH_value_mean_species + norm_Canopy_width_value_mean_species),
+    size_8 = normalize(norm_Plant_woodiness_value_mean_species + norm_Stem_specific_density_wood_value_mean_species),
+    size_9 = normalize(norm_Plant_woodiness_value_mean_species + norm_Canopy_width_value_mean_species),
+    size_10 = normalize(norm_Stem_specific_density_wood_value_mean_species + norm_Canopy_width_value_mean_species),
+    size_11 = normalize(norm_height_mean_species + norm_DBH_value_mean_species + norm_Plant_woodiness_value_mean_species),
+    size_12 = normalize(norm_height_mean_species + norm_DBH_value_mean_species + norm_Stem_specific_density_wood_value_mean_species),
+    size_13 = normalize(norm_height_mean_species + norm_DBH_value_mean_species + norm_Canopy_width_value_mean_species),
+    size_14 = normalize(norm_height_mean_species + norm_Plant_woodiness_value_mean_species + norm_Stem_specific_density_wood_value_mean_species),
+    size_15 = normalize(norm_height_mean_species + norm_Plant_woodiness_value_mean_species + norm_Canopy_width_value_mean_species),
+    size_16 = normalize(norm_height_mean_species + norm_Stem_specific_density_wood_value_mean_species + norm_Canopy_width_value_mean_species),
+    size_17 = normalize(norm_DBH_value_mean_species + norm_Plant_woodiness_value_mean_species + norm_Stem_specific_density_wood_value_mean_species),
+    size_18 = normalize(norm_DBH_value_mean_species + norm_Plant_woodiness_value_mean_species + norm_Canopy_width_value_mean_species),
+    size_19 = normalize(norm_DBH_value_mean_species + norm_Stem_specific_density_wood_value_mean_species + norm_Canopy_width_value_mean_species),
+    size_20 = normalize(norm_Plant_woodiness_value_mean_species + norm_Stem_specific_density_wood_value_mean_species + norm_Canopy_width_value_mean_species),
+    size_21 = normalize(norm_height_mean_species),
+    size_22 = normalize(norm_DBH_value_mean_species),
+    size_23 = normalize(norm_Canopy_width_value_mean_species),
+    size_24 = normalize(norm_Plant_woodiness_value_mean_species),
+    size_25 = normalize(norm_Stem_specific_density_wood_value_mean_species),
+    size_26 = normalize(norm_height_mean_species + norm_DBH_value_mean_species + norm_Plant_woodiness_value_mean_species + norm_Stem_specific_density_wood_value_mean_species),
+    size_27 = normalize(norm_height_mean_species + norm_DBH_value_mean_species + norm_Plant_woodiness_value_mean_species + norm_Canopy_width_value_mean_species),
+    size_28 = normalize(norm_height_mean_species + norm_DBH_value_mean_species + norm_Stem_specific_density_wood_value_mean_species + norm_Canopy_width_value_mean_species),
+    size_29 = normalize(norm_height_mean_species + norm_Plant_woodiness_value_mean_species + norm_Stem_specific_density_wood_value_mean_species + norm_Canopy_width_value_mean_species),
+    size_30 = normalize(norm_DBH_value_mean_species + norm_Plant_woodiness_value_mean_species + norm_Stem_specific_density_wood_value_mean_species + norm_Canopy_width_value_mean_species)
+  )
+
+
+
+
+# Identify columns that start with "size_"
+size_columns <- grep("^size_", names(species_in_PFGs), value = TRUE)
+
+# Create a sequence based on the number of size columns
+sizes <- seq(1, length(size_columns))
+
+
+
+species_in_PFGs$type <- factor(species_in_PFGs$type, levels = c("H", "C", "P"))
+
+species_in_PFGs %>% pull(tip) %>% unique() %>% length()
+```
+
+
+# Make Figure for Size
+```{r}
+
+make_overview_label_habitat_specific("size_1", "Habitat_combine_species_in_PFGs_mean/Size", "Size 1", c(0, 1.2))
+make_overview_label_habitat_specific("size_2", "Habitat_combine_species_in_PFGs_mean/Size", "Size 2", c(0, 1.2))
+make_overview_label_habitat_specific("size_3", "Habitat_combine_species_in_PFGs_mean/Size", "Size 3", c(0, 1.2))
+make_overview_label_habitat_specific("size_4", "Habitat_combine_species_in_PFGs_mean/Size", "Size 4", c(0, 1.2))
+make_overview_label_habitat_specific("size_5", "Habitat_combine_species_in_PFGs_mean/Size", "Size 5", c(0, 1.2))
+make_overview_label_habitat_specific("size_6", "Habitat_combine_species_in_PFGs_mean/Size", "Size 6", c(0, 1.2))
+make_overview_label_habitat_specific("size_7", "Habitat_combine_species_in_PFGs_mean/Size", "Size 7", c(0, 1.2))
+make_overview_label_habitat_specific("size_8", "Habitat_combine_species_in_PFGs_mean/Size", "Size 8", c(0, 1.2))
+make_overview_label_habitat_specific("size_9", "Habitat_combine_species_in_PFGs_mean/Size", "Size 9", c(0, 1.2))
+make_overview_label_habitat_specific("size_10", "Habitat_combine_species_in_PFGs_mean/Size", "Size 10", c(0, 1.2))
+make_overview_label_habitat_specific("size_11", "Habitat_combine_species_in_PFGs_mean/Size", "Size 11", c(0, 1.2))
+make_overview_label_habitat_specific("size_12", "Habitat_combine_species_in_PFGs_mean/Size", "Size 12", c(0, 1.2))
+make_overview_label_habitat_specific("size_13", "Habitat_combine_species_in_PFGs_mean/Size", "Size 13", c(0, 1.2))
+make_overview_label_habitat_specific("size_14", "Habitat_combine_species_in_PFGs_mean/Size", "Size 14", c(0, 1.2))
+make_overview_label_habitat_specific("size_15", "Habitat_combine_species_in_PFGs_mean/Size", "Size 15", c(0, 1.2))
+make_overview_label_habitat_specific("size_16", "Habitat_combine_species_in_PFGs_mean/Size", "Size 16", c(0, 1.2))
+make_overview_label_habitat_specific("size_17", "Habitat_combine_species_in_PFGs_mean/Size", "Size 17", c(0, 1.2))
+make_overview_label_habitat_specific("size_18", "Habitat_combine_species_in_PFGs_mean/Size", "Size 18", c(0, 1.2))
+make_overview_label_habitat_specific("size_19", "Habitat_combine_species_in_PFGs_mean/Size", "Size 19", c(0, 1.2))
+make_overview_label_habitat_specific("size_20", "Habitat_combine_species_in_PFGs_mean/Size", "Size 20", c(0, 1.2))
+make_overview_label_habitat_specific("size_21", "Habitat_combine_species_in_PFGs_mean/Size", "Size 21", c(0, 1.2))
+make_overview_label_habitat_specific("size_22", "Habitat_combine_species_in_PFGs_mean/Size", "Size 22", c(0, 1.2)) # Anthericum ramosum as high as highest trees 
+make_overview_label_habitat_specific("size_23", "Habitat_combine_species_in_PFGs_mean/Size", "Size 23", c(0, 1.2))
+make_overview_label_habitat_specific("size_24", "Habitat_combine_species_in_PFGs_mean/Size", "Size 24", c(0, 1.2))
+make_overview_label_habitat_specific("size_25", "Habitat_combine_species_in_PFGs_mean/Size", "Size 25", c(0, 1.2))
+make_overview_label_habitat_specific("size_26", "Habitat_combine_species_in_PFGs_mean/Size", "Size 26", c(0, 1.2))
+make_overview_label_habitat_specific("size_27", "Habitat_combine_species_in_PFGs_mean/Size", "Size 27", c(0, 1.2))
+make_overview_label_habitat_specific("size_28", "Habitat_combine_species_in_PFGs_mean/Size", "Size 28", c(0, 1.2))
+make_overview_label_habitat_specific("size_29", "Habitat_combine_species_in_PFGs_mean/Size", "Size 29", c(0, 1.2))
+make_overview_label_habitat_specific("size_30", "Habitat_combine_species_in_PFGs_mean/Size", "Size 30", c(0, 1.2))
+```
+
+
+# Calculate MaxAbund
+```{r}
+
+# Define the sizes
+process_max_abund <- function(df) {
+
+
+  # Loop through the sizes and apply the sapply function
+  for (i in sizes) {
+    size_col <- paste0("size_", i)
+    max_abund_col <- paste0("MaxAbund_size_", i)
+    
+    df[[max_abund_col]] <- sapply(df[[size_col]], 
+                                  inverse_relation, 
+                                  30, #100, 
+                                  100 #1000,
+                                  )
+  }
+
+  # Multiply MaxAbund_size columns by 100
+  for (i in sizes) {
+    max_abund_col <- paste0("MaxAbund_size_", i)
+    df[[max_abund_col]] <- df[[max_abund_col]] * 100
+  }
+
+  return(df)
+}
+
+# Assign the result back to the original dataframe
+species_in_PFGs <- process_max_abund(species_in_PFGs)
+
+
+# Calculate the maximum value from all MaxAbund_size columns
+max_MaxAbund_from_Size <- max(unlist(sapply(1:30, function(i) species_in_PFGs[[paste0("MaxAbund_size_", i)]])))
+```
+
+
+# Make Figure MaxAbund
+```{r}
+
+make_overview_label_habitat_specific("MaxAbund_size_1", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 1", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_2", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 2", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_3", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 3", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_4", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 4", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_5", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 5", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_6", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 6", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_7", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 7", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_8", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 8", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_9", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 9", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_10", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 10", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_11", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 11", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_12", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 12", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_13", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 13", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_14", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 14", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_15", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 15", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_16", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 16", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_17", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 17", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_18", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 18", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_19", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 19", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_20", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 20", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_21", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 21", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_22", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 22", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_23", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 23", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_24", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 24", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_25", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 25", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_26", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 26", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_27", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 27", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_28", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 28", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_29", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 29", c(0, max_MaxAbund_from_Size))
+make_overview_label_habitat_specific("MaxAbund_size_30", "Habitat_combine_species_in_PFGs_mean/MaxAbund", "MaxAbund for Size 30", c(0, max_MaxAbund_from_Size))
+
+```
+
+
+# Calculate Shading Factor 
+```{r}
+
+# Define the sizes
+process_shading_factor <- function(df) {
+
+  # Loop through the sizes and apply the sapply function
+  for (i in sizes) {
+    size_col <- paste0("size_", i)
+    shading_factor_col <- paste0("ShadingFactor_size_", i)
+    
+    df[[shading_factor_col]] <- sapply(df[[size_col]], 
+                                  relation_linear, 
+                                  1, #100, 
+                                  100 #700,
+                                  )
+  }
+
+  return(df)
+}
+
+# Assign the result back to the original dataframe
+species_in_PFGs <- process_shading_factor(species_in_PFGs)
+
+
+# Calculate the maximum value from all MaxAbund_size columns
+max_ShadingFactor_from_Size <- max(unlist(sapply(1:30, function(i) species_in_PFGs[[paste0("ShadingFactor_size_", i)]])))
+
+```
+
+# Make Figures Shading factor
+```{r}
+
+make_overview_label_habitat_specific("ShadingFactor_size_1", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 1", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_2", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 2", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_3", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 3", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_4", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 4", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_5", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 5", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_6", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 6", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_7", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 7", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_8", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 8", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_9", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 9", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_10", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 10", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_11", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 11", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_12", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 12", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_13", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 13", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_14", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 14", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_15", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 15", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_16", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 16", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_17", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 17", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_18", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 18", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_19", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 19", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_20", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 20", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_21", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 21", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_22", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 22", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_23", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 23", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_24", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 24", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_25", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 25", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_26", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 26", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_27", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 27", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_28", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 28", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_29", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 29", c(0, max_ShadingFactor_from_Size))
+make_overview_label_habitat_specific("ShadingFactor_size_30", "Habitat_combine_species_in_PFGs_mean/ShadingFactor", "ShadingFactor for Size 30", c(0, max_ShadingFactor_from_Size))
+```
+
+
+
+# Caculate ImmSize
+MaxAbund_size_1/10000
+we just take MaxAbund /100 as ImmSize but becsaue we have multiplied the MaxAbund values by 100 before we now whave to divide by 10000
+(this was a recommendation by Maya)
+
+
+```{r}
+create_IMM_SIZE_columns <- function(df) {
+
+  # Loop through the sizes and create IMM_SIZE_size columns
+  for (i in sizes) {
+    max_abund_col <- paste0("MaxAbund_size_", i)
+    imm_size_col <- paste0("IMM_SIZE_size_", i)
+    
+    df[[imm_size_col]] <- df[[max_abund_col]]/10000
+  }
+
+  return(df)
+}
+
+# Example usage
+species_in_PFGs <- create_IMM_SIZE_columns(species_in_PFGs)
+
+
+# Calculate the maximum value from all IMM_SIZE_size columns
+max_IMM_SIZE_from_Size <- max(unlist(sapply(1:30, function(i) species_in_PFGs[[paste0("IMM_SIZE_size_", i)]])))
+```
+
+# Make Figures ImmSize
+```{r}
+
+make_overview_label_habitat_specific("IMM_SIZE_size_1", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 1", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_2", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 2", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_3", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 3", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_4", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 4", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_5", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 5", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_6", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 6", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_7", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 7", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_8", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 8", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_9", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 9", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_10", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 10", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_11", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 11", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_12", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 12", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_13", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 13", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_14", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 14", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_15", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 15", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_16", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 16", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_17", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 17", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_18", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 18", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_19", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 19", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_20", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 20", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_21", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 21", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_22", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 22", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_23", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 23", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_24", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 24", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_25", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 25", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_26", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 26", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_27", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 27", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_28", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 28", c(0, max_IMM_SIZE_from_Size))
+make_overview_label_habitat_specific("IMM_SIZE_size_30", "Habitat_combine_species_in_PFGs_mean/IMM_SIZE", "IMM_SIZE for Size 30", c(0, max_IMM_SIZE_from_Size))
+
+```
+
+
+# Calculate the MaxShading
+```{r}
+create_max_shading_columns <- function(df) {
+
+  # Loop through the sizes and create max_shading columns
+  for (i in sizes) {
+    shading_factor_col <- paste0("ShadingFactor_size_", i)
+    max_abund_col <- paste0("MaxAbund_size_", i)
+    imm_size_col <- paste0("IMM_SIZE_size_", i)
+    max_shading_col <- paste0("max_shading_size_", i)
+    
+    df <- df %>%
+      mutate(!!max_shading_col := !!sym(shading_factor_col) * (!!sym(max_abund_col) + !!sym(max_abund_col) * !!sym(imm_size_col)))
+  }
+
+  return(df)
+}
+
+# Example usage
+species_in_PFGs <- create_max_shading_columns(species_in_PFGs)
+
+
+# Calculate the maximum value from all max_shading_size columns
+max_max_shading_from_Size <- max(unlist(sapply(1:30, function(i) species_in_PFGs[[paste0("max_shading_size_", i)]])))
+```
+
+# Make figures Max Shading 
+```{r}
+
+make_overview_label_habitat_specific("max_shading_size_1", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 1", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_2", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 2", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_3", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 3", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_4", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 4", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_5", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 5", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_6", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 6", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_7", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 7", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_8", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 8", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_9", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 9", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_10", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 10", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_11", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 11", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_12", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 12", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_13", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 13", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_14", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 14", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_15", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 15", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_16", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 16", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_17", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 17", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_18", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 18", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_19", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 19", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_20", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 20", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_21", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 21", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_22", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 22", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_23", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 23", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_24", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 24", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_25", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 25", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_26", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 26", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_27", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 27", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_28", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 28", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_29", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 29", c(0, max_max_shading_from_Size))
+make_overview_label_habitat_specific("max_shading_size_30", "Habitat_combine_species_in_PFGs_mean/max_shading", "max_shading for Size 30", c(0, max_max_shading_from_Size))
+
+
+```
+
+-> I will take size_1 now
+
+
+
+
+
+
+# Potential Fecundity
+1/(longevity – maturity)
+```{r}
+#species_in_PFGs$longevity_mean_species
+#species_in_PFGs$maturity_mean_species
+
+
+
+species_in_PFGs <- species_in_PFGs %>% 
+  group_by(PFGs) %>% 
+  mutate(potential_fecundity_scaled_for_mature = ifelse((longevity_mean_species - maturity_mean_species) == 0, 
+                                                        1, 
+                                                        1 / (longevity_mean_species - maturity_mean_species))) %>% 
+  ungroup()
+
+species_in_PFGs %>% glimpse()
+species_in_PFGs %>% arrange(potential_fecundity_scaled_for_mature) %>% select(tip, PFGs, maturity, longevity, potential_fecundity_scaled_for_mature)
+
+species_in_PFGs %>% filter(PFGs == "shrubs_trees_3_C") %>% select(PFGs, longevity_mean_species, maturity_mean_species, potential_fecundity_scaled_for_mature)
+```
+
+
+
+
+
+# Have to make PreFATE folder scaffold
+```{r}
+PRE_FATE.skeletonDirectory(name.simulation = "Parametrization_R13_R51_T19_mean")
+```
+
+
+
+# PreFATE Succession to get StrataChangeAge
+mat.PFG.succ
+a data.frame with at least 5 columns :
+PFG, type, height, maturity, longevity
+(and optionally, max_abundance, potential_fecundity, immature_size, is_alien, flammability)
+```{r}
+# PFG, type, height, maturity, longevity, immature_size
+
+
+
+mat.PFG.succ <- species_in_PFGs %>% select(PFGs, 
+                                           type, 
+                                           height_mean_species, 
+                                           maturity_mean_species, 
+                                           longevity_mean_species, 
+                                           IMM_SIZE_size_1, 
+                                           MaxAbund_size_1, 
+                                           potential_fecundity_scaled_for_mature) %>% unique()
+
+
+mat.PFG.succ <- mat.PFG.succ %>% rename(PFG = PFGs,
+                                        height = height_mean_species,
+                                        maturity = maturity_mean_species,
+                                        longevity = longevity_mean_species,
+                                        max_abundance = MaxAbund_size_1,
+                                        immature_size = IMM_SIZE_size_1,
+                                        potential_fecundity = potential_fecundity_scaled_for_mature)
+
+
+mat.PFG.succ$height <- round(mat.PFG.succ$height)
+mat.PFG.succ$maturity <- round(mat.PFG.succ$maturity)
+mat.PFG.succ$longevity <- round(mat.PFG.succ$longevity)
+mat.PFG.succ$max_abundance <- round(mat.PFG.succ$max_abundance)
+
+mat.PFG.succ$potential_fecundity <- round(mat.PFG.succ$potential_fecundity, digits = 2)
+
+mat.PFG.succ$type <- as.character(mat.PFG.succ$type)
+mat.PFG.succ$immature_size <- mat.PFG.succ$immature_size*100
+mat.PFG.succ$immature_size <- round(mat.PFG.succ$immature_size, digits = 2)
+
+
+strata_limits_vector <-  c(0,4,29,274,999,2249,3499) # from the default parametrization 
+
+
+# succession
+PRE_FATE.params_PFGsuccession(
+  name.simulation='Parametrization_R13_R51_T19_mean',
+  mat.PFG.succ = mat.PFG.succ,
+  strata.limits = strata_limits_vector,
+  strata.limits_reduce = FALSE, # If TRUE, stratum height limits are checked to try and bring several PFGs together in a same stratum
+  opt.folder.name = NULL
+)
+
+mat.PFG.succ %>% pull(PFG) %>% unique()
+```
+
+
+# PreFATE Light to get LightActiveGerminatio & LightTolerance
+mat.PFG.light
+a data.frame with 2 to 6 columns :
+
+PFG,
+type (or shade_factor)
+type, (or active_germ_low, active_germ_medium, active_germ_high) (or strategy_ag)
+type, light_need
+
+mat.PFG.tol
+PFG,
+lifeStage, resources, tolerance (or strategy_tol)
+
+```{r}
+
+mat.PFG.light <- species_in_PFGs %>% select(PFGs, 
+                                           type, 
+                                           ShadingFactor_size_1, 
+                                           light_need_mean_species) %>% unique()
+
+
+mat.PFG.light <- mat.PFG.light %>% rename(PFG = PFGs,
+                                        shade_factor = ShadingFactor_size_1,
+                                        light_need = light_need_mean_species)
+
+mat.PFG.light$shade_factor <- round(mat.PFG.light$shade_factor)
+mat.PFG.light$light_need <- round(mat.PFG.light$light_need)
+
+
+PRE_FATE.params_PFGlight(name.simulation = 'Parametrization_R13_R51_T19_mean',
+                         mat.PFG.light = mat.PFG.light,
+                         mat.PFG.tol = NULL,
+                         opt.folder.name = NULL)
+
+mat.PFG.light %>% pull(PFG) %>% unique()
+
+
+species_in_PFGs %>% filter(PFGs == "herbs_13") %>% select(tip,
+                                                          PFGs, 
+                                           type, 
+                                           ShadingFactor_size_1,
+                                           light_need,
+                                           light_need_mean_species)
+
+species_in_PFGs %>% filter(PFGs == "herbs_121") %>% select(tip,
+                                                          PFGs, 
+                                           type, 
+                                           ShadingFactor_size_1,
+                                           light_need,
+                                           light_need_mean_species)
+
+species_in_PFGs %>% filter(PFGs == "herbs_44") %>% select(tip,
+                                                          PFGs, 
+                                           type, 
+                                           ShadingFactor_size_1,
+                                           light_need,
+                                           light_need_mean_species)
+
+
+mat.PFG.light
+```
+
+# add all the parameters together in a parameter dataframe 
+Take from species_in_PFGs:
+MaxAbund
+Shading Factor
+ImmSize
+Potential Fecundity
+SeedPool Lifespan
+Maturation Time
+Lifespan
+Soil Classes
+Soil Depth requirement
+MaxStratum (expected on height)
+
+
+PreFate output:
+"LightActiveGerm"
+"LightTolerance"
+"StrataChangeAge"
+
+```{r fig.height= 10}
+""
+SUCC <- read.csv("scripts/01_parametrization_and_pfg_extraction/Parametrization_folder/DATA/PFGS/SUCC_COMPLETE_TABLE.csv", sep = "", header = T)
+SUCC %>% pull(NAME) %>% unique()
+#SUCC %>% filter(NAME == "herbs_137")
+
+SUCC %>% select(NAME, HEIGHT, CHANG_STR_AGES_to_str_1_0,
+                CHANG_STR_AGES_to_str_2_4,
+                CHANG_STR_AGES_to_str_3_29,
+                CHANG_STR_AGES_to_str_4_274,
+                CHANG_STR_AGES_to_str_5_999,
+                CHANG_STR_AGES_to_str_6_2249, 
+                MAX_STRATUM, LONGEVITY) %>% arrange(NAME)
+
+
+SUCC$LONGEVITY <- SUCC$LONGEVITY-1
+LIGHT <- read.csv("Parametrization_R13_R51_T19_mean/DATA/PFGS/LIGHT_COMPLETE_TABLE.csv", sep = "", header = T)
+LIGHT %>% filter(NAME == "herbs_137")
+
+SoilTol <- read_csv("SoilTol_DepthReq.csv")
+
+
+parameters <- SUCC %>% left_join(LIGHT, by = "NAME")
+
+parameters <- parameters %>% rename(Name = NAME,
+                                            Maturation_time = MATURITY,
+                                            Life_Span = LONGEVITY,
+                                            Max_Abund = MAX_ABUNDANCE,
+                                            ImmSize = IMM_SIZE,
+                                            MaxStratum = MAX_STRATUM,
+                                            PotentialFecundity = POTENTIAL_FECUNDITY,
+                                            LightShadeFactor = SHADE_FACTOR)
+
+parameters$Max_Abund_Value <- parameters$Max_Abund
+
+
+plot_distributions(parameters, "Model Parameters", colnames(parameters %>% select_if(is.numeric)), "Name")
+
+parameters %>% unique()
+
+
+
+
+
+```
+
+
+
+# make further changes for the PFG json file
+```{r}
+
+
+parameters$MaxStratum <- parameters$MaxStratum-1
+
+
+parameters$ImmSize <- parameters$ImmSize/100
+
+change_str_ages_names <- names(parameters %>% select(starts_with("CHANG_STR_AGES"))) %>% sort()
+
+num_elements <- length(change_str_ages_names)
+
+parameters$StrataChangeAge <- paste(parameters[[change_str_ages_names[1]]],
+                                    parameters[[change_str_ages_names[2]]],
+                                    parameters[[change_str_ages_names[3]]],
+                                    parameters[[change_str_ages_names[4]]],
+                                    parameters[[change_str_ages_names[5]]],
+                                    parameters[[change_str_ages_names[6]]],
+                                    "10000",
+                                    sep = ", ") # Add the Strata change age strings
+
+
+parameters$InnateDorm <- "FALSE"
+
+
+# std::vector<int> PoolL; /*!< Seed Pool Life Spans; for dormant and for active pool  */
+# enum PoolType{
+# 	DormantP, /*!< Dormant Seed Pool */
+# 	ActiveP, /*!< Active Seed Pool */
+# 	PTcount
+# };
+
+parameters <- parameters %>% left_join(species_in_PFGs %>% unique() %>% select(PFGs, PoolL_active_mean_species), by = c("Name" = "PFGs"))
+parameters <- parameters %>% 
+  mutate(PoolL = paste0(0, ",", round(PoolL_active_mean_species))) 
+
+parameters <- parameters %>% left_join(species_in_PFGs %>% select(PFGs, DepthReq_mean_species) %>% unique(), by = c("Name" = "PFGs"))
+parameters <- parameters %>% rename(DepthReq = DepthReq_mean_species)
+
+
+parameters <- parameters %>% unique()
+
+parameters <- parameters %>% left_join(SoilTol %>% select(PFG, SoilTol), by = c("Name" = "PFG"))
+
+# Soil Tolerance of the new PFGs is missing, add them:
+parameters$SoilTol[parameters$Name == "shrubs_trees_3_C"] <- SoilTol$SoilTol[SoilTol$PFG == "shrubs_trees_3"]
+parameters$SoilTol[parameters$Name == "herbs_72_C"] <- SoilTol$SoilTol[SoilTol$PFG == "herbs_72"]
+parameters$SoilTol[parameters$Name == "herbs_73_C"] <- SoilTol$SoilTol[SoilTol$PFG == "herbs_73"]
+parameters$SoilTol[parameters$Name == "small_shrubs_3_P"] <- SoilTol$SoilTol[SoilTol$PFG == "small_shrubs_3"]
+parameters$SoilTol[parameters$Name == "herbs_137_C"] <- SoilTol$SoilTol[SoilTol$PFG == "herbs_137"]
+
+
+parameters$LightActiveGerm <- paste(parameters$ACTIVE_GERM_for_L/10, parameters$ACTIVE_GERM_for_M/10, parameters$ACTIVE_GERM_for_H/10, sep = ", ")
+
+# in the end we need: [[GL GM GH](for the seeds),[GL GM GH],[IL,IM,IH],[ML,MM,MH]]
+# https://leca-dev.github.io/RFate/reference/PRE_FATE.params_PFGlight.html
+
+LIGHT$LIGHT_TOL_for_GeL[LIGHT$LIGHT_TOL_for_GeL == "0"] <- "false"
+LIGHT$LIGHT_TOL_for_GeM[LIGHT$LIGHT_TOL_for_GeM == "0"] <- "false"
+LIGHT$LIGHT_TOL_for_GeH[LIGHT$LIGHT_TOL_for_GeH == "0"] <- "false"
+LIGHT$LIGHT_TOL_for_ImL[LIGHT$LIGHT_TOL_for_ImL == "0"] <- "false"
+LIGHT$LIGHT_TOL_for_ImM[LIGHT$LIGHT_TOL_for_ImM == "0"] <- "false"
+LIGHT$LIGHT_TOL_for_ImH[LIGHT$LIGHT_TOL_for_ImH == "0"] <- "false"
+LIGHT$LIGHT_TOL_for_MaL[LIGHT$LIGHT_TOL_for_MaL == "0"] <- "false"
+LIGHT$LIGHT_TOL_for_MaM[LIGHT$LIGHT_TOL_for_MaM == "0"] <- "false"
+LIGHT$LIGHT_TOL_for_MaH[LIGHT$LIGHT_TOL_for_MaH == "0"] <- "false"
+LIGHT$LIGHT_TOL_for_GeL[LIGHT$LIGHT_TOL_for_GeL == "100"] <- "true"
+LIGHT$LIGHT_TOL_for_GeM[LIGHT$LIGHT_TOL_for_GeM == "100"] <- "true"
+LIGHT$LIGHT_TOL_for_GeH[LIGHT$LIGHT_TOL_for_GeH == "100"] <- "true"
+LIGHT$LIGHT_TOL_for_ImL[LIGHT$LIGHT_TOL_for_ImL == "100"] <- "true"
+LIGHT$LIGHT_TOL_for_ImM[LIGHT$LIGHT_TOL_for_ImM == "100"] <- "true"
+LIGHT$LIGHT_TOL_for_ImH[LIGHT$LIGHT_TOL_for_ImH == "100"] <- "true"
+LIGHT$LIGHT_TOL_for_MaL[LIGHT$LIGHT_TOL_for_MaL == "100"] <- "true"
+LIGHT$LIGHT_TOL_for_MaM[LIGHT$LIGHT_TOL_for_MaM == "100"] <- "true"
+LIGHT$LIGHT_TOL_for_MaH[LIGHT$LIGHT_TOL_for_MaH == "100"] <- "true"
+
+
+# in FATE the light tolerance of the seeds is created by duplicating the tolerance of germinates but never used, in the plant model it has to be provided but is also never used
+LIGHT$LightTolerance <-paste( LIGHT$LIGHT_TOL_for_GeL, LIGHT$LIGHT_TOL_for_GeM, LIGHT$LIGHT_TOL_for_GeH, 
+                              LIGHT$LIGHT_TOL_for_GeL, LIGHT$LIGHT_TOL_for_GeM, LIGHT$LIGHT_TOL_for_GeH, 
+                              LIGHT$LIGHT_TOL_for_ImL, LIGHT$LIGHT_TOL_for_ImM, LIGHT$LIGHT_TOL_for_ImH,
+                              LIGHT$LIGHT_TOL_for_MaL, LIGHT$LIGHT_TOL_for_MaM, LIGHT$LIGHT_TOL_for_MaH, sep = ",")
+
+parameters <- parameters %>% left_join(LIGHT %>% select(NAME, LightTolerance), by = c("Name" = "NAME"))
+
+for (i in 1:nrow(parameters)){
+  parameters$LightTolerance[i]<- paste0("[[",
+                                  paste(strsplit(parameters$LightTolerance[i], ",")[[1]][1:3], collapse = ","), "],[",
+                                  paste(strsplit(parameters$LightTolerance[i], ",")[[1]][4:6], collapse = ","), "],[",
+                                  paste(strsplit(parameters$LightTolerance[i], ",")[[1]][7:9], collapse = ","), "],[",
+                                  paste(strsplit(parameters$LightTolerance[i], ",")[[1]][10:12], collapse = ","), "]]")
+}
+
+
+
+LIGHT %>% filter(NAME == "herbs_121")
+
+
+
+
+
+
+# maxabund_values <- parameters$Max_Abund %>% unique()
+# 
+# ### Change MAX Abund into low, medium, high 
+# parameters %>% pull("Max_Abund") %>% unique() 
+# parameters$Max_Abund <- ifelse(parameters$Max_Abund == maxabund_values[3], "High",
+#                      ifelse(parameters$Max_Abund == maxabund_values[2], "Medium",
+#                             ifelse(parameters$Max_Abund == maxabund_values[1], "Low", parameters$Max_Abund)))
+parameters %>% pull("Max_Abund") %>% unique()
+
+
+# last check 
+parameters %>% glimpse()
+
+
+parameters$Life_Span <-  round(parameters$Life_Span) # int 
+parameters$Maturation_time <-  round(parameters$Maturation_time) # int 
+parameters$DepthReq <-  round(parameters$DepthReq) # int
+parameters$PotentialFecundity <-  round(parameters$PotentialFecundity, digits = 2) # decimal
+
+
+saveRDS(parameters, "parameters_after_grenoble_january_potentail_fecundity_calculated_mean.Rds")
+parameters <- readRDS("parameters_after_grenoble_january_potentail_fecundity_calculated_mean.Rds")
+write.csv(parameters, file = "parameters_after_grenoble_january_potentail_fecundity_calculated_mean.csv", row.names = FALSE)
+
+#parameters %>% filter(Name %in% pfg_R13) %>% select(Name, DepthReq) %>% arrange(desc(DepthReq)) %>% View()
+#parameters %>% filter(Name %in% pfg_R51) %>% select(Name, DepthReq) %>% arrange(desc(DepthReq)) %>% View()
+#parameters %>% filter(Name %in% pfg_T19) %>% select(Name, DepthReq) %>% arrange(desc(DepthReq)) %>% View()
+
+parameters_pot_fec_1 <- parameters
+parameters_pot_fec_1$PotentialFecundity <- 1
+
+saveRDS(parameters_pot_fec_1, "parameters_after_grenoble_january_pot_fec_1_mean.Rds")
+saveRDS(species_in_PFGs, "species_in_PFGs_after_grenoble_january_2025_mean.Rds")
+species_in_PFGs <- readRDS("species_in_PFGs_after_grenoble_january_2025_mean.Rds")
+
+species_in_PFGs %>% filter(PFGs %in% pfg_R13) %>% select(tip, PFGs, DepthReq, Root_rooting_depth) %>% arrange(desc(DepthReq))
+species_in_PFGs %>% filter(PFGs %in% pfg_R51) %>% select(tip, PFGs, DepthReq, Root_rooting_depth) %>% arrange(desc(DepthReq))
+species_in_PFGs %>% filter(PFGs %in% pfg_T19) %>% select(tip, PFGs, DepthReq, Root_rooting_depth) %>% arrange(desc(DepthReq))
+
+
+
+df_pfg_R13 <- read_csv("pfg_R13_after_grenoble_january_succession_specific.csv")
+df_pfg_R51 <- read_csv("pfg_R51_after_grenoble_january_succession_specific.csv")
+df_pfg_T19 <- read_csv("pfg_T19_after_grenoble_january_succession_specific.csv")
+
+pfg_R13 <- df_pfg_R13$x
+pfg_R51 <- df_pfg_R51$x
+pfg_T19 <- df_pfg_T19$x
+
+```
+
+
+```{r}
+parameters %>% glimpse()
+parameters_manuscript <- parameters %>% select(Name, TYPE, Life_Span, Maturation_time, MaxStratum, StrataChangeAge, Max_Abund_Value, ImmSize, PotentialFecundity, LightShadeFactor, PoolL, DepthReq, LightActiveGerm, LightTolerance)
+  
+df_pfg_R13 <- df_pfg_R13 %>% mutate(R13 = TRUE) %>% rename(Name = x)
+df_pfg_R51 <- df_pfg_R51 %>% mutate(R51 = TRUE) %>% rename(Name = x)
+df_pfg_T19 <- df_pfg_T19 %>% mutate(T19 = TRUE) %>% rename(Name = x)
+
+parameters_manuscript <- parameters_manuscript %>% left_join(df_pfg_R13, by = "Name") %>% left_join(df_pfg_R51, by = "Name") %>% left_join(df_pfg_T19, by = "Name")
+parameters_manuscript <- parameters_manuscript %>%
+  mutate(R13 = ifelse(is.na(R13), FALSE, R13))
+parameters_manuscript <- parameters_manuscript %>%
+  mutate(R51 = ifelse(is.na(R51), FALSE, R51))
+parameters_manuscript <- parameters_manuscript %>%
+  mutate(T19 = ifelse(is.na(T19), FALSE, T19))
+
+write.csv(parameters_manuscript, file = "parameters_for_manuscript_1.csv", row.names = FALSE)
+
+
+# Create a list of species names for each PFG in the second dataframe
+species_list <- species_in_PFGs %>%
+  group_by(PFGs) %>%
+  summarise(species = paste(tip, collapse = ", "))
+
+# Merge the species list with the first dataframe based on the PFG
+parameters_manuscript <- parameters_manuscript %>%
+  left_join(species_list, by = c("Name" = "PFGs"))
+
+species_per_pfg <- parameters_manuscript %>% select(Name, species)
+write.csv(species_per_pfg, file = "species_per_pfg_for_manuscript_1.csv", row.names = FALSE)
+
+
+############
+library(openxlsx)
+
+parameters_R13 <- parameters %>%  filter(Name %in% pfg_R13) %>% select(Name, TYPE, Life_Span, Maturation_time, MaxStratum, StrataChangeAge, Max_Abund_Value, ImmSize, PotentialFecundity, LightShadeFactor, PoolL, DepthReq, LightActiveGerm, LightTolerance)
+
+parameters_R51 <- parameters %>%  filter(Name %in% pfg_R51) %>% select(Name, TYPE, Life_Span, Maturation_time, MaxStratum, StrataChangeAge, Max_Abund_Value, ImmSize, PotentialFecundity, LightShadeFactor, PoolL, DepthReq, LightActiveGerm, LightTolerance)
+
+parameters_T19 <- parameters %>%  filter(Name %in% pfg_T19) %>% select(Name, TYPE, Life_Span, Maturation_time, MaxStratum, StrataChangeAge, Max_Abund_Value, ImmSize, PotentialFecundity, LightShadeFactor, PoolL, DepthReq, LightActiveGerm, LightTolerance)
+
+
+# Create a new workbook
+wb <- createWorkbook()
+
+# Add data frames as sheets with custom names
+addWorksheet(wb, "Grassland_R13")
+writeData(wb, "Grassland_R13", parameters_R13)
+
+addWorksheet(wb, "Forest_Fringe_R51")
+writeData(wb, "Forest_Fringe_R51", parameters_R51)
+
+addWorksheet(wb, "Forest_T19")
+writeData(wb, "Forest_T19", parameters_T19)
+
+# Save the workbook to a file
+#saveWorkbook(wb, "parameters_for_manuscript_1_by_habitat.xlsx", overwrite = TRUE)
+
+
+##########
+
+# Create a list of species names for each PFG in the second dataframe
+species_list_R13 <- species_in_PFGs %>%
+  filter(PFGs %in% pfg_R13) %>% 
+  group_by(PFGs) %>%
+  summarise(species = paste(tip, collapse = ", "))
+
+# Merge the species list with the first dataframe based on the PFG
+parameters_R13 <- parameters_R13 %>%
+  left_join(species_list_R13, by = c("Name" = "PFGs"))
+
+# Create a list of species names for each PFG in the second dataframe
+species_list_R51 <- species_in_PFGs %>%
+  filter(PFGs %in% pfg_R51) %>% 
+  group_by(PFGs) %>%
+  summarise(species = paste(tip, collapse = ", "))
+
+# Merge the species list with the first dataframe based on the PFG
+parameters_R51 <- parameters_R51 %>%
+  left_join(species_list_R51, by = c("Name" = "PFGs"))
+
+# Create a list of species names for each PFG in the second dataframe
+species_list_T19 <- species_in_PFGs %>%
+  filter(PFGs %in% pfg_T19) %>% 
+  group_by(PFGs) %>%
+  summarise(species = paste(tip, collapse = ", "))
+
+# Merge the species list with the first dataframe based on the PFG
+parameters_T19 <- parameters_T19 %>%
+  left_join(species_list_T19, by = c("Name" = "PFGs"))
+
+# Create a new workbook
+wb <- createWorkbook()
+
+# Add data frames as sheets with custom names
+addWorksheet(wb, "Grassland_R13")
+writeData(wb, "Grassland_R13", parameters_R13)
+
+addWorksheet(wb, "Forest_Fringe_R51")
+writeData(wb, "Forest_Fringe_R51", parameters_R51)
+
+addWorksheet(wb, "Forest_T19")
+writeData(wb, "Forest_T19", parameters_T19)
+
+# Save the workbook to a file
+saveWorkbook(wb, "parameters_for_manuscript_1_by_habitat.xlsx", overwrite = TRUE)
+
+
+
+########
+eunis_species_R13_printing
+eunis_species_R51_printing
+eunis_T19
+
+species_in_PFGs <- species_in_PFGs %>%
+  mutate(Plant_lifespan = case_when(
+    Maturity == 3 & Plant_lifespan == 1 ~ 4,
+    Maturity == 3 & Plant_lifespan == 2 ~ 4,
+    Maturity == 2 & Plant_lifespan == 1 ~ 3,
+    Maturity == 2 & Plant_lifespan == 2 ~ 3,
+    TRUE ~ Plant_lifespan
+  ))
+
+species_in_PFGs_R13 <- species_in_PFGs %>% filter(tip %in% eunis_species_R13_printing$name_to_match_to_PFG) %>% select(tip, PFGs, type, Maturity, maturity, Plant_lifespan, longevity, Plant_height_vegetative, height, Seed_seedbank_longevity, PoolL_active, Root_rooting_depth, DepthReq, Plant_woodiness, Plant_woodiness_value, DBH, DBH_value, Canopy_width, Canopy_width_value, Stem_specific_density_wood, Stem_specific_density_wood_value, shade_tol)%>%
+  rename(
+    Species = tip,
+    PFG = PFGs,
+    'Life Form' = type,
+    'Maturity Class' = Maturity,
+    'Maturity Trait Value' = maturity,
+    'Lifespan Class' = Plant_lifespan,
+    'Lifespan Trait Value' = longevity,
+    'Vegetative Height Class' = Plant_height_vegetative,
+    'Vegetative Height Trait Value' = height,
+    'Seed Bank Longevity Class' = Seed_seedbank_longevity,
+    'Seed Bank Longevity Trait Value' = PoolL_active,
+    'Rooting Depth Class' = Root_rooting_depth,
+    'Rooting Depth Trait Value' = DepthReq,
+    'Woodiness Class' = Plant_woodiness,
+    'Woodiness Trait Value' = Plant_woodiness_value,
+    'DBH Class' = DBH,
+    'DBH Trait Value' = DBH_value,
+    'Canopy Width Class' = Canopy_width,
+    'Canopy Width Trait Value' = Canopy_width_value,
+    'Stem specific Density Wood Class' = Stem_specific_density_wood,
+    'Stem specific Density Wood Trait Value' = Stem_specific_density_wood_value,
+    'Shade Tolerance Trait Value' = shade_tol
+  )
+
+
+
+species_in_PFGs_R51 <- species_in_PFGs %>% filter(tip %in% eunis_species_R51_printing$name_to_match_to_PFG) %>% select(tip, PFGs, type, Maturity, maturity, Plant_lifespan, longevity, Plant_height_vegetative, height, Seed_seedbank_longevity, PoolL_active, Root_rooting_depth, DepthReq, Plant_woodiness, Plant_woodiness_value, DBH, DBH_value, Canopy_width, Canopy_width_value, Stem_specific_density_wood, Stem_specific_density_wood_value, shade_tol)%>%
+  rename(
+    Species = tip,
+    PFG = PFGs,
+    'Life Form' = type,
+    'Maturity Class' = Maturity,
+    'Maturity Trait Value' = maturity,
+    'Lifespan Class' = Plant_lifespan,
+    'Lifespan Trait Value' = longevity,
+    'Vegetative Height Class' = Plant_height_vegetative,
+    'Vegetative Height Trait Value' = height,
+    'Seed Bank Longevity Class' = Seed_seedbank_longevity,
+    'Seed Bank Longevity Trait Value' = PoolL_active,
+    'Rooting Depth Class' = Root_rooting_depth,
+    'Rooting Depth Trait Value' = DepthReq,
+    'Woodiness Class' = Plant_woodiness,
+    'Woodiness Trait Value' = Plant_woodiness_value,
+    'DBH Class' = DBH,
+    'DBH Trait Value' = DBH_value,
+    'Canopy Width Class' = Canopy_width,
+    'Canopy Width Trait Value' = Canopy_width_value,
+    'Stem specific Density Wood Class' = Stem_specific_density_wood,
+    'Stem specific Density Wood Trait Value' = Stem_specific_density_wood_value,
+    'Shade Tolerance Trait Value' = shade_tol
+  )
+
+species_in_PFGs_T19 <- species_in_PFGs %>% filter(tip %in% eunis_T19$name_to_match_to_PFG) %>%  select(tip, PFGs, type, Maturity, maturity, Plant_lifespan, longevity, Plant_height_vegetative, height, Seed_seedbank_longevity, PoolL_active, Root_rooting_depth, DepthReq, Plant_woodiness, Plant_woodiness_value, DBH, DBH_value, Canopy_width, Canopy_width_value, Stem_specific_density_wood, Stem_specific_density_wood_value, shade_tol)%>%
+  rename(
+    Species = tip,
+    PFG = PFGs,
+    'Life Form' = type,
+    'Maturity Class' = Maturity,
+    'Maturity Trait Value' = maturity,
+    'Lifespan Class' = Plant_lifespan,
+    'Lifespan Trait Value' = longevity,
+    'Vegetative Height Class' = Plant_height_vegetative,
+    'Vegetative Height Trait Value' = height,
+    'Seed Bank Longevity Class' = Seed_seedbank_longevity,
+    'Seed Bank Longevity Trait Value' = PoolL_active,
+    'Rooting Depth Class' = Root_rooting_depth,
+    'Rooting Depth Trait Value' = DepthReq,
+    'Woodiness Class' = Plant_woodiness,
+    'Woodiness Trait Value' = Plant_woodiness_value,
+    'DBH Class' = DBH,
+    'DBH Trait Value' = DBH_value,
+    'Canopy Width Class' = Canopy_width,
+    'Canopy Width Trait Value' = Canopy_width_value,
+    'Stem specific Density Wood Class' = Stem_specific_density_wood,
+    'Stem specific Density Wood Trait Value' = Stem_specific_density_wood_value,
+    'Shade Tolerance Trait Value' = shade_tol
+  )
+
+
+# Create a new workbook
+wb <- createWorkbook()
+
+# Add data frames as sheets with custom names
+addWorksheet(wb, "Grassland_R13")
+writeData(wb, "Grassland_R13", species_in_PFGs_R13)
+
+addWorksheet(wb, "Forest_Fringe_R51")
+writeData(wb, "Forest_Fringe_R51", species_in_PFGs_R51)
+
+addWorksheet(wb, "Forest_T19")
+writeData(wb, "Forest_T19", species_in_PFGs_T19)
+
+# Save the workbook to a file
+saveWorkbook(wb, "species_trait_values.xlsx", overwrite = TRUE)
+
+```
+
+
+
+# Make a table from the parameter dataframe 
+```{r}
+parameters %>% head() %>% glimpse()
+parameters_print <- parameters %>% select(Name, 
+                      Life_Span, 
+                      Maturation_time, 
+                      Max_Abund_Value, 
+                      ImmSize,  
+                      PoolL,
+                      PotentialFecundity, 
+                      DepthReq,
+                      LightActiveGerm,
+                      LightTolerance, 
+                      StrataChangeAge,
+                      MaxStratum,
+                      HEIGHT)
+
+#parameters_print <- parameters_print %>% left_join(mat.PFG.succ %>% select(height, PFG), by = c("Name" = "PFG"))
+
+
+parameters_print <- parameters_print %>% arrange(Name)
+write.csv(parameters_print, file = "parameters_print_to_check_PFGs_from_species_habitat.csv", row.names = FALSE)
+
+write.csv(parameters, file = "Parametrization_after_grenoble_january_2024_combine_PFGs_R13_R51_T19_mean.csv", row.names = FALSE)
+```
+
+
+
+
+
+
+
+
+
+# make PFG Def json file 
+```{r}
+writePFGs_dataframe_into_json <- function(dataframe_in, outfile){
+
+  write( "{\n",outfile )
+  pfg<-dataframe_in[1,]
+  for (i in 1:nrow(dataframe_in)){
+    pfg<-dataframe_in[i,]
+    write(paste0("\t\"", pfg$Name, "\":{\n"),outfile, append = T)
+    write(paste0("\t\t\"Name\": \"", pfg$Name, "\",\n"),outfile, append = T)
+    write(paste0("\t\t\"Maturation_time\": ", pfg$Maturation_time, ",\n"),outfile, append = T)
+    write(paste0("\t\t\"Life_Span\": ", pfg$Life_Span, ",\n"), outfile, append = T)
+    #write(paste0("\t\t\"Max_Abund\": \"", pfg$Max_Abund, "\",\n"), outfile, append = T)
+    write(paste0("\t\t\"Max_Abund_Value\": ", pfg$Max_Abund_Value, ",\n"), outfile, append = T)
+    write(paste0("\t\t\"ImmSize\": ", pfg$ImmSize, ",\n"), outfile, append = T)
+    #warning: this should be a value between 0 - 1, in contrast to the original RFate. If not, divide by 100
+    write(paste0("\t\t\"MaxStratum\": ", pfg$MaxStratum, ",\n"), outfile, append = T)
+    write(paste0("\t\t\"StrataChangeAge\": [", pfg$StrataChangeAge, "],\n"), outfile, append = T)
+    write(paste0("\t\t\"PoolL\": [", pfg$PoolL, "],\n"), outfile, append = T)
+    #     if (pfg$InnateDorm) {write(paste0("\t\t\"InnateDorm\": true,\n"), outfile, append = T)}
+    #     else{write(paste0("\t\t\"InnateDorm\": false,\n"), outfile, append = T)}
+    write(paste0("\t\t\"PotentialFecundity\": ", pfg$PotentialFecundity, ",\n"), outfile, append = T)
+    write(paste0("\t\t\"LightShadeFactor\": ", pfg$LightShadeFactor, ",\n"), outfile, append = T)
+    write(paste0("\t\t\"LightActiveGerm\": [", pfg$LightActiveGerm, "],\n"), outfile, append = T)
+    write(paste0("\t\t\"LightTolerance\": ", pfg$LightTolerance, ",\n"), outfile, append = T)
+    #    Dispersal here
+    write("\t\t\"SoilTol\": [", outfile, append = T)
+    t<-strsplit(pfg$SoilTol, " ")[[1]]
+    for (j in 1:length(t)){ write(paste0("\"", t[j],"\""), outfile, append = T)
+      if (j != length(t)) write(",", outfile, append = T) else write ( "],", outfile, append = T)
+    }
+    write(paste0("\t\t\"DepthReq\": ", pfg$DepthReq, "\n"), outfile, append = T)
+    if(nrow(dataframe_in) != i){ write( "},\n", outfile, append = T)} else {write( "}",outfile, append = T)}
+  }
+  write( "\n}",outfile, append = T)
+}
+
+writePFGs_dataframe_into_json(parameters, "PFGs_after_grenoble_january_potentail_fecundity_calculated_mean.JSON")
+writePFGs_dataframe_into_json(parameters_pot_fec_1, "PFGs_after_grenoble_january_pot_fec_1_mean.JSON")
+writePFGs_dataframe_into_json(parameters_pot_fec_1, "PFGs_after_grenoble_january_pot_fec_1_mean.JSON")
+
+
+
+###### Grassland
+writePFGs_dataframe_into_json(parameters %>% filter(Name %in% pfg_R13), "PFGs_R13_after_grenoble_january_potentail_fecundity_calculated_mean.JSON")
+# writePFGs_dataframe_into_json(parameters_pot_fec_1 %>% filter(Name %in% pfg_R13), "PFGs_R13_after_grenoble_january_pot_fec_1_mean.JSON")
+
+write.csv(parameters %>% filter(Name %in% pfg_R13), file = "PFGs_R13_after_grenoble_january_potentail_fecundity_calculated_mean.csv", row.names = FALSE)
+
+###### Forest Fringe
+writePFGs_dataframe_into_json(parameters %>% filter(Name %in% pfg_R51), "PFGs_R51_after_grenoble_january_potentail_fecundity_calculated_mean.JSON")
+# writePFGs_dataframe_into_json(parameters_pot_fec_1 %>% filter(Name %in% pfg_R51), "PFGs_R51_after_grenoble_january_pot_fec_1_mean.JSON")
+
+write.csv(parameters %>% filter(Name %in% pfg_R51), file = "PFGs_R51_after_grenoble_january_potentail_fecundity_calculated_mean.csv", row.names = FALSE)
+
+###### Forest
+writePFGs_dataframe_into_json(parameters %>% filter(Name %in% pfg_T19), "PFGs_T19_after_grenoble_january_potentail_fecundity_calculated_mean.JSON")
+# writePFGs_dataframe_into_json(parameters_pot_fec_1 %>% filter(Name %in% pfg_T19), "PFGs_T19_after_grenoble_january_pot_fec_1_mean.JSON")
+write.csv(parameters %>% filter(Name %in% pfg_T19), file = "PFGs_T19_after_grenoble_january_potentail_fecundity_calculated_mean.csv", row.names = FALSE)
+
+###### Mixed 
+writePFGs_dataframe_into_json(parameters %>% filter(Name %in% unique(c(pfg_R13, pfg_R51, pfg_T19))), "PFGs_R13_R51_T19_after_grenoble_january_potentail_fecundity_calculated_mean.JSON")
+writePFGs_dataframe_into_json(parameters_pot_fec_1 %>% filter(Name %in% unique(c(pfg_R13, pfg_R51, pfg_T19))), "PFGs_R13_R51_T19_after_grenoble_january_pot_fec_1_mean.JSON")
+
+
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

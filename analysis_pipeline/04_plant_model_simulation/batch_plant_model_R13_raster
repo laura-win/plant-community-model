@@ -1,0 +1,109 @@
+#!/bin/bash -l
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --time=10:00:00            # Job runtime
+#SBATCH --job-name=R13_raster
+#SBATCH --export=NONE
+
+unset SLURM_EXPORT_ENV
+
+
+module load gcc
+
+# 2) Setup Batch Variables­
+WORK="$HPCVAULT/raster/R13_raster"
+WORK_INPUT="$HPCVAULT/raster/R13_raster/IN"
+TMP_INPUT="$TMPDIR/raster/R13_raster/IN"
+TMP_MODEL_DIR="$TMPDIR/raster/R13_raster"            
+
+# 3) Create OUT directory in TMPDIR
+OUT_DIR="$TMP_MODEL_DIR/OUT"
+if [[ ! -d "$OUT_DIR" ]]; then
+  echo "Creating OUT directory in TMPDIR"
+  mkdir -p "$OUT_DIR"
+fi
+
+# If OUT directory in WORK exists, then delete
+if [[ -d "$WORK/OUT" ]]; then
+  echo "Remove OUT directory in HPCVAULT"
+  rm -rf "$WORK/OUT"
+fi
+
+# 4) Copy Input Files to TMPDIR (if needed)
+if [[ ! -d "$TMP_INPUT" ]]; then
+  echo "Copying input files to TMPDIR"
+  cp -r "$WORK_INPUT" "$TMP_INPUT"
+fi
+
+# Check if IN/ directory exists in TMPDIR
+if [[ -d "$TMP_INPUT" ]]; then
+  echo "IN/ directory exists in TMPDIR"
+else
+  echo "IN/ directory does not exist in TMPDIR"
+  exit 1
+fi
+
+# Echo the file names in the TMP_INPUT directory without the directory path
+echo "Files in $TMP_INPUT:"
+for file in "$TMP_INPUT"/controlfile*; do
+  echo "$(basename "$file")"
+done
+
+
+echo "Files in $TMP_INPUT:"
+file_count=0
+for file in "$TMP_INPUT"/controlfile*; do
+  echo "$(basename "$file")"
+  file_count=$((file_count + 1))
+done
+
+
+# Initialize counter
+counter=0
+max_files=file_count+1 # has to be 1 higher than the file that I want to run
+
+# Process each file
+for file in "$TMP_INPUT"/controlfile*; do
+  # Break the loop if the counter reaches the maximum number of files
+  if [[ $counter -ge $max_files ]]; then
+    break
+  fi
+
+  # Extract the base name of the file
+  base_name=$(basename "$file")
+  
+  # Create a log file name based on the file name
+  log_file="$WORK/out_${base_name}.log"
+  
+  # Redirect output to the log file
+  {
+    # Check if the file exists in TMP_INPUT
+    if [[ -f "$file" ]]; then
+      echo "Processing $file"
+      src/build/Model -w "$TMP_MODEL_DIR/" -f "/IN/$base_name"
+    else
+      echo "File $file does not exist. Skipping."
+    fi
+  } > "$log_file" 2>&1
+
+  # Check if the log file was created
+  if [[ -f "$log_file" ]]; then
+    echo "Log file $log_file created successfully."
+  else
+    echo "Failed to create log file $log_file."
+  fi
+
+  # Increment the counter
+  counter=$((counter + 1))
+done
+
+# Echo the file names in the TMP_MODEL_DIR/OUT directory without the directory path
+echo "Files in $TMP_MODEL_DIR/OUT:"
+for file in "$TMP_MODEL_DIR/OUT"/*; do
+  echo "$(basename "$file")"
+done
+
+echo "Copying updated results from TMPDIR to WORK directory"
+if [ -d "$TMP_MODEL_DIR/OUT" ]; then
+  cp -r "$TMP_MODEL_DIR/OUT" "$WORK/" || echo "Failed to copy OUT directory to WORK"
+fi

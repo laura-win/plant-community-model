@@ -1,0 +1,541 @@
+---
+title: "Extract PFGs for the two EUNIS habitats"
+output: html_document
+date: "2024-07-10"
+---
+
+In this script the species contained in the EUNIS habitats R13 and R51 were extracted and mapped to the corresponding PFGs of the PFG classification. 
+Species that are not part of the PFG classification were removed before mapping (bryophytes and lichens). 
+Species belonging to the section Taraxacum sect. Erythrosperma were extracted and added to the species list before mapping to the PFG names. 
+
+
+# ==== SET YOUR LOCAL PATH HERE ====
+# Change this to the "scripts" folder on your own machine.
+# All other paths below are built automatically from this one line.
+```{r setup, include=FALSE}
+# set the working directory to the source of this file
+```
+
+## Load packages used for data import, manipulation, and taxonomic standardisation
+```{r setup}
+
+library(dplyr)
+library(readr)
+library(jsonlite)
+library(stringr)
+library("readxl")
+library("writexl")
+library(purrr)
+library(WorldFlora)
+library(openxlsx)
+library(U.Taxonstand)
+library(openxlsx)
+library(taxonlookup)
+library(tidyr)
+
+
+```
+
+
+## Import PFG and EUNIS data
+```{r data input}
+
+# Import PFG table (species–PFG mapping plus traits)
+species_in_PFGs <- read_delim("pl_tr_soil_PFGS2_05_7_24.csv",delim = ";", escape_double = FALSE, trim_ws = TRUE)
+
+species_in_PFGs$tip<- sub("_", " ", species_in_PFGs$tip)
+species_in_PFGs$PFGs <- gsub(" ", "_", species_in_PFGs$PFGs)
+
+# Species in the EUNIS habitats, contains Habitat code and species names and species type (diagnostic, dominant, constant)
+
+# Import EUNIS habitat species list (diagnostic, dominant, constant)
+eunis <- read_excel("Characteristic-species-combinations-EUNIS-habitats-2021-06-01.xlsx", sheet = "Data")
+
+eunis <- eunis %>% rename(
+    "Habitat_code" = "Habitat code",
+    "Habitat_name" = "Habitat name",
+    "Species_typ" = "Species type")
+eunis$Species<- sub(" aggr.", "", eunis$Species)
+
+```
+
+## Rename PFG trait columns to readable names
+```{r}
+
+species_in_PFGs <- species_in_PFGs %>% 
+  rename( "Leaf_Texture" = '2',
+          "Photosinthetic_pathway" = '22',
+          "Dispersal_syndrome" = '28',
+          "Pollination_syndrome" = '29',
+          "Leaf_phenology_type" = '37',
+          "Leaf_type" = '43',
+          "Root_type" = '65',
+          "Mycorrhiza_type" = '7',
+          "Cimate_type" = '825',
+          "Leaf_margin" = '963',
+          "Foliage_longevity" = '12',
+          "NOT_USED1" = '1255',
+          "NOT_USED2" = '1256',
+          "Leaf_nitrogen_N_content_per_leaf_dry_mass" = '14',
+          "Maturity" = '155',
+          "DBH" = '21',
+          "Seed_dry_mass" = '26',
+          "Species_tolerance_to_frost" = '31',
+          "Plant_height_vegetative" = '3106',
+          "Leaf_area_per_leaf_dry_mass" = '3117',
+          "Canopy_width" = '324',
+          "Seed_seedbank_longevity" = '33',
+          "Mycorrhiza" = '3370_1433_1030_7',
+          "Plant_woodiness" = '38',
+          "Pollinato_reward" = '3821',
+          "Stem_specific_density_wood" = '4',
+          "CN_ratio" = '409',
+          "Stomatal_conductance" = '45',
+          "Leaf_thickness" = '46',
+          "Leaf_porosity" = '583',
+          "Plant_Growth" = '587',
+          "Root_rooting_depth" = '6',
+          "Species_tolerance_to_shade" = '603',
+          "stomatal_density" = '63',
+          "Leaf_hairiness" = '677',
+          "Palatable_herbivores" = '679',
+          "Canopy_density" = '722',
+          "NOT_USED3" = '77',
+          "Nitrogen_fixation" = '8',
+          "Plant_resprouting_capacity" = '819',
+          "Root_Shoot_ratio" = '9',
+          "leaf_waxiness" = '980',
+          "Spikes" = '3598',
+          "Plant_lifespan" = '59' ) %>% select(!c("NOT_USED1","NOT_USED2","NOT_USED3"))
+
+
+
+# Export PFG table with descriptive trait names
+write.csv(species_in_PFGs, "species_in_PFGs_with_trait_names.csv", row.names = FALSE)
+```
+
+
+## Filter habitats, remove lichens and bryophytes
+Lichens and bryophytes are not part of the PFG classification so they are removed before mapping species names to the PFG classification.
+
+```{r }
+# these files contain the secies of the EUNIS habitat classification
+eunis_species_R13 <- eunis %>% filter(Habitat_code == "R13")# EUNIS species in R13
+eunis_species_R51 <- eunis %>% filter(Habitat_code == "R51") # EUNIS species in R51
+
+
+### exclude lichens in R13
+lichens <- c("Cladonia symphycarpia", "Fulgensia bracteata", "Toninia sedifolia", "Leptogium lichenoides", "Peltigera rufescens", "Cladonia pyxidata") 
+
+### exclude bryophytes in R13
+bryophytes <- c("Abietinella abietina", "Tortella inclinata", "Barbula convoluta", "Encalypta vulgaris", "Didymodon fallax", "Ditrichum flexicaule", "Weissia brachycarpa", "Syntrichia ruralis", "Encalypta streptocarpa", "Syntrichia ruralis", "Abietinella abietina", "Hypnum cupressiforme", "Tortella tortuosa", "Ceratodon purpureus", "Ditrichum flexicaule", "Tortella inclinata")
+
+eunis_species_R13 <- eunis_species_R13 %>% filter(!(Species %in% c(lichens, bryophytes)))
+```
+
+
+## Simple direct matching of species names to PFGs
+```{r }
+# Species from R13 and R51 that can be directly matched to the PFG table
+species_R13_in_pfg_file_simple_map <- species_in_PFGs %>% filter(tip %in% eunis_species_R13$Species) %>% select(tip, PFGs)
+species_R51_in_pfg_file_simple_map <- species_in_PFGs %>% filter(tip %in% eunis_species_R51$Species) %>% select(tip, PFGs)
+
+# EUNIS subset that can be matched directly by species name
+eunis_species_R13_simple_map_to_pfgs <- eunis_species_R13 %>% filter(Species %in% species_in_PFGs$tip)
+eunis_species_R51_simple_map_to_pfgs <- eunis_species_R51 %>% filter(Species %in% species_in_PFGs$tip)
+```
+
+
+## Check overlap and identify unmatched species
+there are 3 species that are contained in the EUNIS species list for R13 but not in the species-PFG list: 
+"Draba verna", "Potentilla tabernaemontani", "Taraxacum sect. Erythrosperma"
+```{r }
+##################### For R13
+# Find elements only in EUNIS
+only_in_eunis_R13 <- setdiff(eunis_species_R13$Species, species_R13_in_pfg_file_simple_map$tip)
+only_in_eunis_R13 %>% length()
+# Find elements only in vector2
+only_in_species_PFG_table_R13 <- setdiff(species_R13_in_pfg_file_simple_map$tip, eunis_species_R13$Species)
+only_in_species_PFG_table_R13 %>% length()
+
+##################### For R51
+# Find elements only in EUNIS
+only_in_eunis_R51 <- setdiff(eunis_species_R51$Species, species_R51_in_pfg_file_simple_map$tip)
+only_in_eunis_R51 %>% length()
+# Find elements only in vector2
+only_in_species_PFG_table_R51 <- setdiff(species_R51_in_pfg_file_simple_map$tip, eunis_species_R51$Species)
+only_in_species_PFG_table_R51 %>% length()
+
+##################
+eunis_species_R13_for_check <- eunis_species_R13 %>% filter(!(Species %in% c(lichens, bryophytes)))
+setdiff(eunis_species_R13_for_check$Species , eunis_species_R13_simple_map_to_pfgs$Species)
+setdiff(eunis_species_R51$Species , eunis_species_R51_simple_map_to_pfgs$Species)
+```
+
+
+
+## Build TPL database (U.Taxonstand)
+Check if the Species that can not be mapped directly to the Species-PFG list are present under synonym names in the PFG classification. 
+PFG classification uses the TPL nomenclature for species names. 
+We translate WUNIS names into TPL nomenclature using the U.Taxonstandpackage.   
+
+Downloadable from
+https://github.com/ecoinfor/U.Taxonstand
+```{r}
+dat1 <- read.xlsx("UTaxonstand/Plants_TPL_database_part1.xlsx")
+dat2 <- read.xlsx("UTaxonstand/Plants_TPL_database_part2.xlsx")
+dat3 <- read.xlsx("UTaxonstand/Plants_TPL_database_part3.xlsx")
+database <- rbind(dat1, dat2, dat3)
+
+saveRDS(database, "database_TPL.rds")
+```
+
+
+## U.Taxonstand matching for R13 unmatched species
+If the name in the column “Submitted_Name” is matched with a name in the database, either as an accepted name or a synonym, the species
+name of the accepted name of the matched name will be listed here
+
+```{r}
+database <- readRDS("database_TPL.rds") # includes bryophytes and lichens
+
+only_in_eunis_R13_names <- eunis %>% filter(Species %in% only_in_eunis_R13 & Habitat_code == "R13") %>% select("Species") %>% rename("NAME" = Species) %>% unique()
+only_in_eunis_R13_names <- only_in_eunis_R13_names %>% filter(NAME != "Taraxacum sect. Erythrosperma") # Exclude Taraxacum sect. Erythrosperma (not a binomial species name)
+
+# Use U.Taxonstand::nameMatch to find TPL‑accepted names / synonyms
+res_for_wfo_only_in_eunis_R13eunis <- nameMatch(spList=only_in_eunis_R13_names, spSource=database, author=FALSE, max.distance=1, Append=FALSE)
+```
+
+## Add accepted TPL names to R13 EUNIS data
+
+```{r}
+# Add accepted TPL names for R13 species where the submitted
+# name is a synonym and build a unified name_to_match_to_PFG field
+
+eunis_species_R13 <- eunis_species_R13 %>% left_join(res_for_wfo_only_in_eunis_R13eunis %>% filter(Submitted_Name != Accepted_SPNAME) %>% select(Submitted_Name, Accepted_SPNAME), by = c("Species" = "Submitted_Name"))
+
+eunis_species_R13 <- eunis_species_R13 %>% mutate(name_to_match_to_PFG = if_else(is.na(Accepted_SPNAME), Species, Accepted_SPNAME))
+
+```
+
+
+## Translate all EUNIS names to TPL
+```{r}
+eunis_for_translation <- eunis %>% select(Species)
+eunis_for_translation <- eunis_for_translation %>%  rename(NAME = Species)
+
+res_eunis <- nameMatch(spList=eunis_for_translation, spSource=database, author=FALSE, max.distance=1, Append=TRUE)
+# Save name translation results for reproducibility / inspection
+saveRDS(res_eunis, file = "res_eunis.rds")
+
+# Quick check: submitted vs accepted species names
+res_eunis %>% select(Submitted_Name, Accepted_SPNAME)
+```
+
+
+## Join accepted names and PFGs back to full EUNIS table
+```{r}
+# Attach accepted TPL names to the full EUNIS table
+eunis <- eunis %>% left_join(res_eunis %>% filter(Submitted_Name != Accepted_SPNAME) %>% select(Submitted_Name, Accepted_SPNAME), by = c("Species" = "Submitted_Name"))
+
+# Use accepted TPL name (if available) or original species name otherwise
+eunis <- eunis %>% mutate(name_to_match_to_PFG = if_else(is.na(Accepted_SPNAME), Species, Accepted_SPNAME))
+
+# Join PFG traits to the EUNIS table using TPL‑standardised names
+eunis <- eunis %>% left_join(species_in_PFGs, by = c("name_to_match_to_PFG" = "tip"))
+
+```
+
+## Taraxacum sect. Erythrosperma handling
+All species contained in Taraxacum sect. Erythrosperma were added to the species list.
+Names available under:
+https://worldfloraonline.org/taxon/wfo-1000041354
+```{r}
+# Vector of Taraxacum sect. Erythrosperma species (species + authors)
+Taracaxum_sect_Erythrosperma <- c("Taraxacum abietifolium Saarsoo",
+"Taraxacum acrocuspidatum Sonck",
+"Taraxacum acutilimbatum H.Øllg.",
+"Taraxacum acutiusculum Sonck",
+"Taraxacum acutum A.J.Richards",
+"Taraxacum aemulans Štěpánek & Kirschner",
+"Taraxacum aequabile G.E.Haglund",
+"Taraxacum agaurum Soest",
+"Taraxacum amansii Hofstra",
+"Taraxacum amborum G.E.Haglund",
+"Taraxacum angustisectum H.Lindb.",
+"Taraxacum annetteae Uhlemann",
+"Taraxacum aphanochroum Hagend., Soest & Zevenb.",
+"Taraxacum aquitanum Hofstra",
+"Taraxacum arcuatum Dumort.",
+"Taraxacum arenastrum A.J.Richards",
+"Taraxacum arenicola Lindb. ex R.Doll",
+"Taraxacum argutum Dahlst.",
+"Taraxacum arrigens M.P.Christ.",
+"Taraxacum aspectabile Štěpánek, Kirschner, Vašut & Trávn.",
+"Taraxacum asturiense Soest",
+"Taraxacum atrolivaceum Štěpánek & Kirschner",
+"Taraxacum azerbaijanicum Soest",
+"Taraxacum aznavourii Soest",
+"Taraxacum bakuense R.Doll",
+"Taraxacum barbaricinum Arrigoni",
+"Taraxacum bargusicum Sahlin",
+"Taraxacum basalticum Soest",
+"Taraxacum bellicum Sonck",
+"Taraxacum botanicorum Sonck",
+"Taraxacum brachyglossum (Dahlst.) Raunk.",
+"Taraxacum braun-blanquetii Soest",
+"Taraxacum brevipapposum Sonck",
+"Taraxacum brunneum Soest",
+"Taraxacum buttleri Soest",
+"Taraxacum callosum Soest",
+"Taraxacum canophyllum Soest",
+"Taraxacum canulum G.E.Haglund",
+"Taraxacum castaneum Soest",
+"Taraxacum catalanum Soest",
+"Taraxacum cenabense Sahlin",
+"Taraxacum cephalum R.Doll",
+"Taraxacum chelelobatum Sahlin",
+"Taraxacum christelianum Sonck",
+"Taraxacum ciliatum Soest",
+"Taraxacum cognoscibile Štěpánek & Kirschner",
+"Taraxacum commixtum G.E.Haglund",
+"Taraxacum copidophylloides A.J.Richards",
+"Taraxacum cristatum Kirschner, Štěpánek & Vašut",
+"Taraxacum croaticum Uhlemann",
+"Taraxacum dahlii Dahlst.",
+"Taraxacum danubium A.J.Richards",
+"Taraxacum davisii Soest",
+"Taraxacum decipiens Raunk.",
+"Taraxacum degelii G.E.Haglund",
+"Taraxacum dentosum M.P.Christ.",
+"Taraxacum detonsum Olojsson & Såltin",
+"Taraxacum dialeptum Sonck",
+"Taraxacum discretum H.Øllg.",
+"Taraxacum disseminatum G.E.Haglund",
+"Taraxacum dissimile Dahlst.",
+"Taraxacum diversiflorum M.P.Christ.",
+"Taraxacum divulsum G.E.Haglund",
+"Taraxacum dubium Soest",
+"Taraxacum ducommunii Soest",
+"Taraxacum dunense Soest",
+"Taraxacum dunensiforme Sonck",
+"Taraxacum edessicoides Uhlemann",
+"Taraxacum egnatiae Sonck",
+"Taraxacum epirense Soest",
+"Taraxacum erythroboreale Efimov",
+"Taraxacum erythrospermum Andrz. ex Besser",
+"Taraxacum falcatum Brenner",
+"Taraxacum flugum R.Doll",
+"Taraxacum fragosum Sonck",
+"Taraxacum friesii Dahlst.",
+"Taraxacum frondatum H.Øllg.",
+"Taraxacum fulviforme Dahlst.",
+"Taraxacum fulvum Raunk.",
+"Taraxacum gallaecicum Soest",
+"Taraxacum gasparrinii Lojac.",
+"Taraxacum genargenteum Arrigoni",
+"Taraxacum glauciniforme Dahlst.",
+"Taraxacum glaucinum Dahlst.",
+"Taraxacum gotlandicum (Dahlst.) Dahlst.",
+"Taraxacum gracilens Dahlst.",
+"Taraxacum graciliforme R.Doll",
+"Taraxacum gracilius R.Doll",
+"Taraxacum grootii Soest",
+"Taraxacum haworthianum Dudman & A.J.Richards",
+"Taraxacum hepaticolor Soest",
+"Taraxacum herae Sonck",
+"Taraxacum hispanicum H.Lindb.",
+"Taraxacum holmboei H.Lindb.",
+"Taraxacum honestum Štěpánek & Kirschner",
+"Taraxacum inopinatum C.C.Haw.",
+"Taraxacum invocatum Sonck",
+"Taraxacum isophyllum G.E.Haglund",
+"Taraxacum isthmicola H.Lindb.",
+"Taraxacum kuzmanovii Štěpánek & Kirschner",
+"Taraxacum lacistophylloides Dahlst.",
+"Taraxacum lacistophyllum (Dahlst.) Raunk.",
+"Taraxacum laetiforme Dahlst.",
+"Taraxacum laetum (Dahlst.) Raunk.",
+"Taraxacum latulum H.Øllg.",
+"Taraxacum laxum G.E.Haglund",
+"Taraxacum lecitodes G.E.Haglund",
+"Taraxacum leptocarpum Saarsoo",
+"Taraxacum limbatum Dahlst.",
+"Taraxacum linguatifrons Markl.",
+"Taraxacum lingulilobum Sonck",
+"Taraxacum lucense Arrigoni, Ferretti & Padula",
+"Taraxacum mailleferi Soest",
+"Taraxacum majoricense A.Galán & L.Sáez",
+"Taraxacum marginatum (Dahlst.) Raunk.",
+"Taraxacum marginellum H.Lindb.",
+"Taraxacum maricum Vašut, Kirschner & Štěpánek",
+"Taraxacum maroccanum H.Lindb.",
+"Taraxacum microlobum Markl. ex Eklund & Markl.",
+"Taraxacum miltinum Sahlin",
+"Taraxacum miniatum H.Lindb.",
+"Taraxacum montesignum Soest",
+"Taraxacum multidentatum Soest",
+"Taraxacum multiglossum Mart.Schmid",
+"Taraxacum navarrense Sonck",
+"Taraxacum neosivaschicum Tzvelev",
+"Taraxacum oelandicum (G.E.Haglund) H.Øllg.",
+"Taraxacum pallidilateritium M.P.Christ.",
+"Taraxacum parnassicum Dahlst.",
+"Taraxacum parvilobum Dahlst.",
+"Taraxacum penelobum Sahlin",
+"Taraxacum perincisum Murr",
+"Taraxacum perminiatum Soest",
+"Taraxacum persicum Soest",
+"Taraxacum phitosii Soest",
+"Taraxacum placidum A.J.Richards",
+"Taraxacum plumbeum Dahlst.",
+"Taraxacum polyschistum Dahlst.",
+"Taraxacum prilipkoi Czerep.",
+"Taraxacum princeps Vašut & Trávn.",
+"Taraxacum protervum Sonck",
+"Taraxacum proximiforme Soest",
+"Taraxacum proximum (Dahlst.) Raunk.",
+"Taraxacum psammophilum Saarsoo",
+"Taraxacum pseudobrachyglossum Soest",
+"Taraxacum pseudocastaneum Soest",
+"Taraxacum pseudodunense Soest",
+"Taraxacum pseudogracilens R.Doll",
+"Taraxacum pseudolaxum R.Doll",
+"Taraxacum pseudoproximum Soest",
+"Taraxacum pseudosilesiacum R.Doll",
+"Taraxacum purpureocornutum Soest",
+"Taraxacum purpureomarginatum Soest",
+"Taraxacum respersum Sonck",
+"Taraxacum retroversum Dahlst.",
+"Taraxacum retzii Soest",
+"Taraxacum ribii D.P.Petit",
+"Taraxacum rizaense R.Doll",
+"Taraxacum roseocarpum Soest",
+"Taraxacum ruberuliforme Soest",
+"Taraxacum ruberulum Dahlst. & Borgv.",
+"Taraxacum rubicundum Dahlst.",
+"Taraxacum rubricatum Štěpánek & Kirschner",
+"Taraxacum salonikiense Sonck",
+"Taraxacum sandomiriense Wolanin",
+"Taraxacum saphycraspedum Saarsoo & G.E.Haglund",
+"Taraxacum sarcidanum Arrigoni",
+"Taraxacum sardomontanum Arrigoni",
+"Taraxacum scanicum Dahlst.",
+"Taraxacum scolopendriforme R.Doll",
+"Taraxacum scoticum A.J.Richards",
+"Taraxacum sectum G.Wendt & H.Øllg.",
+"Taraxacum shirakium R.Doll",
+"Taraxacum sieheaniforme R.Doll",
+"Taraxacum simile Raunk.",
+"Taraxacum starmuehleri Uhlemann",
+"Taraxacum stellare Markl.",
+"Taraxacum stenospermum Sennen",
+"Taraxacum subdissimile Dahlst.",
+"Taraxacum submicrocranum Sonck",
+"Taraxacum taeniatum G.E.Haglund",
+"Taraxacum tanylepis Dahlst.",
+"Taraxacum tanyolobum Dahlst.",
+"Taraxacum taraxacoides Willk.",
+"Taraxacum tarraconense Sennen",
+"Taraxacum tenellisquameum Markl. ex Eklund & Markl.",
+"Taraxacum tenuilobum Dahlst.",
+"Taraxacum thorvaldii H.Øllg.",
+"Taraxacum thracicum Soest",
+"Taraxacum tolosanum Sonck",
+"Taraxacum tortilobum Florstr.",
+"Taraxacum trottii Soest",
+"Taraxacum turcicum Soest",
+"Taraxacum umbrosum Sonck, Kirschner & Štěpánek",
+"Taraxacum ungulatum (Brenner) Brenner",
+"Taraxacum ustamenum R.Doll",
+"Taraxacum vaccarii Soest",
+"Taraxacum veglianum Uhlemann",
+"Taraxacum vinosum Soest",
+"Taraxacum wallonicum Soest",
+"Taraxacum waltheri R.Doll",
+"Taraxacum wendtii H.Øllg.",
+"Taraxacum wessbergii H.Øllg.",
+"Taraxacum xanthiense Soest",
+"Taraxacum xantholigulatum Sonck",
+"Taraxacum xerophilum Markl.",
+"Taraxacum zineralum R.Doll",
+"Taraxacum ziwaschum R.Doll" )
+
+
+# Reload TPL database to match Taraxacum species
+database <- readRDS("database_TPL.rds")
+
+# Split full names into binomial name and author
+split_names <- strsplit(Taracaxum_sect_Erythrosperma, " ", fixed = TRUE)
+
+binomial_names <- sapply(split_names, function(x) paste(x[1:2], collapse = " "))
+authors <- sapply(split_names, function(x) paste(x[-(1:2)], collapse = " "))
+
+Taracaxum_sect_Erythrosperma_df <- data.frame(NAME = binomial_names, AUTHOR = authors, stringsAsFactors = FALSE)
+
+# Use U.Taxonstand::nameMatch to obtain TPL‑accepted Taraxacum names
+res_Taracaxum_sect_Erythrosperma <- nameMatch(spList=Taracaxum_sect_Erythrosperma_df, spSource=database, author=FALSE, max.distance=1, Append=FALSE)
+
+```
+
+## Add Taraxacum species into R13 and link to PFGs 
+
+```{r}
+# Check the EUNIS species type assigned to Taraxacum entries in R13
+eunis_species_R13 %>%
+  filter(str_starts(Species, "Taraxacum")) %>% pull(Species_typ)
+
+# Create artificial EUNIS‑like rows for Taraxacum species that are
+# not explicitly listed in the original EUNIS classification
+res_Taracaxum_sect_Erythrosperma <- res_Taracaxum_sect_Erythrosperma %>% select(Accepted_SPNAME) %>% mutate(Habitat_code = "R13",
+                                                                                          Habitat_name = NA,
+                                                                                          Species_typ = "Diagnostic",
+                                                                                          Species = NA,
+                                                                                          Value = NA,
+                                                                                          name_to_match_to_PFG = NA)
+
+# Keep only Taraxacum species that are present in the PFG species table
+res_Taracaxum_sect_Erythrosperma <- res_Taracaxum_sect_Erythrosperma %>%  filter(Accepted_SPNAME %in% species_in_PFGs$tip)
+
+# Append Taraxacum species rows to the R13 EUNIS table
+eunis_species_R13 <- eunis_species_R13 %>% rbind(res_Taracaxum_sect_Erythrosperma)
+eunis_species_R13 <- eunis_species_R13 %>% mutate(name_to_match_to_PFG = if_else(is.na(Accepted_SPNAME), Species, Accepted_SPNAME))
+
+
+```
+
+## Attach PFG names to R13 and R51 and export
+```{r }
+
+eunis_species_R51$name_to_match_to_PFG <- eunis_species_R51$Species
+
+species_in_PFGs %>% select(tip, PFGs) %>% filter(tip %in% eunis_species_R13$name_to_match_to_PFG )
+species_in_PFGs %>% select(tip, PFGs) %>% filter(tip %in% eunis_species_R51$name_to_match_to_PFG )
+
+
+eunis_species_R13 <- eunis_species_R13 %>% left_join(species_in_PFGs %>% select(tip, PFGs), by = c("name_to_match_to_PFG" = "tip"))
+eunis_species_R51 <- eunis_species_R51 %>% left_join(species_in_PFGs %>% select(tip, PFGs), by = c("name_to_match_to_PFG" = "tip"))
+
+eunis_species_R13 <- eunis_species_R13 %>% select(PFGs, name_to_match_to_PFG, Species_typ, Habitat_code, Habitat_name, Species, Value, Accepted_SPNAME)
+eunis_species_R51 <- eunis_species_R51 %>% select(PFGs, name_to_match_to_PFG, Species_typ, Habitat_code, Habitat_name, Species, Value)
+
+eunis_species_R13 <- eunis_species_R13 %>% arrange(PFGs)
+eunis_species_R51 <- eunis_species_R51 %>% arrange(PFGs)
+
+
+# Check for dominat PFGs based on dominant species in the EUNIS classification
+eunis_species_R13 %>% select(PFGs, Species_typ) %>% unique() %>% filter(!is.na(PFGs)) %>% arrange(PFGs) # no dominant species
+eunis_species_R51 %>% select(PFGs, Species_typ) %>% unique() %>% filter(!is.na(PFGs)) %>% arrange(PFGs) # only herbs_3 dominant
+
+# Export final habitat–PFG tables for printing / analysis
+write.csv(eunis_species_R13, "eunis_species_R13_printing.csv", row.names = FALSE)
+write.csv(eunis_species_R51, "eunis_species_R51_printing.csv", row.names = FALSE)
+
+```
+
+## Save full EUNIS species to PFG mapping table
+This file contains all species in the EUNIS classifications and the mapped PFG identity of each species as well as the PFG traits provided by the PFG classification.
+
+```{r}
+saveRDS(eunis, file = "eunis_with_species_names_TPL.rds")
+```
+

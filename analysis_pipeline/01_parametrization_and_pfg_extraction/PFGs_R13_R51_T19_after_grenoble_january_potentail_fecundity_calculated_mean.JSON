@@ -1,0 +1,2780 @@
+{
+
+	"herbs_101":{
+
+		"Name": "herbs_101",
+
+		"Maturation_time": 7,
+
+		"Life_Span": 51,
+
+		"Max_Abund_Value": 100,
+
+		"ImmSize": 0.8,
+
+		"MaxStratum": 2,
+
+		"StrataChangeAge": [0, 1, 8, 10000, 10000, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 14,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true,false,true],[true,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": [
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_1"
+,
+"Cl_l_2"
+,
+"Cl_l_3"
+,
+"ClLo_h_1"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_1"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_3"
+,
+"LoSa_l_1"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 38
+
+},
+
+	"herbs_118":{
+
+		"Name": "herbs_118",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 51,
+
+		"Max_Abund_Value": 100,
+
+		"ImmSize": 0.8,
+
+		"MaxStratum": 2,
+
+		"StrataChangeAge": [0, 1, 2, 10000, 10000, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 2,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true,false,true],[true,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": [
+"Cl_h_1"
+,
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_1"
+,
+"Cl_l_2"
+,
+"Cl_l_3"
+,
+"ClLo_h_1"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_1"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_1"
+,
+"LoSa_h_2"
+,
+"LoSa_h_3"
+,
+"LoSa_l_1"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_1"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_1"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_1"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 46
+
+},
+
+	"herbs_121":{
+
+		"Name": "herbs_121",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 51,
+
+		"Max_Abund_Value": 100,
+
+		"ImmSize": 0.8,
+
+		"MaxStratum": 2,
+
+		"StrataChangeAge": [0, 1, 2, 10000, 10000, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 11,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true,false,false],[true,false,false],[true,false,false],[true,false,false]],
+
+		"SoilTol": [
+"Cl_h_1"
+,
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_1"
+,
+"Cl_l_2"
+,
+"Cl_l_3"
+,
+"ClLo_h_1"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_1"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_1"
+,
+"LoSa_h_2"
+,
+"LoSa_h_3"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_1"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 38
+
+},
+
+	"herbs_128":{
+
+		"Name": "herbs_128",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 51,
+
+		"Max_Abund_Value": 100,
+
+		"ImmSize": 0.8,
+
+		"MaxStratum": 2,
+
+		"StrataChangeAge": [0, 1, 2, 10000, 10000, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 5,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true,false,true],[true,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": [
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_2"
+,
+"Cl_l_3"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_1"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_1"
+,
+"LoSa_h_2"
+,
+"LoSa_h_3"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_1"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 138
+
+},
+
+	"herbs_13":{
+
+		"Name": "herbs_13",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 51,
+
+		"Max_Abund_Value": 100,
+
+		"ImmSize": 0.8,
+
+		"MaxStratum": 2,
+
+		"StrataChangeAge": [0, 1, 2, 10000, 10000, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 2,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true,true,false],[true,true,false],[true,true,false],[true,true,false]],
+
+		"SoilTol": [
+"Cl_h_1"
+,
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_1"
+,
+"Cl_l_2"
+,
+"Cl_l_3"
+,
+"ClLo_h_1"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_1"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_1"
+,
+"LoSa_h_2"
+,
+"LoSa_h_3"
+,
+"LoSa_l_1"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_1"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_1"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_1"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 46
+
+},
+
+	"herbs_149":{
+
+		"Name": "herbs_149",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 51,
+
+		"Max_Abund_Value": 100,
+
+		"ImmSize": 0.8,
+
+		"MaxStratum": 2,
+
+		"StrataChangeAge": [0, 1, 2, 10000, 10000, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 2,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true,false,true],[true,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": [
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_1"
+,
+"Cl_l_2"
+,
+"Cl_l_3"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_3"
+,
+"LoSa_l_1"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 38
+
+},
+
+	"herbs_21":{
+
+		"Name": "herbs_21",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 51,
+
+		"Max_Abund_Value": 100,
+
+		"ImmSize": 0.8,
+
+		"MaxStratum": 2,
+
+		"StrataChangeAge": [0, 1, 2, 10000, 10000, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 2,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true,false,true],[true,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": [
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_1"
+,
+"Cl_l_2"
+,
+"Cl_l_3"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_1"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_1"
+,
+"LoSa_h_2"
+,
+"LoSa_h_3"
+,
+"LoSa_l_1"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_1"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_1"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_1"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 16
+
+},
+
+	"herbs_22":{
+
+		"Name": "herbs_22",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 51,
+
+		"Max_Abund_Value": 100,
+
+		"ImmSize": 0.8,
+
+		"MaxStratum": 2,
+
+		"StrataChangeAge": [0, 1, 2, 10000, 10000, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 2,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true,false,true],[true,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": [
+"Cl_h_1"
+,
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_1"
+,
+"Cl_l_2"
+,
+"Cl_l_3"
+,
+"ClLo_h_1"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_1"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_1"
+,
+"LoSa_h_2"
+,
+"LoSa_h_3"
+,
+"LoSa_l_1"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_1"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_1"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_1"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 38
+
+},
+
+	"herbs_24":{
+
+		"Name": "herbs_24",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 51,
+
+		"Max_Abund_Value": 100,
+
+		"ImmSize": 0.8,
+
+		"MaxStratum": 2,
+
+		"StrataChangeAge": [0, 1, 2, 10000, 10000, 10000, 10000],
+
+		"PoolL": [0,2],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 2,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true,false,false],[true,false,false],[true,false,false],[true,false,false]],
+
+		"SoilTol": [
+"Cl_h_1"
+,
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_1"
+,
+"Cl_l_2"
+,
+"Cl_l_3"
+,
+"ClLo_h_1"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_1"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_1"
+,
+"LoSa_h_2"
+,
+"LoSa_h_3"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_1"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_1"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_1"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 138
+
+},
+
+	"herbs_3":{
+
+		"Name": "herbs_3",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 200,
+
+		"Max_Abund_Value": 100,
+
+		"ImmSize": 0.8,
+
+		"MaxStratum": 2,
+
+		"StrataChangeAge": [0, 1, 2, 10000, 10000, 10000, 10000],
+
+		"PoolL": [0,2],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 3,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true,true,true],[true,true,true],[false,true,true],[false,true,true]],
+
+		"SoilTol": [
+"Cl_h_1"
+,
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_1"
+,
+"Cl_l_2"
+,
+"Cl_l_3"
+,
+"ClLo_h_1"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_1"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_1"
+,
+"LoSa_h_2"
+,
+"LoSa_h_3"
+,
+"LoSa_l_1"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_1"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_1"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_1"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 62
+
+},
+
+	"herbs_38":{
+
+		"Name": "herbs_38",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 51,
+
+		"Max_Abund_Value": 100,
+
+		"ImmSize": 0.8,
+
+		"MaxStratum": 2,
+
+		"StrataChangeAge": [0, 1, 2, 10000, 10000, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 2,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true,false,true],[true,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": [
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_1"
+,
+"Cl_l_2"
+,
+"Cl_l_3"
+,
+"ClLo_h_1"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_1"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_1"
+,
+"LoSa_h_2"
+,
+"LoSa_h_3"
+,
+"LoSa_l_1"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_1"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_1"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_1"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 46
+
+},
+
+	"herbs_44":{
+
+		"Name": "herbs_44",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 51,
+
+		"Max_Abund_Value": 100,
+
+		"ImmSize": 0.8,
+
+		"MaxStratum": 2,
+
+		"StrataChangeAge": [0, 1, 2, 10000, 10000, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 2,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true,false,false],[true,false,false],[true,false,false],[true,false,false]],
+
+		"SoilTol": [
+"Cl_h_1"
+,
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_1"
+,
+"Cl_l_2"
+,
+"Cl_l_3"
+,
+"ClLo_h_1"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_2"
+,
+"LoSa_h_3"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 5
+
+},
+
+	"herbs_59":{
+
+		"Name": "herbs_59",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 51,
+
+		"Max_Abund_Value": 100,
+
+		"ImmSize": 0.8,
+
+		"MaxStratum": 2,
+
+		"StrataChangeAge": [0, 1, 2, 10000, 10000, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 2,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true,false,true],[true,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": [
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_1"
+,
+"Cl_l_2"
+,
+"Cl_l_3"
+,
+"ClLo_h_1"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_1"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_2"
+,
+"LoSa_h_3"
+,
+"LoSa_l_1"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_1"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_1"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 38
+
+},
+
+	"herbs_70":{
+
+		"Name": "herbs_70",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 51,
+
+		"Max_Abund_Value": 100,
+
+		"ImmSize": 0.8,
+
+		"MaxStratum": 2,
+
+		"StrataChangeAge": [0, 1, 2, 10000, 10000, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 2,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true,false,true],[true,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": [
+"Cl_h_1"
+,
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_1"
+,
+"Cl_l_2"
+,
+"Cl_l_3"
+,
+"ClLo_h_1"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_1"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_1"
+,
+"LoSa_h_2"
+,
+"LoSa_h_3"
+,
+"LoSa_l_1"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_1"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_1"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_1"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 16
+
+},
+
+	"herbs_72":{
+
+		"Name": "herbs_72",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 51,
+
+		"Max_Abund_Value": 100,
+
+		"ImmSize": 1,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000, 10000, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true,false,true],[true,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": [
+"Cl_h_1"
+,
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_1"
+,
+"Cl_l_2"
+,
+"Cl_l_3"
+,
+"ClLo_h_1"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_1"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_1"
+,
+"LoSa_h_2"
+,
+"LoSa_h_3"
+,
+"LoSa_l_1"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_1"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_1"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_1"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 28
+
+},
+
+	"herbs_73":{
+
+		"Name": "herbs_73",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 51,
+
+		"Max_Abund_Value": 100,
+
+		"ImmSize": 1,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000, 10000, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true,false,true],[true,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": [
+"Cl_h_1"
+,
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_1"
+,
+"Cl_l_2"
+,
+"Cl_l_3"
+,
+"ClLo_h_1"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_1"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_1"
+,
+"LoSa_h_2"
+,
+"LoSa_h_3"
+,
+"LoSa_l_1"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_1"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_1"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_1"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 114
+
+},
+
+	"herbs_75":{
+
+		"Name": "herbs_75",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 51,
+
+		"Max_Abund_Value": 100,
+
+		"ImmSize": 0.8,
+
+		"MaxStratum": 2,
+
+		"StrataChangeAge": [0, 1, 2, 10000, 10000, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 4,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true,false,true],[true,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": [
+"Cl_h_1"
+,
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_1"
+,
+"Cl_l_2"
+,
+"Cl_l_3"
+,
+"ClLo_h_1"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_1"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_1"
+,
+"LoSa_h_2"
+,
+"LoSa_h_3"
+,
+"LoSa_l_1"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_1"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_1"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_1"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 25
+
+},
+
+	"herbs_78":{
+
+		"Name": "herbs_78",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 51,
+
+		"Max_Abund_Value": 100,
+
+		"ImmSize": 0.8,
+
+		"MaxStratum": 2,
+
+		"StrataChangeAge": [0, 1, 2, 10000, 10000, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 7,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true,false,true],[true,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": [
+"Cl_h_1"
+,
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_1"
+,
+"Cl_l_2"
+,
+"Cl_l_3"
+,
+"ClLo_h_1"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_1"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_1"
+,
+"LoSa_h_2"
+,
+"LoSa_h_3"
+,
+"LoSa_l_1"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_1"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_1"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_1"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 46
+
+},
+
+	"herbs_8":{
+
+		"Name": "herbs_8",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 51,
+
+		"Max_Abund_Value": 100,
+
+		"ImmSize": 0.8,
+
+		"MaxStratum": 2,
+
+		"StrataChangeAge": [0, 1, 2, 10000, 10000, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 2,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true,false,true],[true,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": [
+"Cl_h_1"
+,
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_1"
+,
+"Cl_l_2"
+,
+"Cl_l_3"
+,
+"ClLo_h_1"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_1"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_1"
+,
+"LoSa_h_2"
+,
+"LoSa_h_3"
+,
+"LoSa_l_1"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_1"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_1"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_1"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 16
+
+},
+
+	"herbs_80":{
+
+		"Name": "herbs_80",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 51,
+
+		"Max_Abund_Value": 100,
+
+		"ImmSize": 1,
+
+		"MaxStratum": 1,
+
+		"StrataChangeAge": [0, 1, 10000, 10000, 10000, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 1,
+
+		"LightActiveGerm": [5, 8, 9],
+
+		"LightTolerance": [[true,false,true],[true,false,true],[false,false,true],[false,false,true]],
+
+		"SoilTol": [
+"Cl_h_1"
+,
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_2"
+,
+"Cl_l_3"
+,
+"ClLo_h_1"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_1"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_1"
+,
+"LoSa_h_2"
+,
+"LoSa_h_3"
+,
+"LoSa_l_1"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_1"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_1"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 10
+
+},
+
+	"shrubs_trees_3":{
+
+		"Name": "shrubs_trees_3",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 200,
+
+		"Max_Abund_Value": 10,
+
+		"ImmSize": 0.1,
+
+		"MaxStratum": 4,
+
+		"StrataChangeAge": [0, 1, 1, 2, 33, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 45,
+
+		"LightActiveGerm": [9, 9, 9],
+
+		"LightTolerance": [[true,true,true],[true,true,true],[false,true,true],[false,true,true]],
+
+		"SoilTol": [
+"Cl_h_1"
+,
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_1"
+,
+"Cl_l_2"
+,
+"Cl_l_3"
+,
+"ClLo_h_1"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_1"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_1"
+,
+"LoSa_h_2"
+,
+"LoSa_h_3"
+,
+"LoSa_l_1"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_1"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_1"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_1"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 112
+
+},
+
+	"shrubs_trees_33":{
+
+		"Name": "shrubs_trees_33",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 200,
+
+		"Max_Abund_Value": 10,
+
+		"ImmSize": 0.5,
+
+		"MaxStratum": 3,
+
+		"StrataChangeAge": [0, 1, 1, 5, 10000, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 67,
+
+		"LightActiveGerm": [9, 9, 9],
+
+		"LightTolerance": [[true,true,false],[true,true,false],[true,true,false],[true,true,true]],
+
+		"SoilTol": [
+"Cl_h_1"
+,
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_1"
+,
+"Cl_l_2"
+,
+"Cl_l_3"
+,
+"ClLo_h_1"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_1"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_2"
+,
+"LoSa_h_3"
+,
+"LoSa_l_1"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_1"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_1"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_1"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 150
+
+},
+
+	"shrubs_trees_4":{
+
+		"Name": "shrubs_trees_4",
+
+		"Maturation_time": 10,
+
+		"Life_Span": 200,
+
+		"Max_Abund_Value": 10,
+
+		"ImmSize": 0.1,
+
+		"MaxStratum": 5,
+
+		"StrataChangeAge": [0, 1, 1, 7, 28, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 100,
+
+		"LightActiveGerm": [9, 9, 9],
+
+		"LightTolerance": [[true,true,false],[true,true,false],[true,true,false],[true,true,true]],
+
+		"SoilTol": [
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_1"
+,
+"Cl_l_2"
+,
+"Cl_l_3"
+,
+"ClLo_h_1"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_1"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_1"
+,
+"LoSa_h_2"
+,
+"LoSa_h_3"
+,
+"LoSa_l_1"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_1"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_1"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_1"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 75
+
+},
+
+	"small_shrubs_3":{
+
+		"Name": "small_shrubs_3",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 51,
+
+		"Max_Abund_Value": 50,
+
+		"ImmSize": 0.5,
+
+		"MaxStratum": 2,
+
+		"StrataChangeAge": [0, 1, 3, 10000, 10000, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 2,
+
+		"LightActiveGerm": [9, 9, 9],
+
+		"LightTolerance": [[true,false,false],[true,false,false],[true,false,false],[true,true,true]],
+
+		"SoilTol": [
+"Cl_h_1"
+,
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_1"
+,
+"Cl_l_2"
+,
+"Cl_l_3"
+,
+"ClLo_h_1"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_1"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_1"
+,
+"LoSa_h_2"
+,
+"LoSa_h_3"
+,
+"LoSa_l_1"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_1"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_1"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_1"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 75
+
+},
+
+	"small_shrubs_83":{
+
+		"Name": "small_shrubs_83",
+
+		"Maturation_time": 1,
+
+		"Life_Span": 51,
+
+		"Max_Abund_Value": 10,
+
+		"ImmSize": 0.5,
+
+		"MaxStratum": 3,
+
+		"StrataChangeAge": [0, 1, 1, 5, 10000, 10000, 10000],
+
+		"PoolL": [0,1],
+
+		"PotentialFecundity": NA,
+
+		"LightShadeFactor": 2,
+
+		"LightActiveGerm": [9, 9, 9],
+
+		"LightTolerance": [[true,false,true],[true,false,true],[false,false,true],[false,true,true]],
+
+		"SoilTol": [
+"Cl_h_2"
+,
+"Cl_h_3"
+,
+"Cl_l_1"
+,
+"Cl_l_2"
+,
+"ClLo_h_2"
+,
+"ClLo_h_3"
+,
+"ClLo_l_1"
+,
+"ClLo_l_2"
+,
+"ClLo_l_3"
+,
+"Lo_h_2"
+,
+"Lo_h_3"
+,
+"Lo_l_1"
+,
+"Lo_l_2"
+,
+"Lo_l_3"
+,
+"LoSa_h_3"
+,
+"LoSa_l_2"
+,
+"LoSa_l_3"
+,
+"SaClLo_h_2"
+,
+"SaClLo_h_3"
+,
+"SaClLo_l_1"
+,
+"SaClLo_l_2"
+,
+"SaClLo_l_3"
+,
+"SaLo_h_1"
+,
+"SaLo_h_2"
+,
+"SaLo_h_3"
+,
+"SaLo_l_1"
+,
+"SaLo_l_2"
+,
+"SaLo_l_3"
+,
+"SiClLo_2"
+,
+"SiClLo_3"
+,
+"SiLo_1"
+,
+"SiLo_2"
+,
+"SiLo_3"
+],
+		"DepthReq": 75
+
+}
+
+}

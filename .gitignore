@@ -73,3 +73,7 @@ desktop.ini
 # folders of that name inside the pipeline
 !analysis_pipeline/**/tests/
 !analysis_pipeline/**/build/
+
+# Windows thumbnail caches
+Thumbs.db*
+*:encryptable

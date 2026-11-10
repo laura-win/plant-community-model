@@ -1,0 +1,132 @@
+#!/bin/bash -l
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --time=10:00:00
+#SBATCH --job-name=beta_paper1_monoMDS_forest_fringe
+#SBATCH --export=NONE
+
+unset SLURM_EXPORT_ENV
+
+module load gcc
+module load r
+
+# ---------------------------------------------------------
+# 1) Define paths
+# ---------------------------------------------------------
+
+WORK="$HPCVAULT"
+WORK_INPUT="$WORK/beta_paper1_input"
+WORK_SCRIPT="$WORK/beta_paper1_monoMDS_forest_fringe.R"
+
+TMP_DIR="$TMPDIR"
+TMP_INPUT="$TMP_DIR/beta_paper1_input"
+TMP_SCRIPT="$TMP_DIR/beta_paper1_monoMDS_forest_fringe.R"
+
+OUT_DIR="$TMP_DIR/beta_paper1_output"
+FINAL_OUT="$WORK/beta_paper1_output/equal_forest_fringe"
+
+# ---------------------------------------------------------
+# 2) Prepare TMPDIR structure
+# ---------------------------------------------------------
+
+echo "Creating TMPDIR structure"
+mkdir -p "$TMP_DIR"
+mkdir -p "$OUT_DIR"
+
+# ---------------------------------------------------------
+# 3) Copy input files + R script to TMPDIR
+# ---------------------------------------------------------
+
+echo "Copying input folder to TMPDIR"
+cp -r "$WORK_INPUT" "$TMP_INPUT"
+
+echo "Copying R script to TMPDIR"
+cp "$WORK_SCRIPT" "$TMP_SCRIPT"
+
+# ---------------------------------------------------------
+# 4) Run the R script
+# ---------------------------------------------------------
+
+echo "Running R script in TMPDIR"
+cd "$TMP_DIR"
+
+Rscript "$TMP_SCRIPT"
+
+# ---------------------------------------------------------
+# 5) Check if the .Rds were created
+# ---------------------------------------------------------
+
+if [[ -f "$TMP_DIR/scores_global.Rds" ]]; then
+    echo "scores_global.Rds successfully created."
+else
+    echo "ERROR: scores_global.Rds not found!"
+    exit 1
+fi
+
+if [[ -f "$TMP_DIR/vectors_global.Rds" ]]; then
+    echo "vectors_global.Rds successfully created."
+else
+    echo "ERROR: vectors_global.Rds not found!"
+    exit 1
+fi
+
+if [[ -f "$TMP_DIR/envfit_stats.Rds" ]]; then
+    echo "envfit_stats.Rds successfully created."
+else
+    echo "ERROR: envfit_stats.Rds not found!"
+    exit 1
+fi
+
+if [[ -f "$TMP_DIR/nmds_global.Rds" ]]; then
+    echo "nmds_global.Rds successfully created."
+else
+    echo "ERROR: nmds_global.Rds not found!"
+    exit 1
+fi
+
+
+# ---------------------------------------------------------
+# 6) Copy results back to WORK directory
+# ---------------------------------------------------------
+
+echo "Copying results back to HPCVAULT"
+
+mkdir -p "$FINAL_OUT"
+
+
+# Now check for the RDS file
+if [[ -f "$TMP_DIR/scores_global.Rds" ]]; then
+    cp "$TMP_DIR/scores_global.Rds" "$FINAL_OUT/"
+    echo "scores_global.Rds successfully created."
+else
+    echo "ERROR: scores_global.Rds not found!"
+    exit 1
+fi
+
+if [[ -f "$TMP_DIR/vectors_global.Rds" ]]; then
+    cp "$TMP_DIR/vectors_global.Rds" "$FINAL_OUT/"
+    echo "vectors_global.Rds successfully created."
+else
+    echo "ERROR: vectors_global.Rds not found!"
+    exit 1
+fi
+
+if [[ -f "$TMP_DIR/envfit_stats.Rds" ]]; then
+    cp "$TMP_DIR/envfit_stats.Rds" "$FINAL_OUT/"
+    echo "envfit_stats.Rds successfully created."
+else
+    echo "ERROR: envfit_stats.Rds not found!"
+    exit 1
+fi
+
+if [[ -f "$TMP_DIR/nmds_global.Rds" ]]; then
+    cp "$TMP_DIR/nmds_global.Rds" "$FINAL_OUT/"
+    echo "nmds_global.Rds successfully created."
+else
+    echo "ERROR: nmds_global.Rds not found!"
+    exit 1
+fi
+
+echo "Done."
+
+
