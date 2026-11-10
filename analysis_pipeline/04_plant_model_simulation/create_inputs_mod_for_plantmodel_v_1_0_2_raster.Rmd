@@ -17,10 +17,10 @@ abiotic JSON, mask JSON, and RDS/CSV versions of this grid into
 
 #Load in libraries
 ```{r}
-# ==== SET YOUR LOCAL PATH HERE ====
-# Change this to the "scripts" folder on your own machine.
-# All other paths below are built automatically from this one line.
-base_dir <- "C:/Users/laura/OneDrive/Desktop/PhD/paper_1/scripts"
+# ==== WORKING DIRECTORY ====
+# All paths are relative. Run (or knit) this script with its own folder as the
+# working directory -- knitting does this automatically. No local path has to be set.
+base_dir <- ".."  # = analysis_pipeline/ (relative to this script's folder; originally an absolute local path)
 
 library(dplyr)
 library(readr)
@@ -93,6 +93,13 @@ write_json_and_RDS_shading_depth_csv_optimization <- function(df_gh_out, abiotic
   for (i in 1:(nrow(df_gh_out)-1)){
     write(paste0('"', df_gh_out$coordinates[i], '":[{ "SHADING": ', df_gh_out$shading[i], ', "DEPTH": ', df_gh_out$depth[i], '}],'), paste0(abiotic_json), append = TRUE)
   }
+  # NOTE (known issue, kept as run for the paper): the next line uses index [i] (= nrow - 1 after the loop)
+  # instead of [nrow(...)]. The last cell (505: shading 1.0, depth 100 cm) was therefore written to raster.json
+  # with shading 0.99. Correct would be: ...$shading[nrow(...)], ...$depth[nrow(...)].
+  # Effect on the results: none beyond model stochasticity. Every shading value > 2/3 places all strata in the
+  # low-light class, so 0.99 and 1.0 give identical light conditions. Check (Nov 2026): for R13 the outputs of all
+  # cells with shading 0.67-0.99 at 100 cm are identical; for R51 they differ only by the run-to-run stochasticity
+  # that also occurs between two cells with identical input (cells 504 and 505, both 0.99 / 100 cm).
   write(paste0('"', df_gh_out$coordinates[nrow(df_gh_out)], '":[{ "SHADING": ', df_gh_out$shading[i], ', "DEPTH": ', df_gh_out$depth[i], '}]'), paste0(abiotic_json), append = TRUE)
   
   write("}", paste0(abiotic_json), append = TRUE)
@@ -112,6 +119,13 @@ make_abiotic_json_and_mask_from_df <-  function(abiotic_json_name, abiotic_df, a
     for (i in 1:(nrow(abiotic_df)-1)){
       write(paste0('"', abiotic_df$coordinates[i], '":[{ "SHADING": ', abiotic_df$shading[i], ', "DEPTH": ', abiotic_df$depth[i], '}],'), paste0(abiotic_json_name), append = TRUE)
     }
+    # NOTE (known issue, kept as run for the paper): the next line uses index [i] (= nrow - 1 after the loop)
+    # instead of [nrow(...)]. The last cell (505: shading 1.0, depth 100 cm) was therefore written to raster.json
+    # with shading 0.99. Correct would be: ...$shading[nrow(...)], ...$depth[nrow(...)].
+    # Effect on the results: none beyond model stochasticity. Every shading value > 2/3 places all strata in the
+    # low-light class, so 0.99 and 1.0 give identical light conditions. Check (Nov 2026): for R13 the outputs of all
+    # cells with shading 0.67-0.99 at 100 cm are identical; for R51 they differ only by the run-to-run stochasticity
+    # that also occurs between two cells with identical input (cells 504 and 505, both 0.99 / 100 cm).
     write(paste0('"', abiotic_df$coordinates[nrow(abiotic_df)], '":[{ "SHADING": ', abiotic_df$shading[i], ', "DEPTH": ', abiotic_df$depth[i], '}]'), paste0(abiotic_json_name), append = TRUE)
     write("}", paste0(abiotic_json_name), append = TRUE)
     
@@ -128,7 +142,7 @@ make_abiotic_json_and_mask_from_df <-  function(abiotic_json_name, abiotic_df, a
 ```
 
 
-```{r Functions}
+```{r make-raster-files}
 make_abiotic_json_and_mask_from_df(abiotic_json_name = file.path(base_dir, "04_plant_model_simulation", "raster", "raster.json"), 
                                    abiotic_df = abiotic_data, 
                                    simulation_folder_name_and_mask_name = file.path(base_dir, "04_plant_model_simulation", "raster", "mask_raster"), 

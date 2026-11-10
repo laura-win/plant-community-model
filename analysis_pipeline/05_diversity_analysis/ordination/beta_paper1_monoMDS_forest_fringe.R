@@ -156,6 +156,11 @@ nmds_global <- monoMDS(dist_global, k = 2, y = start_conf, maxit = 200)
 
 
 # Center + rotate to principal components orientation (metaMDS-style)
+# NOTE (known issue, kept as run for the paper): c() was intended to be postMDS(). With c() the objects are only
+# concatenated (which is also why nmds_global.Rds is so large: it contains dist_global), so centering, PC rotation
+# and half-change scaling were not applied. Stress, the ordination distances and the envfit r2/p-values are not
+# affected (envfit is invariant to rotation and scaling of the axes); only the orientation/scale of the plots differ.
+# Intended: nmds_global <- postMDS(nmds_global, dist_global, pc = TRUE, center = TRUE, halfchange = TRUE)
 nmds_global <- c(nmds_global, dist_global, pc=TRUE, center=TRUE, halfchange=TRUE, trace=TRUE)
 
 

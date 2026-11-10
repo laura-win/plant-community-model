@@ -17,10 +17,10 @@ resulting control files into 04_plant_model_simulation/raster/.
 #######################################One Cell Experiment################################################
 
 ```{r Setup}
-# ==== SET YOUR LOCAL PATH HERE ====
-# Change this to the "scripts" folder on your own machine.
-# All other paths below are built automatically from this one line.
-base_dir <- "C:/Users/laura/OneDrive/Desktop/PhD/paper_1/scripts"
+# ==== WORKING DIRECTORY ====
+# All paths are relative. Run (or knit) this script with its own folder as the
+# working directory -- knitting does this automatically. No local path has to be set.
+base_dir <- ".."  # = analysis_pipeline/ (relative to this script's folder; originally an absolute local path)
 
 # This works for the new version of the Ecological Model (Plant Model Fix)
 
@@ -217,7 +217,9 @@ create_directories <- function(base_path, unique_part) {
 
 ```{r}
 
-parameters <- readRDS(file.path(base_dir, "01_parametrization_and_pfg_extraction", "parameters_after_grenoble_january_potentail_fecundity_calculated_mean.Rds"))
+# NOTE (repository version): `parameters` is only used for max_shading_value below, which is not used further
+# (the light thresholds are set directly). The file is not part of the repository, so both lines are commented out.
+# parameters <- readRDS(file.path(base_dir, "01_parametrization_and_pfg_extraction", "parameters_after_grenoble_january_potentail_fecundity_calculated_mean.Rds"))
 
 
 make_controlfile_after_grenoble_january <- function(abiotic_json_name, pfg_json, species_pool_vector, pfg_identifier_name_and_, light_threshold_medium, light_threshold_low, subfolder, mask_json){
@@ -257,7 +259,7 @@ make_controlfile_after_grenoble_january <- function(abiotic_json_name, pfg_json,
 }
 
 
-max_shading_value <- max((parameters$Max_Abund_Value + parameters$Max_Abund_Value*parameters$ImmSize)*parameters$LightShadeFactor)
+# max_shading_value <- max((parameters$Max_Abund_Value + parameters$Max_Abund_Value*parameters$ImmSize)*parameters$LightShadeFactor)
 
 
 light_thresh_medium_value <- 59856
@@ -354,6 +356,8 @@ copy_files_to_directory <- function(file_paths, dest_dir, df_name, basefolder, o
 }
 
 # files to copy:
+# NOTE (repository version): the complete IN/ folders as used for the paper are included in raster/R13_raster/IN/
+# and raster/R51_raster/IN/. file.copy() does not overwrite existing files, so re-running this chunk leaves them unchanged.
 file_paths <- c(
   file.path(base_dir, "01_parametrization_and_pfg_extraction", "PFGs_R13_after_grenoble_january_potentail_fecundity_calculated_mean.JSON"),
   file.path(base_dir, "01_parametrization_and_pfg_extraction", "PFGs_R51_after_grenoble_january_potentail_fecundity_calculated_mean.JSON"),

@@ -9,10 +9,10 @@ Species that are not part of the PFG classification were removed before mapping 
 Species belonging to the section Taraxacum sect. Erythrosperma were extracted and added to the species list before mapping to the PFG names. 
 
 
-# ==== SET YOUR LOCAL PATH HERE ====
-# Change this to the "scripts" folder on your own machine.
-# All other paths below are built automatically from this one line.
-```{r setup, include=FALSE}
+# ==== WORKING DIRECTORY ====
+# All paths are relative. Run (or knit) this script with its own folder as the
+# working directory -- knitting does this automatically. No local path has to be set.
+```{r working-directory, include=FALSE}
 # set the working directory to the source of this file
 ```
 

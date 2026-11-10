@@ -9,10 +9,10 @@ https://www.gbif.org/species/search?dataset_key=7a7cbb86-d899-4956-add8-f7d91d84
 https://www.worldfloraonline.org/taxon/wfo-1000041354
 
 
-# ==== SET YOUR LOCAL PATH HERE ====
-# Change this to the "scripts" folder on your own machine.
-# All other paths below are built automatically from this one line.
-```{r setup, include=FALSE}
+# ==== WORKING DIRECTORY ====
+# All paths are relative. Run (or knit) this script with its own folder as the
+# working directory -- knitting does this automatically. No local path has to be set.
+```{r working-directory, include=FALSE}
 # set the working directory to the source of this file
 ```
 
@@ -39,16 +39,15 @@ library(tidyr)
 
 # import
 ```{r cars}
-# the parametrized PFG dataset
-PFGdata <- readRDS(file = "Parametrization_folder/PFGdata_after_default_parametrization.Rds")
-
-parameters <- readRDS(file = "Parametrization_folder/parameters_after_default_parametrization.Rds")
-
-pfg_R13 <- readRDS(file = "Parametrization_folder/pfg_R13_after_default_parametrization.Rds")
-pfg_R51 <- readRDS(file = "Parametrization_folder/pfg_R51_after_default_parametrization.Rds")
-
-parameters_R13 <- parameters %>% filter(Name %in% pfg_R13) 
-parameters_R51 <- parameters %>% filter(Name %in% pfg_R51) 
+# NOTE (repository version): the following reads were present in the original script
+# but their objects are never used below. They are commented out because the files
+# contain unpublished PFG trait data (Culshaw & Calbi, in prep.) and are not included.
+# PFGdata <- readRDS(file = "Parametrization_folder/PFGdata_after_default_parametrization.Rds")
+# parameters <- readRDS(file = "Parametrization_folder/parameters_after_default_parametrization.Rds")
+# pfg_R13 <- readRDS(file = "Parametrization_folder/pfg_R13_after_default_parametrization.Rds")
+# pfg_R51 <- readRDS(file = "Parametrization_folder/pfg_R51_after_default_parametrization.Rds")
+# parameters_R13 <- parameters %>% filter(Name %in% pfg_R13) 
+# parameters_R51 <- parameters %>% filter(Name %in% pfg_R51) 
 
 
 eunis <- readRDS(file = "eunis_with_species_names_TPL.rds")

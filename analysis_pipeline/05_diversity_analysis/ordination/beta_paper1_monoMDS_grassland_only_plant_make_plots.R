@@ -31,13 +31,15 @@ raster <- read_csv("beta_paper1_input/raster.csv")
 
 
 envfit_stats <- readRDS(file = "beta_paper1_output/only_plant_grassland/envfit_stats.Rds")
-nmds_global <- readRDS(file = "beta_paper1_output/only_plant_grassland/nmds_global.Rds")
+# NOTE (repository version): nmds_global.Rds (0.5-2 GB) is not included; it is only inspected with str()
+# and not used for the plots, so it is not loaded here.
+# nmds_global <- readRDS(file = "beta_paper1_output/only_plant_grassland/nmds_global.Rds")
 scores_global <- readRDS(file = "beta_paper1_output/only_plant_grassland/scores_global.Rds")
 vectors_global <- readRDS(file = "beta_paper1_output/only_plant_grassland/vectors_global.Rds")
 
 # Structure (compact)
 str(envfit_stats)
-str(nmds_global)
+# str(nmds_global)
 str(scores_global)
 str(vectors_global)
 # 

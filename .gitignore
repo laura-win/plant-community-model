@@ -77,3 +77,12 @@ desktop.ini
 # Windows thumbnail caches
 Thumbs.db*
 *:encryptable
+
+# analysis_pipeline: large or duplicated ordination files (not needed, see analysis_pipeline/README.md)
+analysis_pipeline/05_diversity_analysis/ordination/beta_paper1_output/*/nmds_global.Rds
+analysis_pipeline/05_diversity_analysis/ordination/beta_paper1_output/*/dist_global.Rds
+analysis_pipeline/05_diversity_analysis/ordination/beta_paper1_input/R13_raster.Rds
+analysis_pipeline/05_diversity_analysis/ordination/beta_paper1_input/R51_raster.Rds
+# outputs created when the scripts are run locally
+*.nb.html
+.Rhistory

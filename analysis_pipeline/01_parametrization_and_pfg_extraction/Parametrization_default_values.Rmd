@@ -6,9 +6,9 @@ output: html_notebook
 In this file, the PFGs are parametrized into the trait values required to run the plant community model. We use the RFate package for parametrization: 
 Boulangeat, I., Georges, D., Guéguen, M., & Thuiller, W. (2023). RFate: Vegetation modelling with FATE. https://leca-dev.github.io/RFate/index.html
 
-# ==== SET YOUR LOCAL PATH HERE ====
-# Change this to the "scripts" folder on your own machine.
-# All other paths below are built automatically from this one line.
+# ==== WORKING DIRECTORY ====
+# All paths are relative. Run (or knit) this script with its own folder as the
+# working directory -- knitting does this automatically. No local path has to be set.
 ```{r setup, include=FALSE}
 # set the working directory to the source of this file
 

@@ -14,10 +14,12 @@ library(vegan)
 
 print("load in data") 
 
-parameters <- read.delim(file = "parameters_after_grenoble_january_potentail_fecundity_calculated_mean.csv", sep = ",")
+# path updated for the repository (file is in inputs/); not used further in this script
+parameters <- read.delim(file = "inputs/parameters_after_grenoble_january_potentail_fecundity_calculated_mean.csv", sep = ",")
 
 # raster abiotic data
-raster <- read_csv("raster/R13_R51_raster/IN/raster.csv")
+# path updated for the repository (identical file in raster/); not used further in this script
+raster <- read_csv("raster/raster.csv")
 
 
 subfolders <- c("raster/R13_raster/OUT/",
@@ -119,6 +121,11 @@ calculate_hill <- function(df) {
 
 ######## Use calculate_hill
 hill_R13_raster <- calculate_hill(R13_raster)
+
+# NOTE (repository version): this line was missing in the script version used, although hill_R51_raster is saved below.
+# hill_R51_raster.Rds was computed with this same function; recomputing it from outputs/R51_raster.Rds reproduces
+# the provided file exactly (all.equal() == TRUE, checked Nov 2026).
+hill_R51_raster <- calculate_hill(R51_raster)
 
 
 # Save the data

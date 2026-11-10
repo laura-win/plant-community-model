@@ -16,10 +16,10 @@ It:
 
 # Load libraries
 ```{r}
-# ==== SET YOUR LOCAL PATH HERE ====
-# Change this to the "scripts" folder on your own machine.
-# All other paths below are built automatically from this one line.
-base_dir <- "C:/Users/laura/OneDrive/Desktop/PhD/paper_1/scripts"
+# ==== WORKING DIRECTORY ====
+# All paths are relative. Run (or knit) this script with its own folder as the
+# working directory -- knitting does this automatically. No local path has to be set.
+base_dir <- ".."  # = analysis_pipeline/ (relative to this script's folder; originally an absolute local path)
 
 library(dplyr)
 library(readr)

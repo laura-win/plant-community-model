@@ -9,6 +9,10 @@ This model is based on: Isabelle, B., Damien, G., & Wilfried, T. (2014). FATE‐
 This README focuses on (1) the changes introduced relative to the original model, (2) the model's parameters and inputs, (3) an overview of the processes governing plant community development, and (4) instructions for running the model.
 
 
+## Analysis pipeline
+
+The scripts, model inputs and processed outputs underlying Windorfer et al. (in prep.) — PFG parametrization, model calibration, building-envelope optimization, the plant model simulations and the diversity analysis — are in [`analysis_pipeline/`](analysis_pipeline/README.md). The version of the code used for the submitted manuscript is tagged `v1.0-submission`.
+
 ## Model Summary
 
 This model extends the ECOLOPES Plant Model (Joschinski, 2022), itself derived from FATE-HD (Boulangeat, 2014). It is an individual-based, spatially explicit model that simulates plant functional group (PFG) dynamics across years in environments characterized by spatially heterogeneous soil depth and shading. While developed for building envelopes, the model generalizes to any system where these two gradients structure plant communities — e.g., cliffs or mountain habitats.

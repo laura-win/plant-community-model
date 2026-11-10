@@ -23,10 +23,10 @@ soil-depth heterogeneity, shading heterogeneity). It:
 ```{r}
 
 
-# ==== SET YOUR LOCAL PATH HERE ====
-# Change this to the "scripts" folder on your own machine.
-# All other paths below are built automatically from this one line.
-base_dir <- "C:/Users/laura/OneDrive/Desktop/PhD/paper_1/scripts"
+# ==== WORKING DIRECTORY ====
+# All paths are relative. Run (or knit) this script with its own folder as the
+# working directory -- knitting does this automatically. No local path has to be set.
+base_dir <- ".."  # = analysis_pipeline/ (relative to this script's folder; originally an absolute local path)
 
 
 
@@ -633,7 +633,7 @@ read_alternative_excels <- function(dir_path) {
 
 all_excel_data_stick_breaking_only_plant_SD_os_meters <- read_alternative_excels(file.path(base_dir, "03_optimization_grasshopper", "only_plants_optimization", ""))
 
-all_excel_data_stick_breaking_only_human_SD_os_meters <- read_alternative_excels(file.path(base_dir, "03_optimization_grasshopper", "only_human_optimization", "last_generation", ""))
+all_excel_data_stick_breaking_only_human_SD_os_meters <- read_alternative_excels(file.path(base_dir, "03_optimization_grasshopper", "only_human_optimization", ""))  # path updated: files were originally in a subfolder last_generation/
 
 all_excel_data_stick_breaking_equal_SD_os_meters <- read_alternative_excels(file.path(base_dir, "03_optimization_grasshopper", "combined_human_plants_optimization", ""))
 
@@ -702,7 +702,13 @@ pfg_R13 <- read_csv(file.path(base_dir, "01_parametrization_and_pfg_extraction",
 pfg_R51 <- read_csv(file.path(base_dir, "01_parametrization_and_pfg_extraction", "pfg_R51_after_grenoble_january_succession_specific.csv"))
 
 
-parameters <- read_csv(file.path(base_dir, "01_parametrization_and_pfg_extraction", "Parametrization_after_grenoble_january_2024_combine_PFGs_R13_R51_T19_mean.csv"))
+# NOTE (repository version): originally read from 01_parametrization_and_pfg_extraction/
+# Parametrization_after_grenoble_january_2024_combine_PFGs_R13_R51_T19_mean.csv (all PFGs of the classification;
+# not published, contains derived third-party trait data). That table lacked LightShadeFactor for the five
+# habitat-specific PFGs (*_C, *_P), which therefore were NA. LightShadeFactor is joined below but not used
+# further in this script, so the results are unaffected. The repository version reads the final parameters
+# actually used in the simulations (identical values to the model input JSONs):
+parameters <- read_csv(file.path(base_dir, "04_plant_model_simulation", "inputs", "parameters_after_grenoble_january_potentail_fecundity_calculated_mean.csv"))
 
 
 
