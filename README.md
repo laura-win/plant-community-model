@@ -110,7 +110,7 @@ Shifts after canopy plants die off, as described by Joschinski et al. (2024), ar
 
 **What to do in the model.** Keep the plants' own seed production at roughly replacement level. In both FATE-HD and the ECOLOPES Plant Model, `PotentialFecundity` is an input parameter without a prescribed way of deriving it. We recommend `PotentialFecundity = 1 / (LifeSpan − Maturity)` per PFG (see below), so that a mature plant replaces itself roughly once over its reproductive lifespan. In the FATE-HD comparison this reduced the difference to the non-cycling FATE-HD run from a mean Bray-Curtis dissimilarity of 0.37 to 0.08.
 
-**What we did in Windorfer et al. (in preparation).** `PotentialFecundity` was set to 1 / (LifeSpan − Maturity) for every PFG, rounded down to two decimals (e.g. 1/41 = 0.024 → 0.02 for a PFG with LifeSpan 43 and Maturity 2); PFGs with LifeSpan = Maturity (annuals) were given `PotentialFecundity = 1`. The example PFG files in this repository use these values. With this setting the unrealistic cycling was removed.
+**What we did in Windorfer et al. (in preparation).** `PotentialFecundity` was set to 1 / (LifeSpan − Maturity) for every PFG, rounded to two decimals (e.g. 1/41 = 0.024 → 0.02 for a PFG with LifeSpan 43 and Maturity 2); PFGs with LifeSpan = Maturity (annuals) were given `PotentialFecundity = 1`. The example PFG files in this repository use these values. With this setting the unrealistic cycling was removed.
 
 <p align="center">
 <img src="figures/fate_vs_plantmodel_cycling.png" alt="Cycling in the plant model compared with FATE-HD" width="700">
