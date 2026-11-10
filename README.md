@@ -88,13 +88,13 @@ In the original model, `MaxAbund` was categorical (low/medium/high) with one glo
 
 ### Resolving period-cycling behavior
 
-**Explanation by Joschinski et al. (2024).** Joschinski et al. (2024) observed strong population cycling on small time scales and attributed it mainly to the much smaller spatial scale of the model compared with FATE-HD (1 × 1 m² instead of 100 × 100 m²), and to the sudden die-off of canopy plants; see their Discussion for details.
+**Explanation by Joschinski et al. (2024).** Joschinski et al. (2024) observed strong population cycling on small time scales and attributed it mainly to the much smaller spatial scale of the model compared with FATE-HD (1 × 1 m² instead of 100 × 100 m²). At this scale a cell holds only a few individuals, and the tallest plants determine the light in the cell: as long as their abundance is high, almost nothing grows below. Because lifespan does not vary between individuals, these canopy plants die off all at once, which suddenly makes room for other PFGs and, in their view, causes the cycling. See their Discussion for details.
 
 **What our comparison with FATE-HD shows.** In our tests, the cycling had a different cause. In a direct comparison with FATE-HD (RFate 1.4.1; Champsaur community, 15 PFGs, one unshaded cell, 100 seeds per PFG and year, `PotentialFecundity = 1`), the cycling was driven by recruitment from large numbers of the plants' own seeds:
 
 - Recruitment occurs as a whole cohort whenever a PFG's abundance falls below its carrying capacity, so a large seed supply leads to repeated overshooting and a saw-tooth pattern. With `PotentialFecundity = 1`, the plants' own seeds far exceed the background seed rain.
 - FATE-HD shows no cycling while it is seeding, because it then uses only the seeding input and ignores the plants' own seeds; this model adds the plants' own seeds and cycles (Figure 5).
-- Without own seeds, this model reproduces FATE-HD almost exactly in every stratum, and the cycling disappears (Figure 6), although light, canopy and growth through the strata are calculated exactly as before. The canopy mechanism described by Joschinski et al. (2024) is therefore not needed to produce the cycling.
+- Without own seeds, this model reproduces FATE-HD almost exactly in every stratum, and the cycling disappears (Figure 6), although light, canopy and growth through the strata are calculated exactly as before. Because the canopy is calculated in exactly the same way in both runs, the sudden die-off of canopy plants cannot explain the cycling here.
 - FATE-HD itself shows the same cycling once the plants' own seeds drive recruitment after seeding has ended, so the behaviour is not specific to the ECOLOPES implementation or to the small spatial scale.
 
 Slower shifts caused by canopy plants dying (e.g. other PFGs increasing in lower strata when a tall PFG disappears) do occur in both models and reflect successional dynamics rather than an artefact. These conclusions are based on one community in one cell; other parameterizations may behave differently.
