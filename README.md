@@ -88,7 +88,21 @@ In the original model, `MaxAbund` was categorical (low/medium/high) with one glo
 
 ### Resolving period-cycling behavior
 
-Joschinski et al. (2024) describe period-cycling behavior in plant abundance values, attributing it to downscaling from the FATE-HD cell resolution (100 × 100 m²) to 1 × 1 m² — at this scale, abundance values across strata for larger plants no longer represent distinct age cohorts but different physical parts of the same individual — and to abrupt shifts in light conditions following canopy-plant death. In our simulations, the cycling also depended on the value of `PotentialFecundity`. In both FATE-HD (RFate 1.4.1) and the ECOLOPES Plant Model, `PotentialFecundity` is an input parameter without a prescribed way of deriving it. Setting `PotentialFecundity = 1 / (LifeSpan − Maturity)` per PFG (see below) removed the unrealistic cycling (Windorfer et al., in preparation).
+Joschinski et al. (2024) describe period-cycling behavior in plant abundance values, attributing it to downscaling from the FATE-HD cell resolution (100 × 100 m²) to 1 × 1 m² — at this scale, abundance values across strata for larger plants no longer represent distinct age cohorts but different physical parts of the same individual — and to abrupt shifts in light conditions following canopy-plant death. A direct comparison with FATE-HD (RFate 1.4.1; Champsaur community, 15 PFGs, one unshaded cell, 100 seeds per PFG and year, `PotentialFecundity = 1`) showed that in our simulations the cycling was driven by recruitment from large numbers of the plants' own seeds. Recruitment occurs as a whole cohort whenever a PFG's abundance falls below its carrying capacity, so a large seed supply leads to repeated overshooting. With `PotentialFecundity = 1`, the plants' own seeds far exceed the background seed rain. FATE-HD shows no cycling while it is seeding, because it then uses only the seeding input and ignores the plants' own seeds (Figure 5); without own seeds, this model reproduces FATE-HD almost exactly (Figure 6). FATE-HD shows the same cycling once the plants' own seeds drive recruitment after seeding has ended, so the behaviour is not specific to the ECOLOPES implementation.
+
+In both FATE-HD and the ECOLOPES Plant Model, `PotentialFecundity` is an input parameter without a prescribed way of deriving it. Setting `PotentialFecundity = 1 / (LifeSpan − Maturity)` per PFG (see below) reduces own seed production and removed the unrealistic cycling (Windorfer et al., in preparation).
+
+<p align="center">
+<img src="figures/fate_vs_plantmodel_cycling.png" alt="Cycling in the plant model compared with FATE-HD" width="700">
+</p>
+
+*Figure 5. Abundance per stratum over 300 years in FATE-HD (left) and this model (right), with seeding of 100 seeds per PFG every year and `PotentialFecundity = 1`. FATE-HD uses only the seeding input while seeding; this model adds the plants' own seeds, which leads to cycling in strata 0–2 (e.g. H2, H5, H6).*
+
+<p align="center">
+<img src="figures/fate_vs_plantmodel_no_own_seeds.png" alt="No cycling without own seeds" width="700">
+</p>
+
+*Figure 6. The same comparison with the plants' own seed production switched off in this model (test only; `PotentialFecundity = 0`). The cycling disappears and both models give almost identical results in every stratum (mean Bray-Curtis dissimilarity 0.023).*
 
 ## Model Inputs
 
@@ -178,13 +192,13 @@ Within each timestep, in fixed sequence, per cell:
 <img src="figures/Picture5.png" alt="Stochasticity robustness" width="700">
 </p>
 
-*Figure 5. Example check of model robustness against stochasticity, comparing multiple replicate runs of the same scenario. Each thin line shows the abundance trajectory of a single PFG over time in one replicate run; the dashed line is the mean abundance across all replicates. Run-to-run differences in individual trajectories do not translate into long-term differences in community composition. Reproduced from Windorfer et al. (in preparation).*
+*Figure 7. Example check of model robustness against stochasticity, comparing multiple replicate runs of the same scenario. Each thin line shows the abundance trajectory of a single PFG over time in one replicate run; the dashed line is the mean abundance across all replicates. Run-to-run differences in individual trajectories do not translate into long-term differences in community composition. Reproduced from Windorfer et al. (in preparation).*
 
 <p align="center">
 <img src="figures/Picture6.png" alt="Model process flowchart" width="600">
 </p>
 
-*Figure 6. Flowchart of plant community dynamics within each cell at every timestep. (1) Survival check. (2) Ageing and stratum transitions. (3) Light update. (4) Germination — activated seeds pass a soil-depth suitability filter and a density-dependence filter; those passing both establish a new age-0 cohort. (5) Seed pool ageing. (6) Seed production by mature plants. (7) New seeds and any background seed rain are pooled and redistributed before the next timestep. Reproduced from Windorfer et al. (in preparation).*
+*Figure 8. Flowchart of plant community dynamics within each cell at every timestep. (1) Survival check. (2) Ageing and stratum transitions. (3) Light update. (4) Germination — activated seeds pass a soil-depth suitability filter and a density-dependence filter; those passing both establish a new age-0 cohort. (5) Seed pool ageing. (6) Seed production by mature plants. (7) New seeds and any background seed rain are pooled and redistributed before the next timestep. Reproduced from Windorfer et al. (in preparation).*
 
 ## Differences to FATE-HD (RFate 1.4.1)
 
