@@ -86,3 +86,6 @@ analysis_pipeline/05_diversity_analysis/ordination/beta_paper1_input/R51_raster.
 # outputs created when the scripts are run locally
 *.nb.html
 .Rhistory
+
+# local report of analysis_pipeline/check_pipeline.R
+analysis_pipeline/check_report.md

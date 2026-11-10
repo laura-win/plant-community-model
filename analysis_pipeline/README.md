@@ -167,6 +167,10 @@ The scripts were run on the HPC with the `batch_beta_paper1_*` files, from the `
 - All paths are relative: run (or knit) each script with its own folder as working directory.
 - **Tested from a fresh copy of this repository (Nov 2026):** the Stage 4 `create_*` scripts reproduce the provided raster and control files; the three Stage 5 scripts run end to end and reproduce all exported Excel tables and `.Rds` results; `calculate_hill()` reproduces both provided Hill-number files from `outputs/R13_raster.Rds` and `outputs/R51_raster.Rds`; an ordination plot script runs with the provided files.
 
+### Checking the pipeline
+
+`check_pipeline.R` runs all scripts that can run with the files in this repository, one after another, in a temporary copy of this folder, and compares every file they write with the file provided here. Run it from this folder: `Rscript check_pipeline.R` (options: `--nmds` to include the four NMDS runs, `--raw` to include `calculate_diversity…` once the raw output from Zenodo is in place, `--keep` to keep the temporary copy and logs). It writes a summary to `check_report.md`.
+
 ### HPC scripts
 
 The `batch_*` files are SLURM scripts for the NHR@FAU clusters. They use cluster-specific variables (`$HPCVAULT`, `$TMPDIR`) and a compiled plant model binary (`src/build/Model`); adapt them to your environment. All R scripts can also be run on a local machine.
