@@ -17,10 +17,10 @@
 #
 # Outputs:
 #   - sd_vs_richness_results/Table_S7-1_sd_vs_richness_regressions.xlsx  (n, slope, SE, p, R² per model)
-#   - figures/S7/Figure_S7-3.png   unique combinations ~ planters with soil (Figures S5-11, S6-13), with and
+#   - figures/S7/Figure_S7-4.png   unique combinations ~ planters with soil (Figures S5-11, S6-13), with and
 #                                  without the most influential design (reads the *_sensitivity_data.csv files
 #                                  written by the plant-only and combined scripts)
-#   (Figure S7-4, diagnostics of the plant-only refit without {49;1}, is written by the plant-only script)
+#   (Figure S7-2, diagnostics of the plant-only refit without {49;1}, is written by the plant-only script)
 #   - figures/S7/Figure_S7-5.png, Figure_S7-6.png   scatter plots with regression lines (plant-only, combined)
 #   - figures/S7/Figure_S7-7.png, Figure_S7-8.png   diagnostic plots of the four models per front
 #
@@ -161,7 +161,7 @@ for (fr in names(fronts)) {
          p, width = 8, height = 6, dpi = 300)
 }
 
-# ---- Figure S7-3: regressions of Figures S5-11 and S6-13 with and without the most influential design ----
+# ---- Figure S7-4: regressions of Figures S5-11 and S6-13 with and without the most influential design ----
 
 sens <- bind_rows(
   read.csv(file.path("plant_only_results", "regression_unique_combinations_vs_planters_sensitivity_data.csv")) %>%
@@ -190,4 +190,4 @@ p_sens <- ggplot(sens, aes(x = nrow_building_with_soil, y = unique_combinations)
   theme_bw() +
   theme(legend.position = "bottom")
 
-ggsave(file.path("figures", "S7", "Figure_S7-3.png"), p_sens, width = 9, height = 4.5, dpi = 300)
+ggsave(file.path("figures", "S7", "Figure_S7-4.png"), p_sens, width = 9, height = 4.5, dpi = 300)

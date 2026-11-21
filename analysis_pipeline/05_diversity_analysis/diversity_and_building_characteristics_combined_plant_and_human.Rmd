@@ -33,7 +33,7 @@ for (d in c("combined_human_and_plants_results", "figures/S6/S6-16_panels", "fig
   dir.create(d, recursive = TRUE, showWarnings = FALSE)
 }
 
-# Diagnostic plots for the linear regressions reported in the paper (figures/S7/Figure_S7-1 and S7-2),
+# Diagnostic plots for the linear regressions reported in the paper (figures/S7/Figure_S7-1 to S7-3),
 # see regression_diagnostics.R
 source("regression_diagnostics.R")
 
@@ -5421,7 +5421,7 @@ df_summary <- df_summary %>%
 model <- lm(unique_combinations ~ nrow_building_with_soil, data = df_summary)
 summary(model)
 
-check_lm(model, "figures/S7/Figure_S7-2.png", "Combined: unique combinations ~ planters with soil (Figure S6-13)")
+check_lm(model, "figures/S7/Figure_S7-3.png", "Combined: unique combinations ~ planters with soil (Figure S6-13)")
 sensitivity_lm(model, df_summary, "alt_short", "combined_human_and_plants_results/regression_unique_combinations_vs_planters_sensitivity.xlsx")
 
 summary(model)
