@@ -28,6 +28,11 @@ for (d in c("plant_only_results", "figures/S5/S5-15_panels", "figures/S3", "figu
   dir.create(d, recursive = TRUE, showWarnings = FALSE)
 }
 
+# Assumption checks for the linear regressions (figures/regression_diagnostics/ and
+# plant_only_results/regression_diagnostics.xlsx), see regression_diagnostics.R
+source("regression_diagnostics.R")
+regression_checks <- list()
+
 
 
 library(dplyr)
@@ -3423,6 +3428,9 @@ df_summary <- df_summary %>%
 model <- lm(unique_combinations ~ nrow_building_with_soil, data = df_summary)
 summary(model)
 
+regression_checks$planters <- check_lm(model, "plant_only_unique_combinations_vs_planters", "Main text; Figure S5-11")
+writexl::write_xlsx(dplyr::bind_rows(regression_checks), "plant_only_results/regression_diagnostics.xlsx")
+
 summary(model)
 
 
@@ -3504,6 +3512,10 @@ model_forest_fringe <- lm(hill_0_planters_weighted_mean ~ unique_combinations, d
 
 summary(model_grassland)
 summary(model_forest_fringe)
+
+regression_checks$mean_richness_grassland <- check_lm(model_grassland, "plant_only_grassland_mean_richness_vs_unique_combinations", "not reported")
+regression_checks$mean_richness_forest_fringe <- check_lm(model_forest_fringe, "plant_only_forest_fringe_mean_richness_vs_unique_combinations", "not reported")
+writexl::write_xlsx(dplyr::bind_rows(regression_checks), "plant_only_results/regression_diagnostics.xlsx")
 
 
 ggplot(df_summary_grassland, aes(
@@ -3618,6 +3630,10 @@ model_forest_fringe <- lm(hill_0_planters_weighted_sd ~ unique_combinations, dat
 
 summary(model_grassland)
 summary(model_forest_fringe)
+
+regression_checks$sd_richness_grassland <- check_lm(model_grassland, "plant_only_grassland_sd_richness_vs_unique_combinations", "not reported")
+regression_checks$sd_richness_forest_fringe <- check_lm(model_forest_fringe, "plant_only_forest_fringe_sd_richness_vs_unique_combinations", "not reported")
+writexl::write_xlsx(dplyr::bind_rows(regression_checks), "plant_only_results/regression_diagnostics.xlsx")
 
 
 ggplot(df_summary_grassland, aes(

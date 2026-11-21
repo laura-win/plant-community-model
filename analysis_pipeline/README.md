@@ -148,6 +148,10 @@ These scripts rank the Pareto-front designs of each optimization with TOPSIS and
 
 **Outputs.** Tables and `.Rds` results are written to `plant_only_results/` and `combined_human_and_plants_results/`; the realized-niche plots (Supplementary Material S3.1) to `realized_niche/`. All figures of the Supplementary Material are written to `figures/S3` … `figures/S6`, named as in the Supplementary Material (e.g. `figures/S5/Figure_S5-16.png`); panels used for main-text figures go to `figures/main/`, other figures to `figures/other/`. The `figures/` folder is created by the scripts and not stored in the repository.
 
+#### Regression assumption checks
+
+Every linear regression in the plant-only and combined scripts is checked with `check_lm()` from `regression_diagnostics.R`, directly after the model is fitted. For each model it saves the four standard diagnostic plots (residuals vs fitted, normal Q-Q, scale-location, residuals vs leverage with Cook's distance) to `figures/regression_diagnostics/`, and writes the tests to `plant_only_results/regression_diagnostics.xlsx` and `combined_human_and_plants_results/regression_diagnostics.xlsx`: Shapiro-Wilk (normality of residuals), Breusch-Pagan (homoscedasticity), Ramsey RESET (linearity), maximum Cook's distance (influential designs), plus three robustness checks (slope p-value with HC3 robust standard errors, Spearman rank correlation, and the slope refitted without the most influential design). Independence is not tested, because the designs of a Pareto front have no natural order. The column `reported_in` marks the two regressions reported in the paper (Figures S5-11 and S6-13); the other models are exploratory.
+
 #### Figures of the Supplementary Material
 
 | Figure | Content | Script | Object |
@@ -187,7 +191,7 @@ The scripts were run on the HPC with the `batch_beta_paper1_*` files, from the `
 
 ## Setup
 
-- R (tested with R 4.3.3 and R 4.4.0). Packages used across the pipeline: `cowplot`, `data.table`, `dplyr`, `forcats`, `GGally`, `ggbeeswarm`, `ggh4x`, `ggnewscale`, `ggplot2` (≥ 4.0 for the combined and plant-only Stage 5 scripts, which use a secondary axis on a discrete scale), `ggrepel`, `gridExtra`, `Hmisc`, `jsonlite`, `knitr`, `magick`, `openxlsx`, `plot3D`, `purrr`, `RColorBrewer`, `readr`, `readxl`, `RFate`, `rgl`, `rlang`, `scales`, `slider`, `stringr`, `taxonlookup`, `tidyr`, `tidyverse`, `topsis`, `U.Taxonstand`, `vegan`, `viridis`, `WorldFlora`, `writexl`.
+- R (tested with R 4.3.3 and R 4.4.0). Packages used across the pipeline: `cowplot`, `data.table`, `dplyr`, `forcats`, `GGally`, `ggbeeswarm`, `ggh4x`, `ggnewscale`, `ggplot2` (≥ 4.0 for the combined and plant-only Stage 5 scripts, which use a secondary axis on a discrete scale), `ggrepel`, `gridExtra`, `Hmisc`, `jsonlite`, `knitr`, `lmtest`, `magick`, `openxlsx`, `plot3D`, `purrr`, `RColorBrewer`, `readr`, `readxl`, `RFate`, `rgl`, `rlang`, `sandwich`, `scales`, `slider`, `stringr`, `taxonlookup`, `tidyr`, `tidyverse`, `topsis`, `U.Taxonstand`, `vegan`, `viridis`, `WorldFlora`, `writexl`.
 - All paths are relative: run (or knit) each script with its own folder as working directory.
 - **Tested from a fresh copy of this repository (Nov 2026):** the Stage 4 `create_*` scripts reproduce the provided raster and control files; the three Stage 5 scripts run end to end and reproduce all exported Excel tables and `.Rds` results; `calculate_hill()` reproduces both provided Hill-number files from `outputs/R13_raster.Rds` and `outputs/R51_raster.Rds`; an ordination plot script runs with the provided files.
 

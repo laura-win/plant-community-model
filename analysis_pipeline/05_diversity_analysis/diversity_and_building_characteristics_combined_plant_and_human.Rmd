@@ -33,6 +33,11 @@ for (d in c("combined_human_and_plants_results", "figures/S6/S6-16_panels", "fig
   dir.create(d, recursive = TRUE, showWarnings = FALSE)
 }
 
+# Assumption checks for the linear regressions (figures/regression_diagnostics/ and
+# combined_human_and_plants_results/regression_diagnostics.xlsx), see regression_diagnostics.R
+source("regression_diagnostics.R")
+regression_checks <- list()
+
 
 
 library(dplyr)
@@ -5417,6 +5422,9 @@ df_summary <- df_summary %>%
 model <- lm(unique_combinations ~ nrow_building_with_soil, data = df_summary)
 summary(model)
 
+regression_checks$planters <- check_lm(model, "combined_unique_combinations_vs_planters", "Main text; Figure S6-13")
+writexl::write_xlsx(dplyr::bind_rows(regression_checks), "combined_human_and_plants_results/regression_diagnostics.xlsx")
+
 summary(model)
 
 
@@ -5504,6 +5512,10 @@ model_forest_fringe <- lm(hill_0_planters_weighted_mean ~ unique_combinations, d
 
 summary(model_grassland)
 summary(model_forest_fringe)
+
+regression_checks$mean_richness_grassland <- check_lm(model_grassland, "combined_grassland_mean_richness_vs_unique_combinations", "not reported")
+regression_checks$mean_richness_forest_fringe <- check_lm(model_forest_fringe, "combined_forest_fringe_mean_richness_vs_unique_combinations", "not reported")
+writexl::write_xlsx(dplyr::bind_rows(regression_checks), "combined_human_and_plants_results/regression_diagnostics.xlsx")
 
 
 ggplot(df_summary_grassland, aes(
@@ -5614,6 +5626,10 @@ model_forest_fringe <- lm(hill_0_planters_weighted_sd ~ unique_combinations, dat
 
 summary(model_grassland)
 summary(model_forest_fringe)
+
+regression_checks$sd_richness_grassland <- check_lm(model_grassland, "combined_grassland_sd_richness_vs_unique_combinations", "not reported")
+regression_checks$sd_richness_forest_fringe <- check_lm(model_forest_fringe, "combined_forest_fringe_sd_richness_vs_unique_combinations", "not reported")
+writexl::write_xlsx(dplyr::bind_rows(regression_checks), "combined_human_and_plants_results/regression_diagnostics.xlsx")
 
 
 ggplot(df_summary_grassland, aes(
