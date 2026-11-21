@@ -17,12 +17,12 @@
 #
 # Outputs:
 #   - sd_vs_richness_results/Table_S7-1_sd_vs_richness_regressions.xlsx  (n, slope, SE, p, R² per model)
-#   - figures/S7/Figure_S7-4.png   unique combinations ~ planters with soil (Figures S5-11, S6-13), with and
+#   - figures/S7/Figure_S7-5.png   unique combinations ~ planters with soil (Figures S5-11, S6-13), with and
 #                                  without the most influential design (reads the *_sensitivity_data.csv files
 #                                  written by the plant-only and combined scripts)
 #   (Figure S7-2, diagnostics of the plant-only refit without {49;1}, is written by the plant-only script)
-#   - figures/S7/Figure_S7-5.png, Figure_S7-6.png   scatter plots with regression lines (plant-only, combined)
-#   - figures/S7/Figure_S7-7.png, Figure_S7-8.png   diagnostic plots of the four models per front
+#   - figures/S7/Figure_S7-6.png, Figure_S7-7.png   scatter plots with regression lines (plant-only, combined)
+#   - figures/S7/Figure_S7-8.png, Figure_S7-9.png   diagnostic plots of the four models per front
 #
 # Run from this folder (05_diversity_analysis/):  Rscript sd_kpis_vs_richness.R
 
@@ -134,10 +134,10 @@ results_df <- bind_rows(results)
 print(results_df, digits = 3)
 write_xlsx(results_df, file.path("sd_vs_richness_results", "Table_S7-1_sd_vs_richness_regressions.xlsx"))
 
-# Diagnostic plots, one figure per front (Figures S7-7 and S7-8)
-check_lm_grid(models$plant_only, file.path("figures", "S7", "Figure_S7-7.png"),
+# Diagnostic plots, one figure per front (Figures S7-8 and S7-9)
+check_lm_grid(models$plant_only, file.path("figures", "S7", "Figure_S7-8.png"),
               "Regression diagnostics: average richness ~ SD KPIs, plant-only optimization")
-check_lm_grid(models$combined, file.path("figures", "S7", "Figure_S7-8.png"),
+check_lm_grid(models$combined, file.path("figures", "S7", "Figure_S7-9.png"),
               "Regression diagnostics: average richness ~ SD KPIs, combined optimization")
 
 # ---- figures: richness vs each KPI, per community, one figure per front ------------------------
@@ -156,12 +156,12 @@ for (fr in names(fronts)) {
     labs(x = "KPI value", y = richness_label, title = fronts[[fr]]$label) +
     theme_bw()
 
-  fig_no <- c(plant_only = "S7-5", combined = "S7-6")[[fr]]
+  fig_no <- c(plant_only = "S7-6", combined = "S7-7")[[fr]]
   ggsave(file.path("figures", "S7", paste0("Figure_", fig_no, ".png")),
          p, width = 8, height = 6, dpi = 300)
 }
 
-# ---- Figure S7-4: regressions of Figures S5-11 and S6-13 with and without the most influential design ----
+# ---- Figure S7-5: regressions of Figures S5-11 and S6-13 with and without the most influential design ----
 
 sens <- bind_rows(
   read.csv(file.path("plant_only_results", "regression_unique_combinations_vs_planters_sensitivity_data.csv")) %>%
@@ -190,4 +190,4 @@ p_sens <- ggplot(sens, aes(x = nrow_building_with_soil, y = unique_combinations)
   theme_bw() +
   theme(legend.position = "bottom")
 
-ggsave(file.path("figures", "S7", "Figure_S7-4.png"), p_sens, width = 9, height = 4.5, dpi = 300)
+ggsave(file.path("figures", "S7", "Figure_S7-5.png"), p_sens, width = 9, height = 4.5, dpi = 300)

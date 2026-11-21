@@ -33,7 +33,7 @@ for (d in c("combined_human_and_plants_results", "figures/S6/S6-16_panels", "fig
   dir.create(d, recursive = TRUE, showWarnings = FALSE)
 }
 
-# Diagnostic plots for the linear regressions reported in the paper (figures/S7/Figure_S7-1 to S7-3),
+# Diagnostic plots for the linear regressions reported in the paper (figures/S7/Figure_S7-1 to S7-4),
 # see regression_diagnostics.R
 source("regression_diagnostics.R")
 
@@ -5423,6 +5423,25 @@ summary(model)
 
 check_lm(model, "figures/S7/Figure_S7-3.png", "Combined: unique combinations ~ planters with soil (Figure S6-13)")
 sensitivity_lm(model, df_summary, "alt_short", "combined_human_and_plants_results/regression_unique_combinations_vs_planters_sensitivity.xlsx")
+
+# Robustness check (Figure S7-4): the number of combinations levels off at high planter numbers
+# (curved residuals in Figure S7-3). The same regression with log-transformed planter number,
+# fitted to the same designs, is compared with the linear model reported in the main text.
+model_log <- lm(unique_combinations ~ log(nrow_building_with_soil), data = model.frame(model))
+summary(model_log)
+check_lm(model_log, "figures/S7/Figure_S7-4.png", "Combined: unique combinations ~ log(planters with soil)")
+writexl::write_xlsx(
+  data.frame(
+    model     = c("linear (main text)", "log(planters with soil)"),
+    n         = c(nobs(model), nobs(model_log)),
+    slope     = c(coef(model)[2], coef(model_log)[2]),
+    slope_se  = c(summary(model)$coefficients[2, 2], summary(model_log)$coefficients[2, 2]),
+    slope_p   = c(summary(model)$coefficients[2, 4], summary(model_log)$coefficients[2, 4]),
+    r_squared = c(summary(model)$r.squared, summary(model_log)$r.squared),
+    AIC       = c(AIC(model), AIC(model_log))
+  ),
+  "combined_human_and_plants_results/regression_unique_combinations_vs_planters_log_model.xlsx"
+)
 
 summary(model)
 

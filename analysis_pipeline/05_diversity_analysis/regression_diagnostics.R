@@ -64,7 +64,7 @@ sensitivity_lm <- function(model, data, id_col, file, diag_file = NULL, diag_tit
   if (!is.null(diag_file)) {
     check_lm(m2, diag_file, paste0(diag_title, ", without ", data[[id_col]][used[i]]))
   }
-  # data of the fit, with the influential design marked (used for Figure S7-4 in sd_kpis_vs_richness.R)
+  # data of the fit, with the influential design marked (used for Figure S7-5 in sd_kpis_vs_richness.R)
   fit_data <- model.frame(model)
   fit_data$design <- data[[id_col]][used]
   fit_data$most_influential <- seq_len(nrow(fit_data)) == i
