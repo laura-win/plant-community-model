@@ -38,7 +38,8 @@ check_lm_grid <- function(models, file, title = "") {
 # sensitivity_lm(model, data, id_col, file): refits the model without the design with the largest
 # Cook's distance and writes one table row (all designs vs. without that design) to `file`.
 # No design is excluded from the main analysis; this only shows whether a single design drives the result.
-sensitivity_lm <- function(model, data, id_col, file) {
+# With diag_file, the diagnostic plots of the refitted model are saved as well (check_lm()).
+sensitivity_lm <- function(model, data, id_col, file, diag_file = NULL, diag_title = "") {
   cd   <- cooks.distance(model)
   used <- as.integer(names(cd))            # rows of `data` used in the fit
   i    <- which.max(cd)
@@ -60,6 +61,9 @@ sensitivity_lm <- function(model, data, id_col, file) {
     slope_p_without_it      = s2[2, 4]
   )
   writexl::write_xlsx(out, file)
+  if (!is.null(diag_file)) {
+    check_lm(m2, diag_file, paste0(diag_title, ", without ", data[[id_col]][used[i]]))
+  }
   # data of the fit, with the influential design marked (used for Figure S7-3 in sd_kpis_vs_richness.R)
   fit_data <- model.frame(model)
   fit_data$design <- data[[id_col]][used]
