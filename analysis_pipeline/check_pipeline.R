@@ -59,7 +59,8 @@ scripts <- list(
        if (with_raw) "run" else "skip", "needs the raw model output from Zenodo (run with --raw)"),
   list("05_diversity_analysis", "diversity_and_building_characteristics_human.Rmd", "run", ""),
   list("05_diversity_analysis", "diversity_and_building_characteristics_combined_plant_and_human.Rmd", "run", ""),
-  list("05_diversity_analysis", "diversity_and_building_characteristics_plant.Rmd", "run", "")
+  list("05_diversity_analysis", "diversity_and_building_characteristics_plant.Rmd", "run", ""),
+  list("05_diversity_analysis", "sd_kpis_vs_richness.R", "run", "")
 )
 ord <- "05_diversity_analysis/ordination"
 for (r in c("grassland_only_plant", "forest_fringe_only_plant", "grassland", "forest_fringe")) {

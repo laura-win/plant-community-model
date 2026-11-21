@@ -148,6 +148,10 @@ These scripts rank the Pareto-front designs of each optimization with TOPSIS and
 
 **Outputs.** Tables and `.Rds` results are written to `plant_only_results/` and `combined_human_and_plants_results/`; the realized-niche plots (Supplementary Material S3.1) to `realized_niche/`. All figures of the Supplementary Material are written to `figures/S3` … `figures/S6`, named as in the Supplementary Material (e.g. `figures/S5/Figure_S5-16.png`); panels used for main-text figures go to `figures/main/`, other figures to `figures/other/`. The `figures/` folder is created by the scripts and not stored in the repository.
 
+#### SD of soil depth and shading vs. richness
+
+`sd_kpis_vs_richness.R` relates the two heterogeneity KPIs of the optimization (SD of soil depth, SD of shading; values per design from `03_optimization_grasshopper/*/all_alternatives_plant.xlsx`) to the average simulated richness per design (`average_alpha_all.xlsx`, column `hill_0_weighted_mean` = average Hill-0 richness across vegetated planters; can be changed at the top of the script). It fits one linear regression per front (plant-only, combined), community (grassland, forest fringe) and KPI, checks the assumptions visually with `check_lm()`, and writes `sd_vs_richness_results/sd_vs_richness_regressions.xlsx`, scatter plots to `figures/sd_vs_richness/` and diagnostic plots to `figures/regression_diagnostics/`. Run it after the combined and plant-only scripts: `Rscript sd_kpis_vs_richness.R`. Note that on the plant-only front the two KPIs are strongly negatively correlated (r = −0.87, a Pareto trade-off), so their separate effects cannot be distinguished there.
+
 #### Regression diagnostics
 
 The two linear regressions reported in the paper (number of unique shading × soil-depth combinations vs. number of planters with soil; Figures S5-11 and S6-13) are checked visually with `check_lm()` from `regression_diagnostics.R`, called directly after each model. It saves the four standard diagnostic plots (residuals vs fitted, normal Q-Q, scale-location, residuals vs leverage with Cook's distance) to `figures/regression_diagnostics/`.

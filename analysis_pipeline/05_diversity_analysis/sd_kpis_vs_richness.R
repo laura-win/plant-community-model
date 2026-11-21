@@ -1,0 +1,139 @@
+# Relationship between the heterogeneity KPIs of the optimization (SD of soil depth, SD of shading)
+# and the average simulated richness of the grassland and forest-fringe community on the
+# Pareto-front designs.
+#
+# For each optimization front (plant-only, combined) x community (grassland, forest fringe)
+# x KPI (SD soil depth, SD shading) one linear regression:
+#     average richness ~ KPI
+# Model assumptions are checked visually only, with the four diagnostic plots of check_lm()
+# (regression_diagnostics.R): residuals vs fitted, normal Q-Q, scale-location, residuals vs leverage.
+#
+# Inputs (no new simulations needed):
+#   - KPI values per design: 03_optimization_grasshopper/<front>/all_alternatives_plant.xlsx
+#     (rows "sDep"/"Sdep" and "Shd", as optimized; SD of soil depth in m, SD of shading as fraction)
+#   - Average richness per design: <front results>/average_alpha_all.xlsx, written by the Stage 5
+#     scripts (run diversity_and_building_characteristics_combined_plant_and_human.Rmd and
+#     diversity_and_building_characteristics_plant.Rmd first if these files are missing)
+#
+# Outputs:
+#   - sd_vs_richness_results/sd_vs_richness_regressions.xlsx   (n, slope, SE, p, R² per model)
+#   - figures/sd_vs_richness/sd_vs_richness_<front>.png         (scatter plots with regression lines)
+#   - figures/regression_diagnostics/sd_vs_richness_*.png       (diagnostic plots per model)
+#
+# Run from this folder (05_diversity_analysis/):  Rscript sd_kpis_vs_richness.R
+
+base_dir <- ".."  # = analysis_pipeline/
+
+library(dplyr)
+library(tidyr)
+library(readxl)
+library(writexl)
+library(ggplot2)
+
+source("regression_diagnostics.R")  # check_lm(): diagnostic plots
+
+dir.create("sd_vs_richness_results", showWarnings = FALSE)
+dir.create("figures/sd_vs_richness", recursive = TRUE, showWarnings = FALSE)
+
+# Which richness measure is used (columns of average_alpha_all.xlsx):
+#   "hill_0_weighted_mean"              average richness across vegetated planters (Figures S5-13, S6-14)
+#   "hill_0_planters_weighted_mean"     average richness across all planters with soil (S5-14, S6-15)
+#   "hill_0_whole_design_weighted_mean" average richness across all planters of the design (S5-12)
+richness_var   <- "hill_0_weighted_mean"
+richness_label <- "Average richness (Hill 0) across vegetated planters"
+
+fronts <- list(
+  plant_only = list(
+    kpis     = file.path(base_dir, "03_optimization_grasshopper", "only_plants_optimization", "all_alternatives_plant.xlsx"),
+    richness = file.path("plant_only_results", "average_alpha_all.xlsx"),
+    label    = "Plant-only optimization"
+  ),
+  combined = list(
+    kpis     = file.path(base_dir, "03_optimization_grasshopper", "combined_human_plants_optimization", "all_alternatives_plant.xlsx"),
+    richness = file.path("combined_human_and_plants_results", "average_alpha_all.xlsx"),
+    label    = "Combined optimization"
+  )
+)
+
+# ---- read and join KPIs and richness ----------------------------------------------------------
+
+read_kpis <- function(path) {
+  read_excel(path, sheet = 1, .name_repair = "unique_quiet") %>%
+    rename(KPI = 1) %>%
+    filter(KPI %in% c("sDep", "Sdep", "Shd")) %>%          # spelled sDep (plant-only) or Sdep (combined)
+    mutate(KPI = recode(KPI, sDep = "sd_soil_depth", Sdep = "sd_soil_depth", Shd = "sd_shading")) %>%
+    select(KPI, starts_with("{49")) %>%
+    pivot_longer(-KPI, names_to = "alternative", values_to = "value") %>%
+    pivot_wider(names_from = KPI, values_from = value)
+}
+
+data_all <- bind_rows(lapply(names(fronts), function(fr) {
+  kpis <- read_kpis(fronts[[fr]]$kpis)
+  rich <- read_excel(fronts[[fr]]$richness) %>%
+    select(alternative, habitat, richness = all_of(richness_var))
+  kpis %>%
+    inner_join(rich, by = "alternative") %>%
+    mutate(front = fr)
+}))
+
+# Designs without soil have no richness (NA) and are excluded (combined front: {49;1}, {49;5}, {49;11})
+excluded <- data_all %>% filter(is.na(richness)) %>% distinct(front, alternative)
+if (nrow(excluded) > 0) {
+  message("Excluded (no soil, no richness): ",
+          paste(excluded$front, excluded$alternative, collapse = ", "))
+}
+data_all <- data_all %>% filter(!is.na(richness))
+
+# ---- regressions -------------------------------------------------------------------------------
+
+predictors <- c(sd_soil_depth = "SD of soil depth (m)", sd_shading = "SD of shading")
+
+results <- list()
+for (fr in names(fronts)) {
+  for (hab in c("Grassland", "Forest Fringe")) {
+    for (x in names(predictors)) {
+      d <- data_all %>% filter(front == fr, habitat == hab)
+      model <- lm(reformulate(x, response = "richness"), data = d)
+
+      name <- paste("sd_vs_richness", fr, gsub(" ", "_", tolower(hab)), x, sep = "_")
+      check_lm(model, name, paste(fronts[[fr]]$label, hab, sep = ", "))
+
+      s <- summary(model)$coefficients
+      results[[name]] <- data.frame(
+        front       = fronts[[fr]]$label,
+        community   = hab,
+        predictor   = predictors[[x]],
+        n           = nobs(model),
+        intercept   = s[1, 1],
+        slope       = s[2, 1],
+        slope_se    = s[2, 2],
+        slope_p     = s[2, 4],
+        r_squared   = summary(model)$r.squared
+      )
+    }
+  }
+}
+
+results_df <- bind_rows(results)
+print(results_df, digits = 3)
+write_xlsx(results_df, file.path("sd_vs_richness_results", "sd_vs_richness_regressions.xlsx"))
+
+# ---- figures: richness vs each KPI, per community, one figure per front ------------------------
+
+for (fr in names(fronts)) {
+  d <- data_all %>%
+    filter(front == fr) %>%
+    pivot_longer(c(sd_soil_depth, sd_shading), names_to = "predictor", values_to = "kpi_value") %>%
+    mutate(predictor = factor(predictors[predictor], levels = predictors),
+           habitat   = factor(habitat, levels = c("Grassland", "Forest Fringe")))
+
+  p <- ggplot(d, aes(x = kpi_value, y = richness)) +
+    geom_point(size = 2.5) +
+    geom_smooth(method = "lm", formula = y ~ x, se = TRUE, colour = "black", linewidth = 0.8) +
+    facet_grid(habitat ~ predictor, scales = "free_x") +
+    labs(x = "KPI value", y = richness_label, title = fronts[[fr]]$label) +
+    theme_bw()
+
+  ggsave(file.path("figures", "sd_vs_richness", paste0("sd_vs_richness_", fr, ".png")),
+         p, width = 8, height = 6, dpi = 300)
+}
