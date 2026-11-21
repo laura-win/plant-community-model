@@ -29,11 +29,11 @@ soil-depth heterogeneity, shading heterogeneity). It:
 base_dir <- ".."  # = analysis_pipeline/ (relative to this script's folder; originally an absolute local path)
 
 # Output folders of this script (figures are named as in the Supplementary Material)
-for (d in c("combined_human_and_plants_results", "figures/S6/S6-16_panels", "figures/S3", "figures/main", "figures/other")) {
+for (d in c("combined_human_and_plants_results", "figures/S6/S6-16_panels", "figures/S3", "figures/S7", "figures/main", "figures/other")) {
   dir.create(d, recursive = TRUE, showWarnings = FALSE)
 }
 
-# Diagnostic plots for the linear regressions reported in the paper (figures/regression_diagnostics/),
+# Diagnostic plots for the linear regressions reported in the paper (figures/S7/Figure_S7-1 and S7-2),
 # see regression_diagnostics.R
 source("regression_diagnostics.R")
 
@@ -5421,7 +5421,7 @@ df_summary <- df_summary %>%
 model <- lm(unique_combinations ~ nrow_building_with_soil, data = df_summary)
 summary(model)
 
-check_lm(model, "combined_unique_combinations_vs_planters", "Main text; Figure S6-13")
+check_lm(model, "figures/S7/Figure_S7-2.png", "Combined: unique combinations ~ planters with soil (Figure S6-13)")
 
 summary(model)
 

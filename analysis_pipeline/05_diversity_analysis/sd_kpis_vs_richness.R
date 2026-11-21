@@ -16,9 +16,9 @@
 #     diversity_and_building_characteristics_plant.Rmd first if these files are missing)
 #
 # Outputs:
-#   - sd_vs_richness_results/sd_vs_richness_regressions.xlsx   (n, slope, SE, p, R² per model)
-#   - figures/sd_vs_richness/sd_vs_richness_<front>.png         (scatter plots with regression lines)
-#   - figures/regression_diagnostics/sd_vs_richness_*.png       (diagnostic plots per model)
+#   - sd_vs_richness_results/Table_S7-1_sd_vs_richness_regressions.xlsx  (n, slope, SE, p, R² per model)
+#   - figures/S7/Figure_S7-3.png, Figure_S7-4.png   scatter plots with regression lines (plant-only, combined)
+#   - figures/S7/Figure_S7-5.png, Figure_S7-6.png   diagnostic plots of the four models per front
 #
 # Run from this folder (05_diversity_analysis/):  Rscript sd_kpis_vs_richness.R
 
@@ -33,7 +33,6 @@ library(ggplot2)
 source("regression_diagnostics.R")  # check_lm(): diagnostic plots
 
 dir.create("sd_vs_richness_results", showWarnings = FALSE)
-dir.create("figures/sd_vs_richness", recursive = TRUE, showWarnings = FALSE)
 
 # Which richness measure is used (columns of average_alpha_all.xlsx):
 #   "hill_0_weighted_mean"              average richness across vegetated planters (Figures S5-13, S6-14)
@@ -89,6 +88,7 @@ data_all <- data_all %>% filter(!is.na(richness))
 predictors <- c(sd_soil_depth = "SD of soil depth (m)", sd_shading = "SD of shading")
 
 results <- list()
+models  <- list()
 for (fr in names(fronts)) {
   for (hab in c("Grassland", "Forest Fringe")) {
     for (x in names(predictors)) {
@@ -96,9 +96,17 @@ for (fr in names(fronts)) {
       model <- lm(reformulate(x, response = "richness"), data = d)
 
       name <- paste("sd_vs_richness", fr, gsub(" ", "_", tolower(hab)), x, sep = "_")
-      check_lm(model, name, paste(fronts[[fr]]$label, hab, sep = ", "))
+      models[[fr]][[paste0(hab, ": richness ~ ", predictors[[x]])]] <- model
 
       s <- summary(model)$coefficients
+
+      # Sensitivity: refit without the most influential design (largest Cook's distance).
+      # All designs are kept in the main analysis (they are valid Pareto-front solutions, not
+      # measurement errors); this only shows whether a single design drives the result.
+      cd <- cooks.distance(model)
+      i  <- which.max(cd)
+      s2 <- summary(lm(reformulate(x, response = "richness"), data = d[-i, ]))$coefficients
+
       results[[name]] <- data.frame(
         front       = fronts[[fr]]$label,
         community   = hab,
@@ -108,7 +116,11 @@ for (fr in names(fronts)) {
         slope       = s[2, 1],
         slope_se    = s[2, 2],
         slope_p     = s[2, 4],
-        r_squared   = summary(model)$r.squared
+        r_squared   = summary(model)$r.squared,
+        most_influential_design = d$alternative[i],
+        max_cooks_distance      = unname(cd[i]),
+        slope_without_it        = s2[2, 1],
+        slope_p_without_it      = s2[2, 4]
       )
     }
   }
@@ -116,7 +128,13 @@ for (fr in names(fronts)) {
 
 results_df <- bind_rows(results)
 print(results_df, digits = 3)
-write_xlsx(results_df, file.path("sd_vs_richness_results", "sd_vs_richness_regressions.xlsx"))
+write_xlsx(results_df, file.path("sd_vs_richness_results", "Table_S7-1_sd_vs_richness_regressions.xlsx"))
+
+# Diagnostic plots, one figure per front (Figures S7-5 and S7-6)
+check_lm_grid(models$plant_only, file.path("figures", "S7", "Figure_S7-5.png"),
+              "Regression diagnostics: average richness ~ SD KPIs, plant-only optimization")
+check_lm_grid(models$combined, file.path("figures", "S7", "Figure_S7-6.png"),
+              "Regression diagnostics: average richness ~ SD KPIs, combined optimization")
 
 # ---- figures: richness vs each KPI, per community, one figure per front ------------------------
 
@@ -134,6 +152,7 @@ for (fr in names(fronts)) {
     labs(x = "KPI value", y = richness_label, title = fronts[[fr]]$label) +
     theme_bw()
 
-  ggsave(file.path("figures", "sd_vs_richness", paste0("sd_vs_richness_", fr, ".png")),
+  fig_no <- c(plant_only = "S7-3", combined = "S7-4")[[fr]]
+  ggsave(file.path("figures", "S7", paste0("Figure_", fig_no, ".png")),
          p, width = 8, height = 6, dpi = 300)
 }

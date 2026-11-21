@@ -148,13 +148,10 @@ These scripts rank the Pareto-front designs of each optimization with TOPSIS and
 
 **Outputs.** Tables and `.Rds` results are written to `plant_only_results/` and `combined_human_and_plants_results/`; the realized-niche plots (Supplementary Material S3.1) to `realized_niche/`. All figures of the Supplementary Material are written to `figures/S3` … `figures/S6`, named as in the Supplementary Material (e.g. `figures/S5/Figure_S5-16.png`); panels used for main-text figures go to `figures/main/`, other figures to `figures/other/`. The `figures/` folder is created by the scripts and not stored in the repository.
 
-#### SD of soil depth and shading vs. richness
+#### Regression diagnostics and SD of soil depth and shading vs. richness (Supplementary Material S7)
 
-`sd_kpis_vs_richness.R` relates the two heterogeneity KPIs of the optimization (SD of soil depth, SD of shading; values per design from `03_optimization_grasshopper/*/all_alternatives_plant.xlsx`) to the average simulated richness per design (`average_alpha_all.xlsx`, column `hill_0_weighted_mean` = average Hill-0 richness across vegetated planters; can be changed at the top of the script). It fits one linear regression per front (plant-only, combined), community (grassland, forest fringe) and KPI, checks the assumptions visually with `check_lm()`, and writes `sd_vs_richness_results/sd_vs_richness_regressions.xlsx`, scatter plots to `figures/sd_vs_richness/` and diagnostic plots to `figures/regression_diagnostics/`. Run it after the combined and plant-only scripts: `Rscript sd_kpis_vs_richness.R`. Note that on the plant-only front the two KPIs are strongly negatively correlated (r = −0.87, a Pareto trade-off), so their separate effects cannot be distinguished there.
-
-#### Regression diagnostics
-
-The two linear regressions reported in the paper (number of unique shading × soil-depth combinations vs. number of planters with soil; Figures S5-11 and S6-13) are checked visually with `check_lm()` from `regression_diagnostics.R`, called directly after each model. It saves the four standard diagnostic plots (residuals vs fitted, normal Q-Q, scale-location, residuals vs leverage with Cook's distance) to `figures/regression_diagnostics/`.
+- **Diagnostics of the two regressions in the paper** (unique shading × soil-depth combinations vs. number of planters with soil; Figures S5-11 and S6-13): `check_lm()` from `regression_diagnostics.R` is called directly after each model in the plant-only and combined scripts and saves the four standard diagnostic plots (residuals vs fitted, normal Q-Q, scale-location, residuals vs leverage with Cook's distance) as Figures S7-1 and S7-2. Assumptions are checked visually only.
+- **`sd_kpis_vs_richness.R`** relates the two heterogeneity KPIs of the optimization (SD of soil depth, SD of shading; per design from `03_optimization_grasshopper/*/all_alternatives_plant.xlsx`) to the average simulated richness per design (`average_alpha_all.xlsx`, column `hill_0_weighted_mean` = average Hill-0 richness across vegetated planters; can be changed at the top of the script). One linear regression per front (plant-only, combined), community (grassland, forest fringe) and KPI. Outputs: Table S7-1 (`sd_vs_richness_results/Table_S7-1_sd_vs_richness_regressions.xlsx`, including a refit without the most influential design as a sensitivity check), scatter plots (Figures S7-3, S7-4) and diagnostic plots (Figures S7-5, S7-6). Run it after the combined and plant-only scripts: `Rscript sd_kpis_vs_richness.R`. On the plant-only front the two KPIs are strongly negatively correlated (r = −0.87, a Pareto trade-off), so their separate effects cannot be distinguished there.
 
 #### Figures of the Supplementary Material
 
@@ -175,6 +172,9 @@ The two linear regressions reported in the paper (number of unique shading × so
 | S6-17, S6-18 | Relative abundance of the grassland / forest-fringe PFGs | combined | `figure_S6_17`, `figure_S6_18` |
 | S6-19 | Whittaker beta diversity | combined | `figure_S6_19` |
 | S6-20, S6-21 | Number of unique grassland / forest-fringe community compositions | combined | `figure_S6_20`, `figure_S6_21` |
+| S7-1, S7-2 | Regression diagnostics for Figures S5-11 and S6-13 | plant, combined | `check_lm()` |
+| S7-3, S7-4 | Average richness vs. SD of soil depth and SD of shading (plant-only, combined) | `sd_kpis_vs_richness.R` | |
+| S7-5, S7-6 | Regression diagnostics for S7-3 and S7-4 | `sd_kpis_vs_richness.R` | `check_lm_grid()` |
 
 Figure S2.3-4 (grassland community simulated alone) comes from a separate model run that is not part of this repository.
 
