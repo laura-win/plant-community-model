@@ -34,3 +34,32 @@ check_lm_grid <- function(models, file, title = "") {
   dev.off()
   invisible(models)
 }
+
+# sensitivity_lm(model, data, id_col, file): refits the model without the design with the largest
+# Cook's distance and writes one table row (all designs vs. without that design) to `file`.
+# No design is excluded from the main analysis; this only shows whether a single design drives the result.
+sensitivity_lm <- function(model, data, id_col, file) {
+  cd   <- cooks.distance(model)
+  used <- as.integer(names(cd))            # rows of `data` used in the fit
+  i    <- which.max(cd)
+  data <- as.data.frame(data)
+  m2   <- update(model, data = data[setdiff(used, used[i]), , drop = FALSE])
+  s1   <- summary(model)$coefficients
+  s2   <- summary(m2)$coefficients
+  out  <- data.frame(
+    formula                 = deparse(formula(model)),
+    n                       = nobs(model),
+    slope                   = s1[2, 1],
+    slope_se                = s1[2, 2],
+    slope_p                 = s1[2, 4],
+    r_squared               = summary(model)$r.squared,
+    most_influential_design = data[[id_col]][used[i]],
+    max_cooks_distance      = unname(cd[i]),
+    n_without_it            = nobs(m2),
+    slope_without_it        = s2[2, 1],
+    slope_p_without_it      = s2[2, 4]
+  )
+  writexl::write_xlsx(out, file)
+  print(out)
+  invisible(out)
+}

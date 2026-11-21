@@ -5422,6 +5422,7 @@ model <- lm(unique_combinations ~ nrow_building_with_soil, data = df_summary)
 summary(model)
 
 check_lm(model, "figures/S7/Figure_S7-2.png", "Combined: unique combinations ~ planters with soil (Figure S6-13)")
+sensitivity_lm(model, df_summary, "alt_short", "combined_human_and_plants_results/regression_unique_combinations_vs_planters_sensitivity.xlsx")
 
 summary(model)
 
