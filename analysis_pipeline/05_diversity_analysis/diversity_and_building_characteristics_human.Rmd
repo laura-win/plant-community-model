@@ -21,6 +21,11 @@ It:
 # working directory -- knitting does this automatically. No local path has to be set.
 base_dir <- ".."  # = analysis_pipeline/ (relative to this script's folder; originally an absolute local path)
 
+# Output folders of this script (figures are named as in the Supplementary Material)
+for (d in c("figures/S4", "figures/main")) {
+  dir.create(d, recursive = TRUE, showWarnings = FALSE)
+}
+
 library(dplyr)
 library(readr)
 library(jsonlite)
@@ -273,15 +278,30 @@ plot_shading_distribution <- function(df) {
   ggplot(summary_df, aes(x = shd_bin_mid, y = total_cells)) +
     geom_bar(stat = "identity", fill = "lightcyan2", colour = "black", alpha = 0.85) +
     geom_text(aes(label = paste0(round(percentage, 1), "%")),
-              vjust = -0.5, size = 3) +
+              vjust = -0.5, size = 4) +
     labs(x = "Shading (%)", y = "Number of cells") +
     scale_x_continuous(breaks = mids, limits = c(0, 1)) +
     scale_y_continuous(limits = c(0, 1250)) +
-    theme_minimal() +
-    theme(axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1))
+    theme_minimal(base_size = 14) +
+    theme(
+      axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1, size = 12),
+      axis.text.y = element_text(size = 12),
+      axis.title = element_text(size = 13)
+    )
 }
 
-plot_shading_distribution(plant_weight_best)
+# Panel of Figure 3 in the main text (shading distribution of the human-only design)
+for_figure_3_shd_dis <- plot_shading_distribution(plant_weight_best)
+for_figure_3_shd_dis
+
+ggsave(
+  filename = "figures/main/for_figure_3_shd_dis_human_only.png",
+  plot = for_figure_3_shd_dis,
+  width = 6,
+  height = 4,
+  units = "in",
+  dpi = 600
+)
 ```
 
 Since every design in the human-only optimization has zero soil volume, there
@@ -535,14 +555,34 @@ evo_KPI_svol_w2w_scof <- ggplot() +
   facet_wrap(~KPIs, ncol = 2, scales = "free")
 
 evo_KPI_svol_w2w_scof
+
+# Panel used for Figure 4 in the main text
+ggsave(
+  filename = "figures/main/fig_for_figure_4_KPI.png",
+  plot = evo_KPI_svol_w2w_scof,
+  width = 10,
+  height = 5,
+  units = "in",
+  dpi = 600
+)
 ```
 
 
 ```{r fig.height= 15, fig.width=10}
-# Combine all evolution plots into a single stacked figure
-plot_grid(
+# Figure S4-1: combine all evolution plots into a single stacked figure
+figure_S4_1 <- plot_grid(
   evo_width, evo_orientation_floor_ratio, evo_w2w, evo_gene_depth, evo_KPI_svol_w2w_scof,
   ncol = 1,
   rel_heights = c(1, 2, 2, 2, 2)  # first plot is shorter (fewer facets) than the others
+)
+figure_S4_1
+
+ggsave(
+  filename = "figures/S4/Figure_S4-1.png",
+  plot = figure_S4_1,
+  width = 10,
+  height = 15,
+  units = "in",
+  dpi = 600
 )
 ```

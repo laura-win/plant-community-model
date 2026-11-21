@@ -138,13 +138,37 @@ These simulations were run at the Erlangen National High Performance Computing C
 ## Stage 5 — Diversity analysis on the Pareto-front designs
 `05_diversity_analysis/`
 
-These scripts rank the Pareto-front designs of each optimization with TOPSIS and compute alpha, beta and gamma diversity for the designs, using the plant model lookup tables from Stage 4 (`outputs/R13_raster.Rds`, `R51_raster.Rds`, `hill_R13_raster.Rds`, `hill_R51_raster.Rds`), joined to each design's per-cell shading and soil-depth values from Stage 3. Building-parameter summaries, alpha/beta/gamma diversity tables and representative-design results are exported as Excel files into this folder. The figures of the main text and supplementary material are created in the scripts but not exported.
-
-**Run order:** run `…combined_plant_and_human.Rmd` before `…plant.Rmd` (the plant script reads `combined_human_and_plants_results/*_community_types_mod.xlsx`). Both scripts write `average_alpha_all.xlsx`, `whittaker_beta_all.xlsx` and `gamma_all.xlsx` under the same names; the versions in this folder are those of the last script run.
+These scripts rank the Pareto-front designs of each optimization with TOPSIS and compute alpha, beta and gamma diversity for the designs, using the plant model lookup tables from Stage 4 (`outputs/R13_raster.Rds`, `R51_raster.Rds`, `hill_R13_raster.Rds`, `hill_R51_raster.Rds`), joined to each design's per-cell shading and soil-depth values from Stage 3. They also plot how the KPIs and design variables evolved across the optimization generations (from the Wallacei exports in Stage 3).
 
 - `diversity_and_building_characteristics_combined_plant_and_human.Rmd` — combined plant and human optimization
 - `diversity_and_building_characteristics_plant.Rmd` — plant-only optimization
 - `diversity_and_building_characteristics_human.Rmd` — human-only optimization (building characteristics only; the designs of this front contain no soil, so no diversity analysis is run)
+
+**Run order:** run `…combined_plant_and_human.Rmd` before `…plant.Rmd` (the plant script reads `combined_human_and_plants_results/*_community_types_mod.xlsx`). Each script takes about 4–5 minutes.
+
+**Outputs.** Tables and `.Rds` results are written to `plant_only_results/` and `combined_human_and_plants_results/`; the realized-niche plots (Supplementary Material S3.1) to `realized_niche/`. All figures of the Supplementary Material are written to `figures/S3` … `figures/S6`, named as in the Supplementary Material (e.g. `figures/S5/Figure_S5-16.png`); panels used for main-text figures go to `figures/main/`, other figures to `figures/other/`. The `figures/` folder is created by the scripts and not stored in the repository.
+
+#### Figures of the Supplementary Material
+
+| Figure | Content | Script | Object |
+|---|---|---|---|
+| S3.2-1, S3.2-2 | Richness across the shading–depth gradient (grassland, forest fringe) | combined | `figure_S3_2_grassland`, `figure_S3_2_forest_fringe` |
+| S4-1 | Evolution of design variables and KPIs, human-only optimization | human | `figure_S4_1` |
+| S5-1, S5-2 | Evolution of KPIs / design variables, plant-only optimization | plant | `evo_KPI`, `figure_S5_2` |
+| S5-3 … S5-14 | Pareto-front designs, SD, planters, soil-depth and shading distributions, microhabitats, alpha diversity | plant | `figure_S5_3` … `figure_S5_14` |
+| S5-15 | Availability of shading–depth conditions and resulting richness per design | plant | one panel per design in `figures/S5/S5-15_panels/` (combined into the figure outside R) |
+| S5-16, S5-17 | Relative abundance of the grassland / forest-fringe PFGs | plant | `figure_S5_16`, `figure_S5_17` |
+| S5-18 | Whittaker beta diversity | plant | `figure_S5_18` |
+| S5-19, S5-20 | Number of unique grassland / forest-fringe community compositions | plant | `figure_S5_19`, `figure_S5_20` |
+| S6-1 … S6-3 | Evolution of plant KPIs, human KPIs and design variables, combined optimization | combined | `evo_KPI_sds`, `evo_KPI_svol_w2w_scof`, `figure_S6_3` |
+| S6-4 … S6-7 | TOPSIS rankings with different weights | combined | `for_figure_S6_4` … `for_figure_S6_7` |
+| S6-8 … S6-15 | Planters, microhabitats, soil-depth and shading distributions, microhabitat diversity vs. planters, alpha diversity | combined | `figure_S6_8` … `figure_S6_15` |
+| S6-16 | Availability of shading–depth conditions and resulting richness per design | combined | one panel per design in `figures/S6/S6-16_panels/` (combined into the figure outside R) |
+| S6-17, S6-18 | Relative abundance of the grassland / forest-fringe PFGs | combined | `figure_S6_17`, `figure_S6_18` |
+| S6-19 | Whittaker beta diversity | combined | `figure_S6_19` |
+| S6-20, S6-21 | Number of unique grassland / forest-fringe community compositions | combined | `figure_S6_20`, `figure_S6_21` |
+
+Figure S2.3-4 (grassland community simulated alone) comes from a separate model run that is not part of this repository.
 
 ### Ordination (`ordination/`)
 
@@ -163,7 +187,7 @@ The scripts were run on the HPC with the `batch_beta_paper1_*` files, from the `
 
 ## Setup
 
-- R (tested with R 4.3.3). Packages used across the pipeline: `cowplot`, `data.table`, `dplyr`, `forcats`, `GGally`, `ggbeeswarm`, `ggh4x`, `ggnewscale`, `ggplot2` (≥ 4.0 for `…combined_plant_and_human.Rmd`, which uses a secondary axis on a discrete scale), `ggrepel`, `gridExtra`, `Hmisc`, `jsonlite`, `knitr`, `magick`, `openxlsx`, `plot3D`, `purrr`, `RColorBrewer`, `readr`, `readxl`, `RFate`, `rgl`, `rlang`, `scales`, `slider`, `stringr`, `taxonlookup`, `tidyr`, `tidyverse`, `topsis`, `U.Taxonstand`, `vegan`, `viridis`, `WorldFlora`, `writexl`.
+- R (tested with R 4.3.3 and R 4.4.0). Packages used across the pipeline: `cowplot`, `data.table`, `dplyr`, `forcats`, `GGally`, `ggbeeswarm`, `ggh4x`, `ggnewscale`, `ggplot2` (≥ 4.0 for the combined and plant-only Stage 5 scripts, which use a secondary axis on a discrete scale), `ggrepel`, `gridExtra`, `Hmisc`, `jsonlite`, `knitr`, `magick`, `openxlsx`, `plot3D`, `purrr`, `RColorBrewer`, `readr`, `readxl`, `RFate`, `rgl`, `rlang`, `scales`, `slider`, `stringr`, `taxonlookup`, `tidyr`, `tidyverse`, `topsis`, `U.Taxonstand`, `vegan`, `viridis`, `WorldFlora`, `writexl`.
 - All paths are relative: run (or knit) each script with its own folder as working directory.
 - **Tested from a fresh copy of this repository (Nov 2026):** the Stage 4 `create_*` scripts reproduce the provided raster and control files; the three Stage 5 scripts run end to end and reproduce all exported Excel tables and `.Rds` results; `calculate_hill()` reproduces both provided Hill-number files from `outputs/R13_raster.Rds` and `outputs/R51_raster.Rds`; an ordination plot script runs with the provided files.
 
@@ -186,6 +210,7 @@ The scripts are the versions used for the submitted manuscript. To make them run
 - Stage 5 (combined and plant scripts): `LightShadeFactor` was originally joined from a Stage 1 table covering all PFGs of the classification. That table lacked the values for the five habitat-specific PFGs (`*_C`, `*_P`), which were therefore `NA`. The column is not used further in the analysis, so the results are unaffected; the repository version reads the final parameters from `04_plant_model_simulation/inputs/`.
 - `calculate_diversity_indices_raster-11-11-25.R`: the line computing `hill_R51_raster` was missing in the script version used, although the object is saved. It was added; recomputing it reproduces the provided `hill_R51_raster.Rds` exactly.
 - Combined script: the human-only design files were originally read from a subfolder `last_generation/`; the path now points to `only_human_optimization/`.
+- Stage 5 scripts updated to the final versions used for the Supplementary Material (Nov 2026): the figures are now exported under the numbering of the Supplementary Material, and the code for the evolution figures (S4-1, S5-1, S5-2, S6-1 to S6-3), originally in separate scripts, was added to the end of the human, plant and combined scripts. Outputs are written to `plant_only_results/` and `combined_human_and_plants_results/` (previously both scripts wrote `average_alpha_all.xlsx`, `whittaker_beta_all.xlsx` and `gamma_all.xlsx` into the same folder, overwriting each other). In the combined script, the title of Figure S6-21 said "Grassland" although it shows the forest-fringe community; it was corrected. A few test lines that read intermediate files not included here were commented out.
 
 Known issues, kept as run for the paper and documented in the code (`NOTE (known issue …)`):
 

@@ -23,6 +23,11 @@ scenario (KPIs: soil-depth heterogeneity, shading heterogeneity). It:
 # working directory -- knitting does this automatically. No local path has to be set.
 base_dir <- ".."  # = analysis_pipeline/ (relative to this script's folder; originally an absolute local path)
 
+# Output folders of this script (figures are named as in the Supplementary Material)
+for (d in c("plant_only_results", "figures/S5/S5-15_panels", "figures/S3", "figures/main", "figures/other")) {
+  dir.create(d, recursive = TRUE, showWarnings = FALSE)
+}
+
 
 
 library(dplyr)
@@ -119,13 +124,17 @@ result_stick_breaking_only_plant_SD_os_meters <- prepare_decision_matrix(
 
 ```
 
-
+do topsis for the equal optimization 
+for human KPIs and calculated diversity Hill 0, 
+one for the grassland and one for the forest fringe
 ```{r}
+###### test what happens If I include richness as a KPI in TOPSIS
+
 # Load pre-computed beta-diversity results for the plant-only optimization (will be created at the end of this file)
 # (both communities), and check the resulting ranking of designs
 beta_only_plant_long <- readRDS("plant_only_results/beta_plant_long.Rds")
 
-# Ordering of the plant-only optimization's designs by average whole-design richness (grassland)
+# what is the ordering of the plant only optimization for grassland and forest fringe
 beta_only_plant_long %>% filter(habitat == "R13") %>% select(alternative, hill_0_whole_design_weighted_mean) %>% distinct() %>% arrange(desc(hill_0_whole_design_weighted_mean))
 
 ```
@@ -243,7 +252,17 @@ annotated_imgs <- mapply(function(img, nm) {
 }, ordered_imgs, names(ordered_imgs), SIMPLIFY = FALSE)
 
 # Plot the grid (e.g., 5 columns)
-plot_grid(plotlist = annotated_imgs, ncol = 5)
+figure_S5_3 <- plot_grid(plotlist = annotated_imgs, ncol = 5)
+
+
+ggsave(
+  filename = "figures/S5/Figure_S5-3.png",
+  plot = figure_S5_3,        # your existing plot object — replace `p` with whatever it's called in your script
+  width = 20,
+  height = 14,
+  units = "in",
+  dpi = 600
+)
 ```
 
 Order the designs according to the average alpha across the whole design for the forest fringe
@@ -264,7 +283,18 @@ annotated_imgs <- mapply(function(img, nm) {
 }, ordered_imgs, names(ordered_imgs), SIMPLIFY = FALSE)
 
 # Plot the grid (e.g., 5 columns)
-plot_grid(plotlist = annotated_imgs, ncol = 5)
+figure_S5_4 <- plot_grid(plotlist = annotated_imgs, ncol = 5)
+
+
+
+ggsave(
+  filename = "figures/S5/Figure_S5-4.png",
+  plot = figure_S5_4,        # your existing plot object — replace `p` with whatever it's called in your script
+  width = 20,
+  height = 14,
+  units = "in",
+  dpi = 600
+)
 ```
 
 
@@ -364,7 +394,7 @@ alternative_stick_breaking_only_plant_SD_os_meters_no_norm$KPI <-
   )
 
 # 6. Plot
-ggplot(
+figure_S5_5 <- ggplot(
   alternative_stick_breaking_only_plant_SD_os_meters_no_norm,
   aes(x = alternative, y = value, colour = KPI, linetype = KPI, group = KPI)
 ) +
@@ -401,6 +431,17 @@ ggplot(
 
 alternative_stick_breaking_only_plant_SD_os_meters_no_norm %>% select(alternative, KPI, value) %>% distinct() %>% 
   pivot_wider(names_from = KPI, values_from = value) %>% summary()
+
+
+
+ggsave(
+  filename = "figures/S5/Figure_S5-5.png",
+  plot = figure_S5_5,        # your existing plot object — replace `p` with whatever it's called in your script
+  width = 15,
+  height = 3,
+  units = "in",
+  dpi = 600
+)
 ```
 
 
@@ -494,6 +535,7 @@ R51_raster <- R51_raster %>% left_join(R51_raster_for_add_biomass_cell_timestep,
 raster <- read_csv(file.path(base_dir, "04_plant_model_simulation", "raster", "raster.csv"))
 
 
+
 pfg_R13 <- read_csv(file.path(base_dir, "01_parametrization_and_pfg_extraction", "pfg_R13_after_grenoble_january_succession_specific.csv"))
 pfg_R51 <- read_csv(file.path(base_dir, "01_parametrization_and_pfg_extraction", "pfg_R51_after_grenoble_january_succession_specific.csv"))
 
@@ -524,6 +566,8 @@ hill_R51_raster <- hill_R51_raster %>% left_join(raster, by = c("cell" = "coordi
 ## Build analysis dataframes from the designs
 This code processes each building‑design dataframe to prepare it for the diversity analysis. For every design alternative, it (1) converts soil depth and shading values into the format required by the lookup table, (2) filters to façade cells and identifies which building cells contain soil, (3) groups building cells by unique shading–depth combinations to count how many cells share the same abiotic conditions, and (4) joins the raster lookup table to attach the corresponding PFG abundances. The script applies this preprocessing to all plant‑optimized, human‑optimized, and equal‑weighted design lists, and then extracts one summary value per design—the number of building cells with soil—to support later diversity calculations.
 ```{r}
+
+
 
 prepare_data <- function(df, df_name) {
   df$dep <- as.numeric(df$dep) * 100   # convert depth from m to cm
@@ -718,9 +762,19 @@ bar_plots_shading
 
 
 ```{r fig.width= 15, fig.height= 18}
-cowplot::plot_grid(
+figure_S5_9 <- cowplot::plot_grid(
   plotlist = bar_plots_shading,
   ncol = 4   # z.B. 4 Spalten
+)
+
+
+ggsave(
+  filename = "figures/S5/Figure_S5-9.png",
+  plot = figure_S5_9,        # your existing plot object — replace `p` with whatever it's called in your script
+  width = 15,
+  height = 18,
+  units = "in",
+  dpi = 600
 )
 
 ```
@@ -819,9 +873,20 @@ names(bar_plots_depth) <- order_vec_clean
 ```
 
 ```{r fig.width= 15, fig.height= 18}
-cowplot::plot_grid(
+figure_S5_8 <- cowplot::plot_grid(
   plotlist = bar_plots_depth,
   ncol = 4   # z.B. 4 Spalten
+)
+
+figure_S5_8
+
+ggsave(
+  filename = "figures/S5/Figure_S5-8.png",
+  plot = figure_S5_8,        # your existing plot object — replace `p` with whatever it's called in your script
+  width = 15,
+  height = 18,
+  units = "in",
+  dpi = 600
 )
 
 ```
@@ -863,11 +928,22 @@ names(box_plots_depth_shading) <- order_vec_clean
 
 
 ```{r fig.width= 15, fig.height= 16}
-cowplot::plot_grid(
+figure_S5_10 <- cowplot::plot_grid(
   plotlist = box_plots_depth_shading,
   ncol = 4   # z.B. 4 Spalten
 )
 
+figure_S5_10
+
+
+ggsave(
+  filename = "figures/S5/Figure_S5-10.png",
+  plot = figure_S5_10,        # your existing plot object — replace `p` with whatever it's called in your script
+  width = 15,
+  height = 16,
+  units = "in",
+  dpi = 600
+)
 ```
 
 
@@ -968,7 +1044,7 @@ community_summary <- community_summary %>%
 
 
 
-ggplot(community_summary, aes(x = building_renamed, y = n_unique)) +
+figure_S5_19 <- ggplot(community_summary, aes(x = building_renamed, y = n_unique)) +
   geom_col(fill = "lightcyan2", colour = "black") +
   scale_y_continuous(
     breaks = 0:max(community_summary$n_unique),   # integer breaks
@@ -979,12 +1055,21 @@ ggplot(community_summary, aes(x = building_renamed, y = n_unique)) +
     panel.grid.minor = element_blank()            # ensure no minor gridlines
   ) +
   labs(
-    title = "Number of Unique Plant Communities per Building",
+    title = "Number of Unique Grassland Assemblages per Building",
     x = "Alternative",
-    y = "Unique Plant Communities"
+    y = "Unique Plant Assemblages"
   )
 
 
+
+ggsave(
+  filename = "figures/S5/Figure_S5-19.png",
+  plot = figure_S5_19,        # your existing plot object — replace `p` with whatever it's called in your script
+  width = 10,
+  height = 4,
+  units = "in",
+  dpi = 600
+)
  #+
   #theme(axis.text.x = element_text(angle = 45, hjust = 1))
 ```
@@ -1137,23 +1222,33 @@ label_df <- community_long2 %>%
 # names(my_cols_grassland) <- paste0("G", 1:9)
 
 my_cols_grassland <- c(
-  "G100h_a" = "#332288",  # deep indigo
-  "G100h_b" = "#88CCEE",  # light cyan
-  "G50h_a" = "#44AA99",  # teal
-  "G50h_b" = "#117733",  # dark green
-  "G25h_a" = "#999933",  # olive
-  "G25h_b" = "#DDCC77",  # sand
-  "G10h" = "#CC6677",  # rose
-  "G100m" = "#882255",  # wine
-  "G50m" = "#AA4499"   # purple
+  "G100h_a" = "#196623",
+  "G100h_b" = "#84e090",
+  "G50h_a"  = "#700e38",
+  "G50h_b"  = "#ed77a9",
+  "G25h_a"  = "#2f136b",
+  "G25h_b"  = "#9e7de7",
+  "G10h"    = "#baa92a",
+  "G100m"   = "#b2336c",
+  "G50m"    = "#245fc1"
 )
 
 
-ggplot(community_long2, aes(x = building_renamed, y = n_cells, fill = matched_community_id)) +
+
+ordered_renamed2 <- gsub(".*;(\\d+)\\}", "P_\\1", levels(community_long2$building_renamed))
+
+community_long2$building_renamed_2 <- gsub(".*;(\\d+)\\}", "P_\\1", community_long2$building_renamed)
+community_long2$building_renamed_2 <- factor(community_long2$building_renamed_2, levels = ordered_renamed2)
+
+label_df$building_renamed_2 <- gsub(".*;(\\d+)\\}", "P_\\1", label_df$building_renamed)
+label_df$building_renamed_2 <- factor(label_df$building_renamed_2, levels = ordered_renamed2)
+
+
+community_plant_only_grassland_bar <- ggplot(community_long2, aes(x = building_renamed_2, y = n_cells, fill = matched_community_id)) +
   geom_col(position = "stack") +
   geom_text(
     data = label_df,
-    aes(x = building_renamed, y = total_cells, label = n_unique),
+    aes(x = building_renamed_2, y = total_cells, label = n_unique),
     vjust = -0.5,
     size = 3,
     inherit.aes = FALSE
@@ -1167,7 +1262,7 @@ ggplot(community_long2, aes(x = building_renamed, y = n_cells, fill = matched_co
   labs(
     title = "Community Composition Across Buildings",
     subtitle = "Each colour = one unique plant community",
-    x = "Building",
+    x = "Pareto Front Solution",
     y = "Number of Vegetated Cells",
     fill = "Community ID"
   ) +
@@ -1175,6 +1270,18 @@ ggplot(community_long2, aes(x = building_renamed, y = n_cells, fill = matched_co
         panel.grid.minor = element_blank())+
   scale_fill_manual(values = my_cols_grassland)
 
+
+
+community_plant_only_grassland_bar
+
+ggsave(
+  filename = "figures/other/community_plant_only_grassland_bar.png",
+  plot = community_plant_only_grassland_bar,        # your existing plot object — replace `p` with whatever it's called in your script
+  width = 10,
+  height = 7,
+  units = "in",
+  dpi = 600
+)
 
 
 community_long2 %>% select(matched_community_id, community) %>% distinct()
@@ -1194,7 +1301,7 @@ grassland_community_types <- community_long2 %>% select(matched_community_id, co
 
 write_xlsx(
   grassland_community_types,
-  path = "grassland_community_types.xlsx"
+  path = "plant_only_results/grassland_community_types.xlsx"
 )
   
 
@@ -1223,7 +1330,7 @@ percentage_communities_vegetated_cells_grassland_only_plant <- percentage_commun
 
 write_xlsx(
   percentage_communities_vegetated_cells_grassland_only_plant,
-  path = "percentage_communities_vegetated_cells_grassland_only_plant.xlsx"
+  path = "plant_only_results/percentage_communities_vegetated_cells_grassland_only_plant.xlsx"
 )
 
 ```
@@ -1266,7 +1373,7 @@ community_summary <- community_summary %>%
 
 
 
-ggplot(community_summary, aes(x = building_renamed, y = n_unique)) +
+figure_S5_20 <- ggplot(community_summary, aes(x = building_renamed, y = n_unique)) +
   geom_col(fill = "lightcyan2", colour = "black") +
   scale_y_continuous(
     breaks = 0:max(community_summary$n_unique),   # integer breaks
@@ -1277,11 +1384,22 @@ ggplot(community_summary, aes(x = building_renamed, y = n_unique)) +
     panel.grid.minor = element_blank()            # ensure no minor gridlines
   ) +
   labs(
-    title = "Number of Unique Plant Communities per Building",
+    title = "Number of Unique Forest Fringe Assemblages per Building",
     x = "Alternative",
-    y = "Unique Plant Communities"
+    y = "Unique Plant Assemblages"
   )
 
+figure_S5_20
+
+
+ggsave(
+  filename = "figures/S5/Figure_S5-20.png",
+  plot = figure_S5_20,        # your existing plot object — replace `p` with whatever it's called in your script
+  width = 10,
+  height = 4,
+  units = "in",
+  dpi = 600
+)
 
  #+
   #theme(axis.text.x = element_text(angle = 45, hjust = 1))
@@ -1414,6 +1532,16 @@ label_df <- community_long2 %>%
   )
 
 
+# library(viridis)
+# 
+# my_cols_forest_fringe <- viridis(13)
+# names(my_cols_forest_fringe) <- paste0("F", 1:13)
+
+
+# library(RColorBrewer)
+# 
+# my_cols_forest_fringe <- colorRampPalette(brewer.pal(9, "Set1"))(13)
+# names(my_cols_forest_fringe) <- paste0("F", 1:13)
 
 
 my_cols_forest_fringe <- c(
@@ -1421,23 +1549,32 @@ my_cols_forest_fringe <- c(
   "F100h_b" = "#332288",  # was F1
   "F100h_c" = "#88CCEE",  # was F2
   "F50h_a"  = "#DDCC77",  # was F6
-  "F50h_b"  = "#44AA99",  # was F3
-  "F50h_c"  = "#117733",  # was F4
-  "F25h"    = "#56B4E9",  # was F12
-  "F100m_a" = "#DDDDDD",  # was F10
+  "F50h_b"  = "#117733",  # changed from #44AA99
+  "F50h_c"  = "#CC79A7",  # changed from #117733
+  "F25h"    = "#0072B2",  # changed from #56B4E9
+  "F100m_a" = "#BBBBBB",  # changed from #DDDDDD (darkened slightly for better contrast on white)
   "F100m_b" = "#CC6677",  # was F7
   "F50m_a"  = "#E69F00",  # was F11
   "F50m_b"  = "#AA4499",  # was F9
   "F50l"    = "#882255",  # was F8
-  "F10l"    = "#009E73"   # was F13
+  "F10l"    = "#44AA99"   # changed from #009E73
 )
 
 
-ggplot(community_long2, aes(x = building_renamed, y = n_cells, fill = matched_community_id)) +
+ordered_renamed2 <- gsub(".*;(\\d+)\\}", "P_\\1", levels(community_long2$building_renamed))
+
+community_long2$building_renamed_2 <- gsub(".*;(\\d+)\\}", "P_\\1", community_long2$building_renamed)
+community_long2$building_renamed_2 <- factor(community_long2$building_renamed_2, levels = ordered_renamed2)
+
+label_df$building_renamed_2 <- gsub(".*;(\\d+)\\}", "P_\\1", label_df$building_renamed)
+label_df$building_renamed_2 <- factor(label_df$building_renamed_2, levels = ordered_renamed2)
+
+
+community_plant_only_forest_fringe_bar <- ggplot(community_long2, aes(x = building_renamed_2, y = n_cells, fill = matched_community_id)) +
   geom_col(position = "stack") +
   geom_text(
     data = label_df,
-    aes(x = building_renamed, y = total_cells, label = n_unique),
+    aes(x = building_renamed_2, y = total_cells, label = n_unique),
     vjust = -0.5,
     size = 3,
     inherit.aes = FALSE
@@ -1451,13 +1588,24 @@ ggplot(community_long2, aes(x = building_renamed, y = n_cells, fill = matched_co
   labs(
     title = "Community Composition Across Buildings",
     subtitle = "Each colour = one unique plant community",
-    x = "Building",
+    x = "Pareto Front Solution",
     y = "Number of Vegetated Cells",
     fill = "Community ID"
   ) +
   theme(legend.position = "top",
         panel.grid.minor = element_blank())+
   scale_fill_manual(values = my_cols_forest_fringe)
+
+community_plant_only_forest_fringe_bar
+
+ggsave(
+  filename = "figures/other/community_plant_only_forest_fringe_bar.png",
+  plot = community_plant_only_forest_fringe_bar,        # your existing plot object — replace `p` with whatever it's called in your script
+  width = 10,
+  height = 7,
+  units = "in",
+  dpi = 600
+)
 
 
 
@@ -1478,7 +1626,7 @@ forest_fringe_community_types <- community_long2 %>% select(matched_community_id
 
 write_xlsx(
   forest_fringe_community_types,
-  path = "forest_fringe_community_types.xlsx"
+  path = "plant_only_results/forest_fringe_community_types.xlsx"
 )
 
 
@@ -1515,7 +1663,7 @@ percentage_communities_vegetated_cells_forest_fringe_only_plant <- percentage_co
 
 write_xlsx(
   percentage_communities_vegetated_cells_forest_fringe_only_plant,
-  path = "percentage_communities_vegetated_cells_forest_fringe_only_plant.xlsx"
+  path = "plant_only_results/percentage_communities_vegetated_cells_forest_fringe_only_plant.xlsx"
 )
 ```
 
@@ -1606,8 +1754,7 @@ results_hill_plant <- process_list(
 )
 
 
-# Sanity check: confirm each design has exactly one row per unique
-# (shading, depth) combination, i.e. no duplicate cell entries
+#testing whether the number of rows equals the number of distinct pairs of those columns.
 results_hill_plant$alternative_49_0$R13 %>%
   distinct(shading, depth) %>%
   nrow() == nrow(results_hill_plant$alternative_49_0$R13)
@@ -1768,6 +1915,14 @@ processed_plant_list$alternative_49_19 %>% pull(dep) %>% unique()
 summaries_plant_df %>% filter(alternative == "{49;19}")
 
 
+
+
+# NOTE (repository version): intermediate file for a meeting follow-up, not needed for the analysis:
+# saveRDS(summaries_plant_df, file = "nachtrag_meeting_wolfgang-17-3-26/summaries_plant_df.Rds")
+
+
+
+
 ####### count the number of non-vegetated facade cells on the representative design of the plant only optimization for the grassland and forest fringe 
 
 results_hill_plant$alternative_49_19$R13 %>%
@@ -1832,7 +1987,7 @@ combined_df_only_plant <- combined_df_only_plant %>%
     habitat = factor(habitat, levels = c("Grassland", "Forest Fringe"))
   )
 
-# ordered by the average PFG richness of the whole design (including empty cells)
+# ordered by the avarge Pfg richness of the whole design (including empty cells)
 combined_df_only_plant <- combined_df_only_plant %>%
   mutate(alternative = factor(alternative,
                               levels = alternative_order_avg_hill_0_whole_design_grassland_plant_opt))
@@ -1845,7 +2000,7 @@ plot the total number of of planter cells (Plant Optimization)
 
 
 
-ggplot(combined_df_only_plant, aes(x = alternative)) +
+figure_S5_6 <- ggplot(combined_df_only_plant, aes(x = alternative)) +
   geom_point(aes(y = nrow_building_with_soil),
              colour = "black", size = 2) +
   scale_y_continuous(name = "Number of Planters") +
@@ -1853,10 +2008,19 @@ ggplot(combined_df_only_plant, aes(x = alternative)) +
   theme_minimal() +
   theme(legend.position = "top")
 
+figure_S5_6
+
+ggsave(
+  filename = "figures/S5/Figure_S5-6.png",
+  plot = figure_S5_6,        # your existing plot object — replace `p` with whatever it's called in your script
+  width = 15,
+  height = 2,
+  units = "in",
+  dpi = 600
+)
 
 
-
-combined_df_only_plant %>% select(alternative, nrow_building_with_soil) %>% distinct() %>% View()
+#combined_df_only_plant %>% select(alternative, nrow_building_with_soil) %>% distinct() %>% View()
 
 combined_df_only_plant %>% filter(alternative == "{49;0}") %>%  pull(nrow_building_with_soil) %>% unique()
 ```
@@ -1876,6 +2040,15 @@ for hill0 for the whole building, so here 0s are included
 
 
 
+
+
+
+
+
+
+
+
+###################################################
 ```{r fig.width= 15, fig.height= 4}
 
 alt_levels <- alternative_order_avg_hill_0_whole_design_grassland_plant_opt
@@ -1960,7 +2133,7 @@ df_range_only_plant_wide <- df_range_only_plant %>%
 
 dodge_width <- 0.5
 
-ggplot(combined_df_only_plant_for_species_richness_whole_design_long,
+figure_S5_12 <- ggplot(combined_df_only_plant_for_species_richness_whole_design_long,
        aes(x = alternative)) +
   
   # --- RANGE (min–max) ---
@@ -2032,6 +2205,16 @@ geom_linerange( data = df_range_only_plant_wide, aes( ymin = min, ymax = max, co
 )
 
 
+figure_S5_12
+
+ggsave(
+  filename = "figures/S5/Figure_S5-12.png",
+  plot = figure_S5_12,        # your existing plot object — replace `p` with whatever it's called in your script
+  width = 15,
+  height = 4,
+  units = "in",
+  dpi = 600
+)
 
 
 
@@ -2126,7 +2309,7 @@ shape_map <- c(
 
 dodge_width <- 0.9
 
-ggplot(df_mean,
+figure_S5_13 <- ggplot(df_mean,
        aes(x = alternative,
            y = mean,
            colour = hill_number,
@@ -2195,6 +2378,17 @@ ggplot(df_mean,
   ) +
   scale_y_continuous(
     breaks = 0:13)
+
+
+
+ggsave(
+  filename = "figures/S5/Figure_S5-13.png",
+  plot = figure_S5_13,        # your existing plot object — replace `p` with whatever it's called in your script
+  width = 22,
+  height = 8,
+  units = "in",
+  dpi = 600
+)
 
 
 df_mean %>% filter(hill_number == "Hill0") %>% filter(habitat == "Grassland") %>% summary()
@@ -2270,7 +2464,7 @@ df_range_only_plant_wide <- df_range_only_plant %>% distinct() %>%
 
 dodge_width <- 0.5
 
-ggplot(combined_df_only_plant_for_species_richness_planters,
+figure_S5_14 <- ggplot(combined_df_only_plant_for_species_richness_planters,
        aes(x = alternative)) +
   
   # --- RANGE (min–max) ---
@@ -2316,7 +2510,7 @@ geom_linerange( data = df_range_only_plant_wide, aes( ymin = min, ymax = max, co
   ) +
   
   scale_y_continuous(
-    name = "Average Richness in Planters",
+    name = "Average Richness in Planters with Soil",
     breaks = 0:13
   ) +
   
@@ -2329,6 +2523,18 @@ geom_linerange( data = df_range_only_plant_wide, aes( ymin = min, ymax = max, co
 #   breaks = 0:13,   # or however many integers you need
 # )
 
+
+
+figure_S5_14
+
+ggsave(
+  filename = "figures/S5/Figure_S5-14.png",
+  plot = figure_S5_14,        # your existing plot object — replace `p` with whatever it's called in your script
+  width = 15,
+  height = 4,
+  units = "in",
+  dpi = 600
+)
 
 combined_df_only_plant_for_species_richness_planters %>% select(alternative, hill_0_planters_weighted_mean)%>% distinct()
 df_range_only_plant_wide %>% distinct()
@@ -2443,6 +2649,121 @@ gamma_df_plant_long <- gamma_df_plant_long %>%
 ```
 
 
+
+
+```{r fig.width= 15, fig.height= 4}
+
+levels(combined_df_only_plant_for_species_richness_whole_design$alternative)
+
+# Step 2: set factor levels for alternative
+gamma_df_only_plant_long <- gamma_df_only_plant_long %>%
+  mutate(alt_label = factor(alt_label, levels = alternative_order_avg_hill_0_whole_design_grassland_plant_opt)) 
+
+gamma_df_only_plant_long_clean <- gamma_df_only_plant_long %>%
+  group_by(alt_label) %>%
+  mutate(
+    diversity_value = if (any(diversity_index == "Hill0" & diversity_value == 0)) {
+      NA_real_
+    } else {
+      diversity_value
+    }
+  ) %>%
+  ungroup()
+
+
+gamma_df_only_plant_long_clean <- gamma_df_only_plant_long_clean %>%
+  mutate(
+    habitat = recode(habitat,
+                     "R13" = "Grassland",
+                     "R51" = "Forest Fringe"),
+    habitat = factor(habitat, levels = c("Grassland", "Forest Fringe"))
+  )
+
+
+
+shape_map <- c(
+  "Grassland" = 21,
+  "Forest Fringe" = 24
+)
+
+
+
+ggplot(gamma_df_only_plant_long_clean,
+       aes(x = alt_label,
+           y = diversity_value,
+           shape = habitat)) +
+  
+  geom_point(
+    aes(fill = diversity_index),
+    size = 3,
+    stroke = 1,
+    na.rm = TRUE
+  ) +
+  
+  # scale_colour_manual(
+  #   values = c("Hill0" = "#D81B60",
+  #              "Hill1" = "#FFC107",
+  #              "Hill2" = "#009E73"),
+  #   labels = c("Hill0" = "Hill 0",
+  #              "Hill1" = "Hill 1",
+  #              "Hill2" = "Hill 2"),
+  #   name = "Diversity index"
+  # ) +
+  
+  scale_fill_manual(
+    values = c("Hill0" = "#D81B60",
+               "Hill1" = "#FFC107",
+               "Hill2" = "#009E73")
+  ) +
+  
+  scale_shape_manual(
+    values = shape_map,
+    name = "Habitat"
+  ) +
+  
+  labs(
+    x = "Pareto solutions",
+    y = "Gamma diversity"
+  ) +
+  
+  theme_minimal() +
+  theme(
+    legend.position = "top",
+    plot.margin = margin(5.5, 15, 5.5, 5.5)
+  ) +
+  
+  coord_cartesian(clip = "off") + 
+  facet_wrap(~habitat, nrow = 2)+
+  
+  guides(
+  fill = guide_legend(override.aes = list(colour = "black", shape = 21)),
+  shape = guide_legend(override.aes = list(fill = "grey80"))
+)
+
+
+
+
+# NOTE (repository version): the following test lines were commented out; they read intermediate
+# files that are not part of the repository and do not affect the results.
+# # test 
+# gamma_df_only_plant_long %>% filter(alternative == "alternative_49_3")
+
+# gamma_df_plant_long %>% filter(alternative == "alternative_49_19")
+
+
+# processed_plant_list$alternative_49_19
+
+
+# R13_raster_prepped_only_plants_49_19 <- readRDS("plant_only_results/R13_raster_prepped_plant_only_opt_49_19.Rds")
+
+# R51_raster_prepped_only_plants_49_19 <- readRDS("plant_only_results/R51_raster_prepped_plant_only_opt_49_19.Rds")
+
+
+# R13_raster
+
+```
+
+
 calculate beta diversity as gamma / alpha 
 ```{r fig.width= 15, fig.height= 3}
 beta_only_plant <- gamma_df_only_plant_long %>%
@@ -2491,9 +2812,47 @@ shape_map <- c(
 
 
 
+# ggplot(beta_only_plant_long, aes(x = alt_label, y = beta, group = diversity_index)) +
+#   geom_point(
+#     aes(fill = diversity_index, shape = habitat),
+#     size = 3,
+#     colour = "black"
+#   ) +
+#   
+#   scale_shape_manual(
+#     values = c("Grassland" = 21, "Forest Fringe" = 24),
+#     name = "Habitat"
+#   ) +
+#   
+#   scale_fill_manual(
+#     values = c("Hill0" = "#D81B60",
+#                "Hill1" = "#FFC107",
+#                "Hill2" = "#009E73"),
+#     labels = c("Hill0" = "Hill 0",
+#                "Hill1" = "Hill 1",
+#                "Hill2" = "Hill 2"),
+#     name = "Diversity index"
+#   ) +
+#   
+#   # --- FIX: force legend keys to show fill colours ---
+#   guides(
+#     fill = guide_legend(override.aes = list(colour = "black", shape = 21)),
+#     shape = guide_legend(override.aes = list(fill = "grey80"))
+#   ) +
+#   # ---------------------------------------------------
+#   
+#   labs(x = "Pareto solutions", y = "Beta diversity (Gamma/ avg. alpha)") +
+#   theme_minimal() +
+#   facet_wrap(~ habitat, nrow = 2) +
+#   coord_cartesian(clip = "off") +
+#   theme(
+#     legend.position = "top",
+#     plot.margin = margin(5.5, 15, 5.5, 5.5)
+#   ) +
+#   scale_y_continuous(limits = c(0, 3))
 
 
-beta_only_plant_long %>%
+figure_S5_18 <- beta_only_plant_long %>%
   dplyr::filter(diversity_index == "Hill0") %>%
   ggplot(aes(x = alt_label, y = beta)) +
   
@@ -2523,6 +2882,16 @@ beta_only_plant_long %>%
   
   scale_y_continuous(limits = c(0, 3))
 
+figure_S5_18
+
+ggsave(
+  filename = "figures/S5/Figure_S5-18.png",
+  plot = figure_S5_18,        # your existing plot object — replace `p` with whatever it's called in your script
+  width = 15,
+  height = 3,
+  units = "in",
+  dpi = 600
+)
 
 # check if the last designs really have no soil
 soil_summary <- combined_df_only_plant %>%
@@ -2548,7 +2917,475 @@ beta_only_plant_long %>% filter(diversity_index == "Hill0") %>% filter(habitat =
   distinct() %>% select(alternative, habitat, beta) %>% summary()
   
 ```
-Regress the number of planters with soil against the number of unique shading and depth combinations (excluding 0 cm depth because that will not allow for any plant growth). 
+
+
+```{r}
+# NOTE (repository version): saved under its own name. beta_plant_long.Rds, read at the top of this script
+# to order the design images, is an earlier export of the same table (habitat coded as R13/R51; identical
+# hill_0_whole_design_weighted_mean values) and is kept unchanged.
+saveRDS(beta_only_plant_long, "plant_only_results/beta_only_plant_long.Rds")
+
+```
+
+
+
+beta diverity 2 
+```{r}
+
+########### community matrices (Bray)
+
+comm_R13 <- R13_raster %>%
+  select(cell, pfg, biomass_sum, shading, depth) %>%
+  distinct() %>%
+  arrange(shading, depth, cell, pfg) %>%
+  tidyr::pivot_wider(
+    names_from = pfg,
+    values_from = biomass_sum,
+    values_fill = 0
+  ) %>%
+  arrange(shading, depth)
+
+comm_R13_matrix <- comm_R13 %>%
+  select(-cell, -shading, -depth)
+
+comm_R51 <- R51_raster %>%
+  select(cell, pfg, biomass_sum, shading, depth) %>%
+  distinct() %>%
+  arrange(shading, depth, cell, pfg) %>%
+  tidyr::pivot_wider(
+    names_from = pfg,
+    values_from = biomass_sum,
+    values_fill = 0
+  ) %>%
+  arrange(shading, depth)
+
+comm_R51_matrix <- comm_R51 %>%
+  select(-cell, -shading, -depth)
+
+
+########### remove empty cells
+
+non_empty_R13 <- rowSums(comm_R13_matrix) > 0
+comm_R13_matrix_clean <- comm_R13_matrix[non_empty_R13, ]
+comm_R13_clean <- comm_R13[non_empty_R13, ]
+
+non_empty_R51 <- rowSums(comm_R51_matrix) > 0
+comm_R51_matrix_clean <- comm_R51_matrix[non_empty_R51, ]
+comm_R51_clean <- comm_R51[non_empty_R51, ]
+
+
+########### NMDS (Bray–Curtis)
+
+set.seed(123)
+
+nmds_R13_bray <- metaMDS(
+  comm_R13_matrix_clean,
+  distance = "bray",
+  k = 2,
+  trymax = 200
+)
+
+scores_R13_bray <- as.data.frame(scores(nmds_R13_bray, display = "sites"))
+scores_R13_bray$cell <- comm_R13_clean$cell
+scores_R13_bray$shading <- comm_R13_clean$shading
+scores_R13_bray$depth <- comm_R13_clean$depth
+
+envfit_R13_bray <- envfit(
+  nmds_R13_bray,
+  comm_R13_clean[, c("shading", "depth")],
+  permutations = 999
+)
+
+
+nmds_R51_bray <- metaMDS(
+  comm_R51_matrix_clean,
+  distance = "bray",
+  k = 2,
+  trymax = 200
+)
+
+scores_R51_bray <- as.data.frame(scores(nmds_R51_bray, display = "sites"))
+scores_R51_bray$cell <- comm_R51_clean$cell
+scores_R51_bray$shading <- comm_R51_clean$shading
+scores_R51_bray$depth <- comm_R51_clean$depth
+
+envfit_R51_bray <- envfit(
+  nmds_R51_bray,
+  comm_R51_clean[, c("shading", "depth")],
+  permutations = 999
+)
+
+
+########### extract envfit vectors
+
+vec_R13_bray <- as.data.frame(scores(envfit_R13_bray, display = "vectors"))
+vec_R13_bray$variable <- rownames(vec_R13_bray)
+
+vec_R51_bray <- as.data.frame(scores(envfit_R51_bray, display = "vectors"))
+vec_R51_bray$variable <- rownames(vec_R51_bray)
+
+
+########### print summaries
+
+paste("nmds_R13_bray")
+nmds_R13_bray
+
+paste("nmds_R51_bray")
+nmds_R51_bray
+
+paste("envfit_R13_bray")
+envfit_R13_bray
+
+paste("envfit_R51_bray")
+envfit_R51_bray
+
+```
+
+
+################ beta diversity with jaccard
+```{r}
+
+########### run NMDS (Jaccard)
+
+set.seed(123)
+
+### --- Grassland (R13, Jaccard) --- ###
+
+nmds_R13_jaccard <- metaMDS(
+  comm_R13_matrix_clean,
+  distance = "jaccard",
+  k = 2,
+  trymax = 200
+)
+
+scores_R13_jaccard <- as.data.frame(scores(nmds_R13_jaccard, display = "sites"))
+scores_R13_jaccard$cell <- comm_R13_clean$cell
+scores_R13_jaccard$shading <- comm_R13_clean$shading
+scores_R13_jaccard$depth <- comm_R13_clean$depth
+
+envfit_R13_jaccard <- envfit(
+  nmds_R13_jaccard,
+  comm_R13_clean[, c("shading", "depth")],
+  permutations = 999
+)
+
+vec_R13_jaccard <- as.data.frame(scores(envfit_R13_jaccard, display = "vectors"))
+vec_R13_jaccard$variable <- rownames(vec_R13_jaccard)
+
+
+### --- Forest Fringe (R51, Jaccard) --- ###
+
+nmds_R51_jaccard <- metaMDS(
+  comm_R51_matrix_clean,
+  distance = "jaccard",
+  k = 2,
+  trymax = 200
+)
+
+scores_R51_jaccard <- as.data.frame(scores(nmds_R51_jaccard, display = "sites"))
+scores_R51_jaccard$cell <- comm_R51_clean$cell
+scores_R51_jaccard$shading <- comm_R51_clean$shading
+scores_R51_jaccard$depth <- comm_R51_clean$depth
+
+envfit_R51_jaccard <- envfit(
+  nmds_R51_jaccard,
+  comm_R51_clean[, c("shading", "depth")],
+  permutations = 999
+)
+
+vec_R51_jaccard <- as.data.frame(scores(envfit_R51_jaccard, display = "vectors"))
+vec_R51_jaccard$variable <- rownames(vec_R51_jaccard)
+
+
+### --- Print summaries --- ###
+
+paste("nmds_R13_jaccard")
+nmds_R13_jaccard
+
+paste("nmds_R51_jaccard")
+nmds_R51_jaccard
+
+paste("envfit_R13_jaccard")
+envfit_R13_jaccard
+
+paste("envfit_R51_jaccard")
+envfit_R51_jaccard
+
+```
+
+
+extract the nmds points for the buildings of the equal optimization 
+```{r}
+prepare_design <- function(df) {
+  df %>%
+    transmute(
+      cell = coordinates,
+      shading = shd_round,
+      depth = dep,
+      weight = count_similar_to_id_building
+    ) %>%
+    distinct()
+}
+
+design_list_clean_only_plant <- lapply(processed_plant_list, prepare_design)
+
+
+
+
+compute_beta <- function(design_df, scores_df) {
+  
+  # join design shading–depth combos with NMDS coordinates
+  design_nmds <- design_df %>%
+    left_join(scores_df, by = c("cell", "shading", "depth"))
+  
+  # keep only vegetated cells (those that appear in the community matrix)
+  vegetated <- design_nmds %>% filter(!is.na(NMDS1))
+  
+  # if NO vegetated cells → return NA
+  if (nrow(vegetated) == 0) {
+    return(NA_real_)
+  }
+  
+  # compute centroid from vegetated cells only
+  centroid_x <- weighted.mean(vegetated$NMDS1, w = vegetated$weight)
+  centroid_y <- weighted.mean(vegetated$NMDS2, w = vegetated$weight)
+  
+  # compute distances to centroid
+  vegetated <- vegetated %>%
+    mutate(dist_to_centroid = sqrt((NMDS1 - centroid_x)^2 +
+                                   (NMDS2 - centroid_y)^2))
+  
+  # weighted β-diversity (only vegetated cells)
+  weighted.mean(vegetated$dist_to_centroid, w = vegetated$weight)
+}
+
+
+beta_R13_only_plant_bray <- sapply(
+  design_list_clean_only_plant,
+  compute_beta,
+  scores_df = scores_R13_bray
+)
+
+beta_R51_only_plant_bray <- sapply(
+  design_list_clean_only_plant,
+  compute_beta,
+  scores_df = scores_R51_bray
+)
+
+
+beta_R13_only_plant_jaccard <- sapply(
+  design_list_clean_only_plant,
+  compute_beta,
+  scores_df = scores_R13_jaccard
+)
+
+beta_R51_only_plant_jaccard <- sapply(
+  design_list_clean_only_plant,
+  compute_beta,
+  scores_df = scores_R51_jaccard
+)
+
+
+
+beta_R13_only_plant_bray
+beta_R51_only_plant_bray
+beta_R13_only_plant_jaccard
+beta_R51_only_plant_jaccard
+```
+
+```{r fig.width= 15, fig.height= 4}
+beta_nmds_only_plant_bray <- tibble(
+  alternative = names(beta_R13_only_plant_bray),
+  beta_R13 = as.numeric(beta_R13_only_plant_bray),
+  beta_R51 = as.numeric(beta_R51_only_plant_bray)
+) %>%
+  pivot_longer(
+    cols = starts_with("beta_"),
+    names_to = "habitat",
+    values_to = "beta_nmds"
+  ) %>%
+  mutate(
+    habitat = recode(habitat,
+                     "beta_R13" = "R13",
+                     "beta_R51" = "R51")
+  )
+
+beta_nmds_only_plant_bray <- beta_nmds_only_plant_bray %>%
+  mutate(
+    alt_label = gsub("^alternative_49_(\\d+)$", "{49;\\1}", alternative, perl = TRUE)
+  )
+
+
+beta_nmds_only_plant_bray <- beta_nmds_only_plant_bray %>%
+  mutate(
+    alt_label = factor(alt_label, levels = alternative_order_avg_hill_0_whole_design_grassland_plant_opt)
+  )
+
+
+
+ggplot(beta_nmds_only_plant_bray, aes(x = alt_label, y = beta_nmds, group = habitat)) +
+  #geom_line(aes(colour = habitat), linewidth = 0.6) +
+  geom_point(aes(fill = habitat), shape = 21, size = 3, colour = "black") +
+  scale_fill_manual(
+    values = c("R13" = "#8BC34A",
+               "R51" = "#7E57C2"),
+    labels = c("R13" = "Grassland",
+               "R51" = "Forest Fringe"),
+    name = "Habitat"
+  ) +
+  scale_colour_manual(
+    values = c("R13" = "#8BC34A",
+               "R51" = "#7E57C2"),
+    guide = "none"
+  ) +
+  labs(
+    x = "Pareto solutions",
+    y = "NMDS-based beta diversity (distance to centroid)\nBray-Curtis Distance"
+  ) +
+  theme_minimal() +
+  facet_wrap(~ habitat, nrow = 2, scales = "fixed") +
+  coord_cartesian(
+    ylim = c(0.5, 2),
+    clip = "off")+
+  theme(
+    legend.position = "top",
+    plot.margin = margin(5.5, 15, 5.5, 5.5)
+  )
+
+
+
+beta_nmds_only_plant_bray %>%
+  filter(habitat == "R13") %>%
+  arrange(alt_label) %>%   # ensures factor order is respected
+  pull(beta_nmds)
+
+beta_nmds_only_plant_bray %>%
+  filter(habitat == "R51") %>%
+  arrange(alt_label) %>%   # ensures factor order is respected
+  pull(beta_nmds)
+
+```
+
+
+```{r fig.width= 15, fig.height= 4}
+beta_nmds_only_plant_jaccard <- tibble(
+  alternative = names(beta_R13_only_plant_jaccard),
+  beta_R13 = as.numeric(beta_R13_only_plant_jaccard),
+  beta_R51 = as.numeric(beta_R51_only_plant_jaccard)
+) %>%
+  pivot_longer(
+    cols = starts_with("beta_"),
+    names_to = "habitat",
+    values_to = "beta_nmds"
+  ) %>%
+  mutate(
+    habitat = recode(habitat,
+                     "beta_R13" = "R13",
+                     "beta_R51" = "R51")
+  )
+
+beta_nmds_only_plant_jaccard <- beta_nmds_only_plant_jaccard %>%
+  mutate(
+    alt_label = gsub("^alternative_49_(\\d+)$", "{49;\\1}", alternative, perl = TRUE)
+  )
+
+
+beta_nmds_only_plant_jaccard <- beta_nmds_only_plant_jaccard %>%
+  mutate(
+    alt_label = factor(alt_label, levels = alternative_order_avg_hill_0_whole_design_grassland_plant_opt)
+  )
+
+
+
+ggplot(beta_nmds_only_plant_jaccard, aes(x = alt_label, y = beta_nmds, group = habitat)) +
+  #geom_line(aes(colour = habitat), linewidth = 0.6) +
+  geom_point(aes(fill = habitat), shape = 21, size = 3, colour = "black") +
+  scale_fill_manual(
+    values = c("R13" = "#8BC34A",
+               "R51" = "#7E57C2"),
+    labels = c("R13" = "Grassland",
+               "R51" = "Forest Fringe habitat"),
+    name = "Habitat"
+  ) +
+  scale_colour_manual(
+    values = c("R13" = "#8BC34A",
+               "R51" = "#7E57C2"),
+    guide = "none"
+  ) +
+  labs(
+    x = "Pareto solutions",
+    y = "NMDS-based beta diversity (distance to centroid)\nJaccard Distance"
+  ) +
+  theme_minimal() +
+  facet_wrap(~ habitat, nrow = 2, scales = "fixed") +
+  coord_cartesian(
+    ylim = c(0.5, 2),
+    clip = "off")+
+  theme(
+    legend.position = "top",
+    plot.margin = margin(5.5, 15, 5.5, 5.5)
+  )
+
+
+
+
+beta_nmds_only_plant_jaccard %>%
+  filter(habitat == "R13") %>%
+  arrange(alt_label) %>%   # ensures factor order is respected
+  pull(beta_nmds)
+
+beta_nmds_only_plant_jaccard %>%
+  filter(habitat == "R51") %>%
+  arrange(alt_label) %>%   # ensures factor order is respected
+  pull(beta_nmds)
+```
+
+```{r fig.width= 15, fig.height= 4}
+beta_nmds_both <- bind_rows(
+  beta_nmds_only_plant_bray %>% mutate(metric = "Bray–Curtis"),
+  beta_nmds_only_plant_jaccard %>% mutate(metric = "Jaccard")
+) %>%
+  mutate(alternative = factor(alternative, levels = alt_levels))
+
+
+
+ggplot(beta_nmds_both,
+       aes(x = alt_label,
+           y = beta_nmds,
+           fill = habitat,
+           shape = metric)) +
+  
+  geom_point(size = 3, stroke = 1) +
+  
+  scale_fill_manual(
+    values = c("R13" = "limegreen",
+               "R51" = "purple3"),
+    labels = c("R13" = "Grassland",
+               "R51" = "Forest Fringe"),
+    name = "Simulated Plant Community"
+  ) +
+  
+  scale_shape_manual(
+    values = c("Bray–Curtis" = 21,
+               "Jaccard" = 23),
+    name = "Distance Metric"
+  ) +
+  
+  labs(
+    x = "Pareto Solutions",
+    y = "NMDS-based beta diversity (distance to centroid)"
+  ) +
+  
+  theme_minimal() +
+  theme(
+    legend.position = "top"
+  )
+
+
+```
+
+
+
 ```{r}
 
 
@@ -2591,7 +3428,7 @@ summary(model)
 
 library(ggrepel)
 
-ggplot(df_summary, aes(
+figure_S5_11 <- ggplot(df_summary, aes(
   x = nrow_building_with_soil,
   y = unique_combinations
 )) +
@@ -2615,15 +3452,260 @@ ggplot(df_summary, aes(
   theme_minimal()
 
 
+figure_S5_11
 
+ggsave(
+  filename = "figures/S5/Figure_S5-11.png",
+  plot = figure_S5_11,        # your existing plot object — replace `p` with whatever it's called in your script
+  width = 8,
+  height = 4,
+  units = "in",
+  dpi = 600
+)
 
 df_summary %>% arrange(order_index) %>% select(alternative = alt_short, "number of cells with soil" = nrow_building_with_soil, "unique shading x depth combination" = unique_combinations)%>% summary()
+
+
+df_summary |> select(alternative, nrow_building_with_soil, unique_combinations) |> unique()
+
+
+df_summary |> select(alternative, nrow_building_with_soil, unique_combinations) |> unique() |> summary()
+```
+
+
+
+```{r}
+planter_richness_df <- combined_df_only_plant_for_species_richness_planters
+
+planter_richness_df <- planter_richness_df %>%
+  mutate(
+    alternative_clean = alternative %>%
+      str_remove_all("[{}]") %>%   # remove both braces
+      str_replace(";", "_") %>%    # replace semicolon
+      str_c("alternative_", .)
+  )
+
+
+
+df_summary <- df_summary %>% left_join(planter_richness_df %>% select(alternative_clean, hill_0_planters_weighted_mean, habitat), by = c("alternative" = "alternative_clean"))
+
+planter_richness_df
+```
+
+
+```{r}
+df_summary_grassland <- df_summary %>% filter(habitat == "Grassland") %>% distinct()
+df_summary_forest_fringe <- df_summary %>% filter(habitat == "Forest Fringe") %>% distinct()
+  
+  
+model_grassland <- lm(hill_0_planters_weighted_mean ~ unique_combinations, data = df_summary_grassland)
+
+model_forest_fringe <- lm(hill_0_planters_weighted_mean ~ unique_combinations, data = df_summary_forest_fringe)
+
+summary(model_grassland)
+summary(model_forest_fringe)
+
+
+ggplot(df_summary_grassland, aes(
+  x = unique_combinations,
+  y = hill_0_planters_weighted_mean
+)) +
+  geom_point(size = 3) +
+  geom_smooth(method = "lm", se = TRUE, colour = "black") +
+  geom_text_repel(
+    aes(label = alt_short),
+    max.overlaps = Inf,
+    box.padding = 0.5,
+    point.padding = 0.3,
+    min.segment.length = 0
+  ) +
+  labs(
+    x = "Unique shading–depth combinations",
+    y = "Average richness in non-window cells"
+  ) +
+  coord_cartesian(ylim = c(0, 6)) +
+  scale_y_continuous(breaks = seq(0, 6, by = 1)) +
+  theme_minimal()
+
+
+ggplot(df_summary_forest_fringe, aes(
+  x = unique_combinations,
+  y = hill_0_planters_weighted_mean
+)) +
+  geom_point(size = 3) +
+  geom_smooth(method = "lm", se = TRUE, colour = "black") +
+  geom_text_repel(
+    aes(label = alt_short),
+    max.overlaps = Inf,
+    box.padding = 0.5,
+    point.padding = 0.3,
+    min.segment.length = 0
+  ) +
+  labs(
+    x = "Unique shading–depth combinations",
+    y = "Average richness in non-window cells"
+  ) +
+  coord_cartesian(ylim = c(0, 6)) +
+  scale_y_continuous(breaks = seq(0, 6, by = 1)) +
+  theme_minimal()
+
+
 
 ```
 
 
 
 
+# relationship between hill 0 Sd and the number of unique shaidng and depth combinations 
+```{r}
+
+df_summary <- imap_dfr(
+  processed_plant_list,
+  ~ {
+    tibble(
+      alternative = .y,
+      nrow_building_with_soil = .x$nrow_building_with_soil,
+      unique_combinations = .x %>%
+        filter(dep > 0) %>%              # <-- filter first
+        distinct(dep, shd_round) %>%
+        nrow()
+    )
+  }
+)
+
+
+df_summary <- df_summary %>% distinct()
+
+df_summary <- df_summary %>%
+  mutate(
+    alt_short = alternative %>%
+      stringr::str_extract("\\d+_\\d+$") %>%   # extract "49_0"
+      stringr::str_replace("_", ";") %>%       # "49;0"
+      (\(.) paste0("{", ., "}"))()             # "{49;0}"
+  )
+
+
+
+df_summary <- df_summary %>%
+  mutate(order_index = match(alt_short, alternative_order_avg_hill_0_whole_design_grassland_plant_opt))
+
+
+
+planter_richness_df <- combined_df_only_plant_for_species_richness_planters
+
+planter_richness_df <- planter_richness_df %>%
+  mutate(
+    alternative_clean = alternative %>%
+      str_remove_all("[{}]") %>%   # remove both braces
+      str_replace(";", "_") %>%    # replace semicolon
+      str_c("alternative_", .)
+  )
+
+
+
+df_summary <- df_summary %>% left_join(planter_richness_df %>% select(alternative_clean, hill_0_planters_weighted_sd, habitat), by = c("alternative" = "alternative_clean"))
+```
+
+
+```{r}
+df_summary_grassland <- df_summary %>% filter(habitat == "Grassland") %>% distinct()
+df_summary_forest_fringe <- df_summary %>% filter(habitat == "Forest Fringe") %>% distinct()
+  
+  
+model_grassland <- lm(hill_0_planters_weighted_sd ~ unique_combinations, data = df_summary_grassland)
+
+model_forest_fringe <- lm(hill_0_planters_weighted_sd ~ unique_combinations, data = df_summary_forest_fringe)
+
+summary(model_grassland)
+summary(model_forest_fringe)
+
+
+ggplot(df_summary_grassland, aes(
+  x = unique_combinations,
+  y = hill_0_planters_weighted_sd
+)) +
+  geom_point(size = 3) +
+  geom_smooth(method = "lm", se = TRUE, colour = "black") +
+  geom_text_repel(
+    aes(label = alt_short),
+    max.overlaps = Inf,
+    box.padding = 0.5,
+    point.padding = 0.3,
+    min.segment.length = 0
+  ) +
+  labs(
+    x = "Unique shading–depth combinations",
+    y = "SD richness in non-window cells"
+  ) +
+  coord_cartesian(ylim = c(0, 6)) +
+  scale_y_continuous(breaks = seq(0, 6, by = 1)) +
+  theme_minimal()
+
+
+ggplot(df_summary_forest_fringe, aes(
+  x = unique_combinations,
+  y = hill_0_planters_weighted_sd
+)) +
+  geom_point(size = 3) +
+  geom_smooth(method = "lm", se = TRUE, colour = "black") +
+  geom_text_repel(
+    aes(label = alt_short),
+    max.overlaps = Inf,
+    box.padding = 0.5,
+    point.padding = 0.3,
+    min.segment.length = 0
+  ) +
+  labs(
+    x = "Unique shading–depth combinations",
+    y = "SD richness in non-window cells"
+  ) +
+  coord_cartesian(ylim = c(0, 6)) +
+  scale_y_continuous(breaks = seq(0, 6, by = 1)) +
+  theme_minimal()
+
+
+```
+
+
+
+
+For the forest fringe 
+```{r fig.width= 9, fig.height=5}
+# df_summary <- df_summary %>%
+#   mutate(order_index = match(alt_short, alternative_order_avg_hill_0_whole_design_forest_fringe_plant_opt))
+# 
+# 
+# model <- lm(unique_combinations ~ nrow_building_with_soil, data = df_summary)
+# summary(model)
+# 
+# 
+# library(ggrepel)
+# 
+# ggplot(df_summary, aes(
+#   x = nrow_building_with_soil,
+#   y = unique_combinations,
+#   colour = order_index
+# )) +
+#   geom_point(size = 3) +
+#   geom_smooth(method = "lm", se = TRUE, colour = "black") +
+#   geom_text_repel(aes(label = alt_short), nudge_y = 20)+
+#   scale_colour_gradient(
+#     low = "gold",
+#     high = "navy",
+#     name = "Diversity Rank \n(1 = highest average richness \non non-window facade)",
+#     guide = guide_colourbar(reverse = TRUE)
+#   ) +
+#   labs(
+#     x = "Number of planters on the facade",
+#     y = "Unique shading–depth combinations"
+#   ) +
+#   coord_cartesian(
+#     xlim = c(1750, 2000),
+#     ylim = c(0, 400)
+#   ) +
+#   theme_minimal()
+
+```
 
 
 ```{r}
@@ -2728,6 +3810,16 @@ beta_w_hill0_plant_R51 <- df_plant_rep_beta %>% filter(habitat == "Forest Fringe
 beta_w_hill1_plant_R51 <- df_plant_rep_beta %>% filter(habitat == "Forest Fringe", diversity_index == "Hill1") %>% pull(beta) %>% round(digits = 2)
 beta_w_hill2_plant_R51 <- df_plant_rep_beta %>% filter(habitat == "Forest Fringe", diversity_index == "Hill2") %>% pull(beta) %>% round(digits = 2)
 
+### Beta NMDS Jaccard
+# Plant
+beta_nmds_jaccard_only_plant_R13 <- beta_R13_only_plant_jaccard[[plant_id]] %>% round(digits = 2)
+beta_nmds_jaccard_only_plant_R51 <- beta_R51_only_plant_jaccard[[plant_id]] %>% round(digits = 2)
+
+
+### Beta NMDS Bray
+# Plant
+beta_nmds_bray_only_plant_R13 <- beta_R13_only_plant_bray[[plant_id]] %>% round(digits = 2)
+beta_nmds_bray_only_plant_R51 <- beta_R51_only_plant_bray[[plant_id]] %>% round(digits = 2)
 
 
 
@@ -2744,7 +3836,11 @@ results_df <- tibble(
     "Whittaker Beta R13 Hill2",
     "Whittaker Beta R51 Hill0",
     "Whittaker Beta R51 Hill1",
-    "Whittaker Beta R51 Hill2"
+    "Whittaker Beta R51 Hill2",
+    "NMDS Jaccard R13",
+    "NMDS Jaccard R51",
+    "NMDS Bray R13",
+    "NMDS Bray R51"
   ),
 
   plant = c(
@@ -2759,15 +3855,19 @@ results_df <- tibble(
     beta_w_hill2_plant_R13,
     beta_w_hill0_plant_R51,
     beta_w_hill1_plant_R51,
-    beta_w_hill2_plant_R51
+    beta_w_hill2_plant_R51,
+    beta_nmds_jaccard_only_plant_R13,
+    beta_nmds_jaccard_only_plant_R51,
+    beta_nmds_bray_only_plant_R13,
+    beta_nmds_bray_only_plant_R51
   )
 )
 
 
-write_xlsx(results_df, "representative_designs_diversity_only_plant.xlsx")
+write_xlsx(results_df, "plant_only_results/representative_designs_diversity_only_plant.xlsx")
 
-write_xlsx(alpha_plant_R13, "representative_designs_alpha_plant_R13.xlsx")
-write_xlsx(alpha_plant_R51, "representative_designs_alpha_plant_R51.xlsx")
+write_xlsx(alpha_plant_R13, "plant_only_results/representative_designs_alpha_plant_R13.xlsx")
+write_xlsx(alpha_plant_R51, "plant_only_results/representative_designs_alpha_plant_R51.xlsx")
 
 summaries_plant_df %>% filter(alternative == "{49;19}") %>% select(habitat, hill_0_whole_design_weighted_sd, hill_0_whole_design_min, hill_0_whole_design_max)
 
@@ -2834,22 +3934,87 @@ gamma_all <- gamma_df_only_plant_long %>%
 
 
 
+multivariate_dispersion_grassland_all <- cbind(beta_R13_only_plant_jaccard, beta_R13_only_plant_bray) %>%
+  as.data.frame() %>%
+  rownames_to_column("alternative") %>%
+  mutate(
+    habitat = "Grassland",
+    alt_short = alternative %>%
+      str_extract("\\d+_\\d+$") %>%
+      str_replace("_", ";") %>%
+      (\(.) paste0("{", ., "}"))(),
+    alternative = factor(
+      alt_short,
+      levels = alternative_order_avg_hill_0_whole_design_grassland_plant_opt
+    )
+  ) %>%
+  rename(
+    jaccard = beta_R13_only_plant_jaccard,
+    bray = beta_R13_only_plant_bray
+  ) %>%
+  select(
+    alternative,
+    habitat,
+    jaccard,
+    bray
+  ) %>%
+  distinct() %>%
+  arrange(alternative)
+
+
+multivariate_dispersion_forest_fringe_all <- cbind(beta_R51_only_plant_jaccard, beta_R51_only_plant_bray) %>%
+  as.data.frame() %>%
+  rownames_to_column("alternative") %>%
+  mutate(
+    habitat = "Forest Fringe",
+    alt_short = alternative %>%
+      str_extract("\\d+_\\d+$") %>%
+      str_replace("_", ";") %>%
+      (\(.) paste0("{", ., "}"))(),
+    alternative = factor(
+      alt_short,
+      levels = alternative_order_avg_hill_0_whole_design_grassland_plant_opt
+    )
+  ) %>%
+  rename(
+    jaccard = beta_R51_only_plant_jaccard,
+    bray = beta_R51_only_plant_bray
+  ) %>%
+  select(
+    alternative,
+    habitat,
+    jaccard,
+    bray
+  ) %>%
+  distinct() %>%
+  arrange(alternative)
+
+
 ###
 write_xlsx(
   average_alpha_all,
-  "average_alpha_all.xlsx"
+  "plant_only_results/average_alpha_all.xlsx"
 )
 
 write_xlsx(
   whittaker_beta_all,
-  "whittaker_beta_all.xlsx"
+  "plant_only_results/whittaker_beta_all.xlsx"
 )
 
 write_xlsx(
   gamma_all,
-  "gamma_all.xlsx"
+  "plant_only_results/gamma_all.xlsx"
 )
 
+write_xlsx(
+  multivariate_dispersion_grassland_all,
+  "plant_only_results/multivariate_dispersion_grassland_all.xlsx"
+)
+
+write_xlsx(
+  multivariate_dispersion_forest_fringe_all,
+  "plant_only_results/multivariate_dispersion_forest_fringe_all.xlsx"
+)
 
 ```
 
@@ -2899,6 +4064,8 @@ biomass_pfg_building_only_plant_R51 <- imap_dfr(
 )
 
 
+# NOTE (repository version): intermediate file for a meeting follow-up, not needed for the analysis:
+# saveRDS(processed_plant_list, file = "nachtrag_meeting_wolfgang-17-3-26/processed_plant_list.Rds")
 
 
 ```
@@ -3006,7 +4173,7 @@ biomass_rel_R13 <- biomass_pfg_building_only_plant_R13 %>%
   ungroup()
 
 
-ggplot(biomass_rel_R13,
+figure_S5_16 <- ggplot(biomass_rel_R13,
        aes(x = pfg, y = rel_abundance)) +
   geom_col() +
   labs(x = "Plant functional group",
@@ -3016,6 +4183,17 @@ ggplot(biomass_rel_R13,
   coord_flip() +
   facet_wrap(~ alternative)
 
+
+figure_S5_16
+
+ggsave(
+  filename = "figures/S5/Figure_S5-16.png",
+  plot = figure_S5_16,        # your existing plot object — replace `p` with whatever it's called in your script
+  width = 12,
+  height = 11,
+  units = "in",
+  dpi = 600
+)
 
 ```
 
@@ -3028,7 +4206,7 @@ biomass_rel_R51 <- biomass_pfg_building_only_plant_R51 %>%
   ungroup()
 
 
-ggplot(biomass_rel_R51,
+figure_S5_17 <- ggplot(biomass_rel_R51,
        aes(x = pfg, y = rel_abundance)) +
   geom_col() +
   labs(x = "Plant functional group",
@@ -3039,6 +4217,17 @@ ggplot(biomass_rel_R51,
   facet_wrap(~ alternative)
 
 
+
+figure_S5_17
+
+ggsave(
+  filename = "figures/S5/Figure_S5-17.png",
+  plot = figure_S5_17,        # your existing plot object — replace `p` with whatever it's called in your script
+  width = 12,
+  height = 11,
+  units = "in",
+  dpi = 600
+)
 ```
 
 
@@ -3272,7 +4461,7 @@ walk2(
   combined_plots_plant,
   names(combined_plots_plant),
   ~ ggsave(
-      filename = paste0("", .y, ".png"),
+      filename = paste0("figures/S5/S5-15_panels/", .y, ".png"),
       plot = .x,
       width = 13,
       height = 7
@@ -3329,7 +4518,7 @@ df_cells_veg <- map_dfr(
 df_cells_veg <- df_cells_veg %>%
   mutate(alternative = factor(alternative, levels = alternative_order_avg_hill_0_whole_design_grassland_plant_opt))
 
-ggplot(df_cells_veg, aes(x = alternative, y = n_cells, 
+figure_S5_7 <- ggplot(df_cells_veg, aes(x = alternative, y = n_cells, 
                      color = habitat, group = habitat)) +
   geom_point(size = 3) +
   #geom_line(linewidth = 1) +
@@ -3340,6 +4529,19 @@ ggplot(df_cells_veg, aes(x = alternative, y = n_cells,
        color = "Community") +
   theme_minimal(base_size = 14)+
   theme(legend.position = "top")
+
+
+
+figure_S5_7
+
+ggsave(
+  filename = "figures/S5/Figure_S5-7.png",
+  plot = figure_S5_7,        # your existing plot object — replace `p` with whatever it's called in your script
+  width = 13,
+  height = 3,
+  units = "in",
+  dpi = 600
+)
 
 
 df_cells_veg %>% filter(habitat == "Grassland") %>% summary()
@@ -3380,5 +4582,295 @@ output %>% filter(habitat == "R13") %>% arrange(result)
 output %>% filter(habitat == "R51") %>% arrange(result)
 
 
+# test <-results_hill_plant$alternative_49_12$R51
+# 
+# test$hill_0[is.na(test$hill_0)] <- 0
+# 
+# denom <- processed_plant_list[["alternative_49_12"]]$nrow_building_with_soil  %>% unique()
+# 
+# test %>% filter(depth > 0) %>% 
+#   summarise(n = sum(count_similar_to_id_building)) == denom
+# 
+# test %>%
+#   filter(depth > 0) %>%
+#   filter(hill_0 != 0) %>%
+#   #select(cell, hill_0, count_similar_to_id_building) %>%
+#   distinct() %>%
+#   summarise(n = sum(count_similar_to_id_building)) %>%
+#   pull(n) / denom %>% unique()
 ```
 
+
+# Evolution of KPIs and design variables across the optimization generations (Figures S5-1 and S5-2)
+
+Mean (line) and standard deviation (ribbon) of each KPI and design variable per
+generation; points are the individual designs. Design IDs in the Wallacei export are
+given as {generation;individual} (0-based) and are split into these two columns.
+
+```{r}
+plant_design_avr_KPIs_all_gen <- read_excel(
+  file.path(base_dir, "03_optimization_grasshopper", "only_plants_optimization", "all_alternatives_across_generations_plant.xlsx"),
+  sheet = 1
+)
+
+plant_design_avr_KPIs_all_gen <- plant_design_avr_KPIs_all_gen %>%
+  rename("KPIs" = "...1") %>%
+  pivot_longer(
+    cols = -KPIs,              # keep the KPI / design-variable column
+    names_to = "Alternative",  # design ID {generation;individual}
+    values_to = "Value"
+  ) %>%
+  mutate(Alternative = gsub("[{}]", "", Alternative)) %>%
+  separate(Alternative, into = c("generation", "solution"), sep = ";", convert = TRUE) %>%
+  filter(!KPIs %in% c("TOPSIS Score"))
+
+plant_design_avr_KPIs_all_gen %>% pull(KPIs) %>% unique()
+```
+
+```{r fig.height= 2.5, fig.width= 10}
+# width 
+# Sort the original data (for consistent plotting order)
+test_sorted_width <- plant_design_avr_KPIs_all_gen %>%
+  filter(KPIs %in% c("dv_A_width", "dv_B_width")) %>%
+  mutate(
+    KPIs = dplyr::recode(
+      KPIs,
+      "dv_A_width" = "Width A",
+      "dv_B_width" = "Width B"
+    )
+  ) %>%
+  arrange(KPIs, generation, solution)
+
+
+# Calculate summary stats for each KPI and generation
+summary_df_width <- test_sorted_width %>% filter(KPIs %in% c("Width A", "Width B")) %>% 
+  group_by(KPIs, generation) %>%
+  summarise(
+    mean_value = mean(Value, na.rm = TRUE),
+    sd_value = sd(Value, na.rm = TRUE),
+    .groups = 'drop'
+  )
+
+# Plot: mean & SD ribbon, plus individual points
+evo_width <- ggplot() +
+  geom_ribbon(data = summary_df_width, 
+              aes(x = generation, ymin = mean_value - sd_value, ymax = mean_value + sd_value), 
+              alpha = 0.2, colour = NA) +
+  geom_line(data = summary_df_width, 
+            aes(x = generation, y = mean_value), 
+            linewidth = 2) +
+  geom_point(data = test_sorted_width, 
+             aes(x = generation, y = Value), 
+             alpha = 0.2, size = 1) +
+  labs(x = "",
+       y = "KPI values") +
+  scale_x_continuous(expand = c(0, 0)) +
+  theme_minimal() +
+  facet_wrap(~KPIs, ncol = 2, scales = "fixed")   # Allow different y axis per KPI
+
+
+evo_width
+```
+
+
+```{r fig.height= 5, fig.width= 10}
+# orientation, Floor, Ratio
+# Sort the original data (for consistent plotting order)
+test_sorted_orientation_floor_ratio  <- plant_design_avr_KPIs_all_gen %>% filter(KPIs %in% c("dv_Orientation", "dv_floor", "dv_ratio")) %>% 
+  mutate(
+  KPIs = dplyr::recode(
+    KPIs,
+    "dv_Orientation" = "Orientation",
+    "dv_floor" = "Number of Floors", 
+    "dv_ratio" = "Identity of Taller Volume", 
+  )) %>%
+  arrange(KPIs, generation, solution)
+
+# Calculate summary stats for each KPI and generation
+summary_df_orientation_floor_ratio <- test_sorted_orientation_floor_ratio %>% filter(KPIs %in% c("Orientation", "Number of Floors", "Identity of Taller Volume")) %>% 
+  group_by(KPIs, generation) %>%
+  summarise(
+    mean_value = mean(Value, na.rm = TRUE),
+    sd_value = sd(Value, na.rm = TRUE),
+    .groups = 'drop'
+  )
+
+# Plot: mean & SD ribbon, plus individual points
+evo_orientation_floor_ratio <- ggplot() +
+  geom_ribbon(data = summary_df_orientation_floor_ratio, 
+              aes(x = generation, ymin = mean_value - sd_value, ymax = mean_value + sd_value), 
+              alpha = 0.2, colour = NA) +
+  geom_line(data = summary_df_orientation_floor_ratio, 
+            aes(x = generation, y = mean_value), 
+            linewidth = 2) +
+  geom_point(data = test_sorted_orientation_floor_ratio, 
+             aes(x = generation, y = Value), 
+             alpha = 0.2, size = 1) +
+  labs(x = "",
+       y = "KPI values") +
+  scale_x_continuous(expand = c(0, 0)) +
+  theme_minimal() +
+  facet_wrap(~KPIs, ncol = 2, scales = "free_y")   # Allow different y axis per KPI
+
+
+evo_orientation_floor_ratio
+```
+
+
+```{r fig.height= 5, fig.width= 10}
+# w2w
+# Sort the original data (for consistent plotting order)
+test_sorted_w2w  <- plant_design_avr_KPIs_all_gen %>% filter(KPIs %in% c("dv_nW2W", "dv_eW2W", "dv_sW2W", "dv_wW2W")) %>% 
+    mutate(
+  KPIs = dplyr::recode(
+    KPIs,
+    "dv_nW2W" = "nW2W",
+    "dv_eW2W" = "eW2W", 
+    "dv_sW2W" = "sW2W", 
+    "dv_wW2W" = "wW2W"
+  )) %>%
+  arrange(KPIs, generation, solution)
+
+# Calculate summary stats for each KPI and generation
+summary_df_w2w <- test_sorted_w2w %>% filter(KPIs %in% c("nW2W", "eW2W", "sW2W", "wW2W")) %>% 
+  group_by(KPIs, generation) %>%
+  summarise(
+    mean_value = mean(Value, na.rm = TRUE),
+    sd_value = sd(Value, na.rm = TRUE),
+    .groups = 'drop'
+  )
+
+# Plot: mean & SD ribbon, plus individual points
+evo_w2w <- ggplot() +
+  geom_ribbon(data = summary_df_w2w, 
+              aes(x = generation, ymin = mean_value - sd_value, ymax = mean_value + sd_value), 
+              alpha = 0.2, colour = NA) +
+  geom_line(data = summary_df_w2w, 
+            aes(x = generation, y = mean_value), 
+            linewidth = 2) +
+  geom_point(data = test_sorted_w2w, 
+             aes(x = generation, y = Value), 
+             alpha = 0.2, size = 1) +
+  labs(x = "",
+       y = "KPI values") +
+  scale_x_continuous(expand = c(0, 0)) +
+  theme_minimal() +
+  facet_wrap(~KPIs, ncol = 2, scales = "fixed")   # Allow different y axis per KPI
+
+evo_w2w
+```
+
+
+```{r fig.height= 5, fig.width= 10}
+# gene depth
+# Sort the original data (for consistent plotting order)
+test_sorted_gene_depth  <- plant_design_avr_KPIs_all_gen %>% filter(KPIs %in% c("dv_gene_0", "dv_gene_10", "dv_gene_25", "dv_gene_50")) %>% 
+  mutate(
+  KPIs = dplyr::recode(
+    KPIs,
+    "dv_gene_0" = "gene 0 cm",
+    "dv_gene_10" = "gene 10 cm", 
+    "dv_gene_25" = "gene 25 cm", 
+    "dv_gene_50" = "gene 50 cm"
+  )) %>%
+  arrange(KPIs, generation, solution)
+
+# Calculate summary stats for each KPI and generation
+summary_df_gene_depth <- test_sorted_gene_depth %>% filter(KPIs %in% c("gene 0 cm", "gene 10 cm", "gene 25 cm", "gene 50 cm")) %>% 
+  group_by(KPIs, generation) %>%
+  summarise(
+    mean_value = mean(Value, na.rm = TRUE),
+    sd_value = sd(Value, na.rm = TRUE),
+    .groups = 'drop'
+  )
+
+# Plot: mean & SD ribbon, plus individual points
+evo_gene_depth <- ggplot() +
+  geom_ribbon(data = summary_df_gene_depth, 
+              aes(x = generation, ymin = mean_value - sd_value, ymax = mean_value + sd_value), 
+              alpha = 0.2, colour = NA) +
+  geom_line(data = summary_df_gene_depth, 
+            aes(x = generation, y = mean_value), 
+            linewidth = 2) +
+  geom_point(data = test_sorted_gene_depth, 
+             aes(x = generation, y = Value), 
+             alpha = 0.2, size = 1) +
+  labs(x = "",
+       y = "KPI values") +
+  scale_x_continuous(expand = c(0, 0)) +
+  theme_minimal() +
+  facet_wrap(~KPIs, ncol = 2, scales = "fixed")   # Allow different y axis per KPI
+
+evo_gene_depth
+
+```
+
+```{r fig.height= 2.5, fig.width= 10}
+# gene depth
+# Sort the original data (for consistent plotting order)
+test_sorted_KPI  <- plant_design_avr_KPIs_all_gen %>% filter(KPIs %in% c("sDep", "Shd")) %>% 
+  mutate(
+  KPIs = dplyr::recode(
+    KPIs,
+    "sDep" = "SD Soil Depth",
+    "Shd" = "SD Shading Values"
+  )) %>%
+  arrange(KPIs, generation, solution)
+
+# Calculate summary stats for each KPI and generation
+summary_df_KPI <- test_sorted_KPI %>% filter(KPIs %in% c("SD Soil Depth", "SD Shading Values")) %>% 
+  group_by(KPIs, generation) %>%
+  summarise(
+    mean_value = mean(Value, na.rm = TRUE),
+    sd_value = sd(Value, na.rm = TRUE),
+    .groups = 'drop'
+  )
+
+# Plot: mean & SD ribbon, plus individual points
+evo_KPI <- ggplot() +
+  geom_ribbon(data = summary_df_KPI, 
+              aes(x = generation, ymin = mean_value - sd_value, ymax = mean_value + sd_value), 
+              alpha = 0.2, colour = NA) +
+  geom_line(data = summary_df_KPI, 
+            aes(x = generation, y = mean_value), 
+            linewidth = 2) +
+  geom_point(data = test_sorted_KPI, 
+             aes(x = generation, y = Value), 
+             alpha = 0.2, size = 1) +
+  labs(x = "Generations",
+       y = "KPI values") +
+  scale_x_continuous(expand = c(0, 0)) +
+  theme_minimal() +
+  facet_wrap(~KPIs, ncol = 2, scales = "fixed")   # Allow different y axis per KPI
+
+evo_KPI
+
+
+ggsave(
+  filename = "figures/S5/Figure_S5-1.png",
+  plot = evo_KPI,
+  width = 10,
+  height = 2.5,
+  units = "in",
+  dpi = 600
+)
+```
+
+```{r fig.height= 15, fig.width=10}
+figure_S5_2 <- plot_grid(
+  evo_width, evo_orientation_floor_ratio, evo_w2w, evo_gene_depth,
+  ncol   = 1,
+  rel_heights = c(1, 2, 2, 2)  # first plot twice as tall as others
+)
+
+
+ggsave(
+  filename = "figures/S5/Figure_S5-2.png",
+  plot = figure_S5_2,
+  width = 10,
+  height = 15,
+  units = "in",
+  dpi = 600
+)
+
+```
