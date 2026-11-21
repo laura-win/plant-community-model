@@ -60,6 +60,11 @@ sensitivity_lm <- function(model, data, id_col, file) {
     slope_p_without_it      = s2[2, 4]
   )
   writexl::write_xlsx(out, file)
+  # data of the fit, with the influential design marked (used for Figure S7-3 in sd_kpis_vs_richness.R)
+  fit_data <- model.frame(model)
+  fit_data$design <- data[[id_col]][used]
+  fit_data$most_influential <- seq_len(nrow(fit_data)) == i
+  write.csv(fit_data, sub("\\.xlsx$", "_data.csv", file), row.names = FALSE)
   print(out)
   invisible(out)
 }

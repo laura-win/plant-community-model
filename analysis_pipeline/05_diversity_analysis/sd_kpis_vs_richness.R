@@ -17,8 +17,11 @@
 #
 # Outputs:
 #   - sd_vs_richness_results/Table_S7-1_sd_vs_richness_regressions.xlsx  (n, slope, SE, p, R² per model)
-#   - figures/S7/Figure_S7-3.png, Figure_S7-4.png   scatter plots with regression lines (plant-only, combined)
-#   - figures/S7/Figure_S7-5.png, Figure_S7-6.png   diagnostic plots of the four models per front
+#   - figures/S7/Figure_S7-3.png   unique combinations ~ planters with soil (Figures S5-11, S6-13), with and
+#                                  without the most influential design (reads the *_sensitivity_data.csv files
+#                                  written by the plant-only and combined scripts)
+#   - figures/S7/Figure_S7-4.png, Figure_S7-5.png   scatter plots with regression lines (plant-only, combined)
+#   - figures/S7/Figure_S7-6.png, Figure_S7-7.png   diagnostic plots of the four models per front
 #
 # Run from this folder (05_diversity_analysis/):  Rscript sd_kpis_vs_richness.R
 
@@ -130,10 +133,10 @@ results_df <- bind_rows(results)
 print(results_df, digits = 3)
 write_xlsx(results_df, file.path("sd_vs_richness_results", "Table_S7-1_sd_vs_richness_regressions.xlsx"))
 
-# Diagnostic plots, one figure per front (Figures S7-5 and S7-6)
-check_lm_grid(models$plant_only, file.path("figures", "S7", "Figure_S7-5.png"),
+# Diagnostic plots, one figure per front (Figures S7-6 and S7-7)
+check_lm_grid(models$plant_only, file.path("figures", "S7", "Figure_S7-6.png"),
               "Regression diagnostics: average richness ~ SD KPIs, plant-only optimization")
-check_lm_grid(models$combined, file.path("figures", "S7", "Figure_S7-6.png"),
+check_lm_grid(models$combined, file.path("figures", "S7", "Figure_S7-7.png"),
               "Regression diagnostics: average richness ~ SD KPIs, combined optimization")
 
 # ---- figures: richness vs each KPI, per community, one figure per front ------------------------
@@ -152,7 +155,38 @@ for (fr in names(fronts)) {
     labs(x = "KPI value", y = richness_label, title = fronts[[fr]]$label) +
     theme_bw()
 
-  fig_no <- c(plant_only = "S7-3", combined = "S7-4")[[fr]]
+  fig_no <- c(plant_only = "S7-4", combined = "S7-5")[[fr]]
   ggsave(file.path("figures", "S7", paste0("Figure_", fig_no, ".png")),
          p, width = 8, height = 6, dpi = 300)
 }
+
+# ---- Figure S7-3: regressions of Figures S5-11 and S6-13 with and without the most influential design ----
+
+sens <- bind_rows(
+  read.csv(file.path("plant_only_results", "regression_unique_combinations_vs_planters_sensitivity_data.csv")) %>%
+    mutate(front = "Plant-only optimization"),
+  read.csv(file.path("combined_human_and_plants_results", "regression_unique_combinations_vs_planters_sensitivity_data.csv")) %>%
+    mutate(front = "Combined optimization")
+) %>%
+  mutate(front = factor(front, levels = c("Plant-only optimization", "Combined optimization")))
+
+sens_lines <- bind_rows(
+  sens %>% mutate(fit = "All designs"),
+  sens %>% filter(!most_influential) %>% mutate(fit = "Without most influential design")
+)
+
+p_sens <- ggplot(sens, aes(x = nrow_building_with_soil, y = unique_combinations)) +
+  geom_smooth(data = sens_lines, aes(linetype = fit), method = "lm", formula = y ~ x,
+              se = FALSE, colour = "black", linewidth = 0.8) +
+  geom_point(aes(colour = most_influential), size = 2.5) +
+  geom_text(data = filter(sens, most_influential), aes(label = design),
+            vjust = -1, size = 3.5, colour = "firebrick") +
+  scale_colour_manual(values = c(`FALSE` = "black", `TRUE` = "firebrick"), guide = "none") +
+  scale_linetype_manual(values = c("All designs" = "solid", "Without most influential design" = "dashed"), name = NULL) +
+  facet_wrap(~ front, scales = "free") +
+  labs(x = "Number of planters with soil",
+       y = "Unique shading x soil-depth combinations") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+ggsave(file.path("figures", "S7", "Figure_S7-3.png"), p_sens, width = 9, height = 4.5, dpi = 300)
