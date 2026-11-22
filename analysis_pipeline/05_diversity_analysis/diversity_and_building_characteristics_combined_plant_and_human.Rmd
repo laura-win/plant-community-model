@@ -1415,6 +1415,10 @@ community_summary <- community_summary %>%
   mutate(building_renamed = factor(building_renamed, levels = alternative_order_avg_hill_0_whole_design_grassland)) %>%
   arrange(building_renamed)
 
+# number of unique grassland compositions per design (Figure S6-20); used by summary_figure.R
+writexl::write_xlsx(community_summary %>% transmute(alternative = paste0("{", gsub("_", ";", gsub("alternative_", "", building)), "}"), n_unique_compositions = n_unique, n_empty_cells = n_empty),
+                    "combined_human_and_plants_results/unique_compositions_grassland.xlsx")
+
 
 
 figure_S6_20 <- ggplot(community_summary, aes(x = building_renamed, y = n_unique)) +
@@ -1741,6 +1745,10 @@ community_summary <- community_summary %>%
 community_summary <- community_summary %>%
   mutate(building_renamed = factor(building_renamed, levels = alternative_order_avg_hill_0_whole_design_grassland)) %>%
   arrange(building_renamed)
+
+# number of unique forest fringe compositions per design (Figure S6-21); used by summary_figure.R
+writexl::write_xlsx(community_summary %>% transmute(alternative = paste0("{", gsub("_", ";", gsub("alternative_", "", building)), "}"), n_unique_compositions = n_unique, n_empty_cells = n_empty),
+                    "combined_human_and_plants_results/unique_compositions_forest_fringe.xlsx")
 
 
 
