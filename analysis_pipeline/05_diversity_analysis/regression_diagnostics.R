@@ -72,3 +72,37 @@ sensitivity_lm <- function(model, data, id_col, file, diag_file = NULL, diag_tit
   print(out)
   invisible(out)
 }
+
+# sequential_sensitivity(model, data, id_col, steps, file, xlsx, title): removes the design with the
+# largest Cook's distance, refits, and repeats `steps` times. Saves the diagnostic plots of all refits
+# (one row per step, check_lm_grid()) and a table of slope and p after each step.
+sequential_sensitivity <- function(model, data, id_col, steps, file, xlsx, title = "") {
+  data    <- as.data.frame(data)
+  used    <- as.integer(names(cooks.distance(model)))
+  current <- data[used, , drop = FALSE]
+  removed <- character(0)
+  fits    <- list()
+  rows    <- list()
+  m <- model
+  for (k in seq_len(steps)) {
+    cd      <- cooks.distance(m)
+    i       <- which.max(cd)
+    removed <- c(removed, current[[id_col]][i])
+    current <- current[-i, , drop = FALSE]
+    m       <- update(model, data = current)
+    s       <- summary(m)$coefficients
+    label   <- paste0("Without ", paste(removed, collapse = ", "))
+    fits[[label]] <- m
+    rows[[k]] <- data.frame(
+      step = k, removed = paste(removed, collapse = ", "), n = nobs(m),
+      slope = s[2, 1], slope_se = s[2, 2], slope_p = s[2, 4], r_squared = summary(m)$r.squared,
+      next_most_influential = current[[id_col]][which.max(cooks.distance(m))],
+      next_max_cooks_distance = max(cooks.distance(m))
+    )
+  }
+  check_lm_grid(fits, file, title)
+  out <- do.call(rbind, rows)
+  writexl::write_xlsx(out, xlsx)
+  print(out)
+  invisible(out)
+}
