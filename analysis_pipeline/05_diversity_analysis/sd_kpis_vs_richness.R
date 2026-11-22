@@ -17,12 +17,13 @@
 #
 # Outputs:
 #   - sd_vs_richness_results/Table_S7-1_sd_vs_richness_regressions.xlsx  (n, slope, SE, p, R² per model)
-#   - figures/S7/Figure_S7-5.png   unique combinations ~ planters with soil (Figures S5-11, S6-13), with and
+#   - figures/S7/Figure_S7-5.png   combined front: linear vs. log-transformed planter number (scatter plot)
+#   - figures/S7/Figure_S7-6.png   unique combinations ~ planters with soil (Figures S5-11, S6-13), with and
 #                                  without the most influential design (reads the *_sensitivity_data.csv files
 #                                  written by the plant-only and combined scripts)
 #   (Figure S7-2, diagnostics of the plant-only refit without {49;1}, is written by the plant-only script)
-#   - figures/S7/Figure_S7-6.png, Figure_S7-7.png   scatter plots with regression lines (plant-only, combined)
-#   - figures/S7/Figure_S7-8.png, Figure_S7-9.png   diagnostic plots of the four models per front
+#   - figures/S7/Figure_S7-7.png, Figure_S7-8.png   scatter plots with regression lines (plant-only, combined)
+#   - figures/S7/Figure_S7-9.png, Figure_S7-10.png   diagnostic plots of the four models per front
 #
 # Run from this folder (05_diversity_analysis/):  Rscript sd_kpis_vs_richness.R
 
@@ -136,11 +137,11 @@ results_df <- bind_rows(results)
 print(results_df, digits = 3)
 write_xlsx(results_df, file.path("sd_vs_richness_results", "Table_S7-1_sd_vs_richness_regressions.xlsx"))
 
-# Diagnostic plots, one figure per front (Figures S7-8 and S7-9)
-check_lm_grid(models$plant_only, file.path("figures", "S7", "Figure_S7-8.png"),
+# Diagnostic plots, one figure per front (Figures S7-9 and S7-10)
+check_lm_grid(models$plant_only, file.path("figures", "S7", "Figure_S7-9.png"),
               "Regression diagnostics: average richness ~ SD KPIs, plant-only optimization",
               ids = model_ids$plant_only)
-check_lm_grid(models$combined, file.path("figures", "S7", "Figure_S7-9.png"),
+check_lm_grid(models$combined, file.path("figures", "S7", "Figure_S7-10.png"),
               "Regression diagnostics: average richness ~ SD KPIs, combined optimization",
               ids = model_ids$combined)
 
@@ -160,12 +161,12 @@ for (fr in names(fronts)) {
     labs(x = "KPI value", y = richness_label, title = fronts[[fr]]$label) +
     theme_bw()
 
-  fig_no <- c(plant_only = "S7-6", combined = "S7-7")[[fr]]
+  fig_no <- c(plant_only = "S7-7", combined = "S7-8")[[fr]]
   ggsave(file.path("figures", "S7", paste0("Figure_", fig_no, ".png")),
          p, width = 8, height = 6, dpi = 300)
 }
 
-# ---- Figure S7-5: regressions of Figures S5-11 and S6-13 with and without the most influential design ----
+# ---- Figure S7-6: regressions of Figures S5-11 and S6-13 with and without the most influential design ----
 
 sens <- bind_rows(
   read.csv(file.path("plant_only_results", "regression_unique_combinations_vs_planters_sensitivity_data.csv")) %>%
@@ -194,4 +195,32 @@ p_sens <- ggplot(sens, aes(x = nrow_building_with_soil, y = unique_combinations)
   theme_bw() +
   theme(legend.position = "bottom")
 
-ggsave(file.path("figures", "S7", "Figure_S7-5.png"), p_sens, width = 9, height = 4.5, dpi = 300)
+ggsave(file.path("figures", "S7", "Figure_S7-6.png"), p_sens, width = 9, height = 4.5, dpi = 300)
+
+# ---- Figure S7-5: combined front, linear model vs. model with log-transformed planter number ----
+
+comb <- read.csv(file.path("combined_human_and_plants_results", "regression_unique_combinations_vs_planters_sensitivity_data.csv"))
+m_lin <- lm(unique_combinations ~ nrow_building_with_soil, data = comb)
+m_log <- lm(unique_combinations ~ log(nrow_building_with_soil), data = comb)
+grid  <- data.frame(nrow_building_with_soil = seq(min(comb$nrow_building_with_soil),
+                                                  max(comb$nrow_building_with_soil), length.out = 400))
+fits  <- bind_rows(
+  grid %>% mutate(fit = predict(m_lin, grid), model = sprintf("Linear (R\u00b2 = %.2f)", summary(m_lin)$r.squared)),
+  grid %>% mutate(fit = predict(m_log, grid), model = sprintf("log(planters) (R\u00b2 = %.2f)", summary(m_log)$r.squared))
+)
+
+p_log_base <- ggplot(comb, aes(x = nrow_building_with_soil, y = unique_combinations)) +
+  geom_line(data = fits, aes(y = fit, linetype = model), colour = "black", linewidth = 0.8) +
+  geom_point(size = 2.5) +
+  scale_linetype_manual(values = c("solid", "dashed"), name = NULL) +
+  labs(y = "Unique shading x soil-depth combinations") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+p_log <- cowplot::plot_grid(
+  p_log_base + labs(x = "Number of planters with soil", title = "a) Linear x-axis"),
+  p_log_base + scale_x_log10() + labs(x = "Number of planters with soil (log scale)", title = "b) Logarithmic x-axis"),
+  ncol = 2
+)
+
+ggsave(file.path("figures", "S7", "Figure_S7-5.png"), p_log, width = 10, height = 4.8, dpi = 300, bg = "white")
