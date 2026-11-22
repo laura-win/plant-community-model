@@ -180,6 +180,7 @@ These scripts rank the Pareto-front designs of each optimization with TOPSIS and
 | S7-6 | Regressions of S5-11 and S6-13 with and without the most influential design | `sd_kpis_vs_richness.R` | `p_sens` |
 | S7-7, S7-8 | Average richness vs. SD of soil depth and SD of shading (plant-only, combined) | `sd_kpis_vs_richness.R` | |
 | S7-9, S7-10 | Regression diagnostics for S7-7 and S7-8 | `sd_kpis_vs_richness.R` | `check_lm_grid()` |
+| Summary figure (main text) | Building form (human KPIs) → microhabitats (plant KPIs) → plant diversity across the three scenarios; sweet spots on the combined front | `summary_figure.R` | `fig` → `figures/main/Figure_summary.png` |
 
 Figure S2.3-4 (grassland community simulated alone) comes from a separate model run that is not part of this repository.
 

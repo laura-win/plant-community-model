@@ -1,7 +1,8 @@
 # Summary figure of the main findings (main text, end of the Results; reviewer comments R1.8 / R2.7).
 #
-# Top row: the chain building form -> microhabitats -> plant diversity, compared across the three
-#          optimization scenarios (human-only, plant-only, combined). Each dot is one Pareto-front design;
+# Top block: the chain building form (the three human KPIs) -> microhabitats (the two plant KPIs and the
+#          resulting number of shading x soil-depth combinations) -> plant diversity, compared across the
+#          three optimization scenarios (human-only, plant-only, combined). Each dot is one Pareto-front design;
 #          large dot and whiskers = median and range.
 # Bottom row: "sweet spots" on the combined front: average richness per design against the number of
 #          planters with soil, compared with the range reached on the plant-only front. Designs as compact
@@ -98,14 +99,25 @@ scen_panel <- function(d, title, fmt, absent = character(0), absent_label = "", 
   p
 }
 
-kp <- kpis %>% filter(scenario != "Plant-only") %>% transmute(design, scenario, value = Scof)
-p_form <- scen_panel(kp, "Shape coefficient (m\u00b2/m\u00b3)\nlower = more compact",
-                     function(v) sprintf("%.2f", v), absent = "Plant-only",
-                     absent_label = "not an\nobjective", floor0 = FALSE)
+# a value panel per KPI; scenarios for which a KPI was not an objective are marked as such
+kpis <- kpis %>% mutate(Sdep = coalesce(Sdep, sDep))   # spelled sDep (plant-only) or Sdep (combined)
+kpi_panel <- function(var, title, fmt, absent, floor0 = TRUE) {
+  d <- kpis %>% filter(scenario != absent) %>% transmute(design, scenario, value = .data[[var]])
+  scen_panel(d, title, fmt, absent = absent, absent_label = "not an\nobjective", floor0 = floor0)
+}
+f2 <- function(v) sprintf("%.2f", v)
+# 1 building form: the three human KPIs
+p_scof <- kpi_panel("Scof", "Shape coefficient (m\u00b2/m\u00b3)\nlower = more compact", f2, "Plant-only", floor0 = FALSE)
+p_w2w  <- kpi_panel("W2W", "Window-to-wall ratio\nhigher = more daylight", f2, "Plant-only", floor0 = FALSE)
+p_svol <- kpi_panel("Svol", "Soil volume (m\u00b3)\nlower = less structural load", function(v) sprintf("%.0f", v), "Plant-only")
+# 2 microhabitats: the two plant KPIs and the resulting number of conditions
+p_sdep <- kpi_panel("Sdep", "SD of soil depth (m)\nhigher = more heterogeneous", f2, "Human-only")
+p_shd  <- kpi_panel("Shd", "SD of shading\nhigher = more heterogeneous", f2, "Human-only")
 p_comb <- scen_panel(habitat %>% transmute(design, scenario, value = combinations),
                      "Unique shading \u00d7 soil-depth\ncombinations", function(v) sprintf("%.0f", v))
 p_comb <- p_comb + annotate("text", x = "Human-only", y = 40, label = "none\n(no soil)", size = 2.2,
                             colour = "#9a9a9a", lineheight = 0.9)
+# 3 plant diversity
 rich_panel <- function(hab) {
   d <- richness %>% filter(habitat == hab) %>% transmute(design, scenario, value = richness)
   scen_panel(d, paste0("Mean richness, ", tolower(hab), "\n(PFGs per vegetated planter)"),
@@ -113,6 +125,10 @@ rich_panel <- function(hab) {
 }
 p_rg <- rich_panel("Grassland")
 p_rf <- rich_panel("Forest fringe")
+p_pool <- ggdraw() + draw_label(paste0("Species pool\n\nEvery design with soil,\nplant-only and combined,\n",
+                                       "supports all PFGs:\n12 grassland and\n13 forest fringe"),
+                                size = 7.2, colour = ink, lineheight = 1.15, fontfamily = "DejaVu Sans") +
+  theme(plot.background = element_rect(fill = "#f6f6f4", colour = NA))
 
 # ---- bottom row: sweet spots on the combined front ---------------------------------------------------
 band <- richness %>% filter(scenario == "Plant-only") %>% group_by(habitat) %>%
@@ -142,7 +158,7 @@ sweet_panel <- function(hab) {
                        name = NULL) +
     scale_x_log10(limits = c(12, 6000), breaks = c(20, 50, 200, 500, 2000, 5000),
                   labels = scales::label_comma()) +
-    expand_limits(y = 0) +
+    expand_limits(y = c(0, b$hi * 1.09)) +
     labs(title = paste0(hab, ": ", n_in, " of ", nrow(d), " combined designs\nwithin the plant-only range"),
          x = "Planters with soil (log scale)", y = "Mean richness (PFGs)") +
     theme_sum + theme(axis.title = element_text(size = 7, colour = ink),
@@ -156,27 +172,32 @@ p_sf <- sweet_panel("Forest fringe")
 leg  <- get_plot_component(p_sf, "guide-box-bottom")
 
 # ---- assemble -------------------------------------------------------------------------------------------
-top    <- plot_grid(p_form, p_comb, p_rg, p_rf, nrow = 1, rel_widths = c(1, 1, 1, 1),
-                    labels = c("a", "b", "c", "d"), label_size = 9)
+col1 <- plot_grid(p_scof, p_w2w, p_svol, ncol = 1, labels = c("a", "b", "c"), label_size = 9)
+col2 <- plot_grid(p_sdep, p_shd, p_comb, ncol = 1, labels = c("d", "e", "f"), label_size = 9)
+col3 <- plot_grid(p_rg, p_rf, plot_grid(NULL, p_pool, NULL, nrow = 1, rel_widths = c(0.12, 1, 0.12)),
+                  ncol = 1, labels = c("g", "h", ""), label_size = 9)
+top    <- plot_grid(col1, col2, col3, nrow = 1)
 bottom <- plot_grid(p_sg + theme(legend.position = "none"), p_sf + theme(legend.position = "none"),
-                    nrow = 1, labels = c("e", "f"), label_size = 9)
+                    nrow = 1, labels = c("i", "j"), label_size = 9)
 
-stage <- function(x, lab) draw_label(lab, x = x, y = 0.955, size = 9.5, fontface = "bold", colour = ink)
-arrow_at <- function(x0, x1) draw_line(x = c(x0, x1), y = c(0.955, 0.955), colour = "#444444", size = 0.5,
+ytop <- 0.972
+stage <- function(x, lab) draw_label(lab, x = x, y = ytop, size = 9.5, fontface = "bold", colour = ink,
+                                     fontfamily = "DejaVu Sans")
+sub   <- function(x, lab) draw_label(lab, x = x, y = ytop - 0.018, size = 7, colour = muted, fontfamily = "DejaVu Sans")
+arrow_at <- function(x0, x1) draw_line(x = c(x0, x1), y = c(ytop, ytop), colour = "#444444", size = 0.5,
                                        arrow = grid::arrow(length = grid::unit(1.6, "mm"), type = "closed"))
 fig <- ggdraw() +
-  draw_plot(top,    x = 0, y = 0.50, width = 1, height = 0.43) +
-  draw_plot(bottom, x = 0, y = 0.05, width = 1, height = 0.36) +
-  draw_plot(leg,    x = 0, y = 0.005, width = 1, height = 0.045) +
-  stage(0.125, "1  Building form") + arrow_at(0.215, 0.285) +
-  stage(0.375, "2  Microhabitats") + arrow_at(0.462, 0.535) +
-  stage(0.75,  "3  Plant diversity") +
-  draw_line(x = c(0.52, 0.98), y = c(0.94, 0.94), colour = "#bbbbbb", size = 0.3) +
+  draw_plot(top,    x = 0, y = 0.355, width = 1, height = 0.595) +
+  draw_plot(bottom, x = 0, y = 0.035, width = 1, height = 0.255) +
+  draw_plot(leg,    x = 0, y = 0.003, width = 1, height = 0.03) +
+  stage(0.167, "1  Building form") + sub(0.167, "human KPIs") + arrow_at(0.285, 0.38) +
+  stage(0.5,   "2  Microhabitats") + sub(0.5, "plant KPIs") + arrow_at(0.62, 0.715) +
+  stage(0.833, "3  Plant diversity") + sub(0.833, "simulated") +
   draw_label("Sweet spots on the combined front: more planters do not mean higher richness",
-             x = 0.5, y = 0.462, size = 9.5, fontface = "bold", colour = ink) +
-  draw_label("Shaded band = range of the plant-only designs, dashed line = their median. Every combined design with soil\nsupports all PFGs of the species pool (12 grassland, 13 forest fringe), as on the plant-only front.",
-             x = 0.5, y = 0.43, size = 6.8, colour = muted, lineheight = 1.1)
+             x = 0.5, y = 0.325, size = 9.5, fontface = "bold", colour = ink, fontfamily = "DejaVu Sans") +
+  draw_label("Shaded band = range of the plant-only designs, dashed line = their median",
+             x = 0.5, y = 0.305, size = 6.8, colour = muted, fontfamily = "DejaVu Sans")
 
-ggsave("figures/main/Figure_summary.png", fig, width = 7.2, height = 7.4, dpi = 300, bg = "white",
+ggsave("figures/main/Figure_summary.png", fig, width = 7.2, height = 9.2, dpi = 300, bg = "white",
        device = ragg::agg_png)  # special characters written as \u escapes so they also render in a C locale
 message("Saved figures/main/Figure_summary.png")
