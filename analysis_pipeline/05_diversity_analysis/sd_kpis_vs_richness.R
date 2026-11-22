@@ -154,10 +154,21 @@ for (fr in names(fronts)) {
     mutate(predictor = factor(predictors[predictor], levels = predictors),
            habitat   = factor(habitat, levels = c("Grassland", "Forest Fringe")))
 
+  # slope, p and R² of each regression (Table S7-1), printed in the panels
+  fmt_p <- function(p) ifelse(p < 0.001, "p < 0.001", sprintf("p = %.3f", p))
+  labs_fr <- results_df %>%
+    filter(front == fronts[[fr]]$label) %>%
+    transmute(habitat   = factor(community, levels = c("Grassland", "Forest Fringe")),
+              predictor = factor(predictor, levels = predictors),
+              label     = sprintf("slope = %.2f \u00b1 %.2f\n%s, R\u00b2 = %.2f", slope, slope_se, fmt_p(slope_p), r_squared))
+
   p <- ggplot(d, aes(x = kpi_value, y = richness)) +
     geom_point(size = 2.5) +
     geom_smooth(method = "lm", formula = y ~ x, se = TRUE, colour = "black", linewidth = 0.8) +
-    facet_grid(habitat ~ predictor, scales = "free_x") +
+    geom_text(data = labs_fr, aes(x = -Inf, y = Inf, label = label),
+              hjust = -0.05, vjust = 1.2, size = 3, lineheight = 0.95) +
+    scale_y_continuous(expand = expansion(mult = c(0.05, 0.25))) +
+    facet_grid(habitat ~ predictor, scales = "free") +
     labs(x = "KPI value", y = richness_label, title = fronts[[fr]]$label) +
     theme_bw()
 
