@@ -137,6 +137,23 @@ results_df <- bind_rows(results)
 print(results_df, digits = 3)
 write_xlsx(results_df, file.path("sd_vs_richness_results", "Table_S7-1_sd_vs_richness_regressions.xlsx"))
 
+# ---- correlation between the two predictors ----------------------------------------------------
+# Pearson correlation between SD of soil depth and SD of shading on each front (one row per design,
+# same designs as in the regressions). A strong correlation means the effects of the two KPIs on
+# richness cannot be separated in the single-predictor regressions above.
+kpi_cor <- data_all %>%
+  distinct(front, alternative, sd_soil_depth, sd_shading) %>%
+  group_by(front) %>%
+  summarise(
+    front_label = fronts[[first(front)]]$label,
+    n           = n(),
+    pearson_r   = cor(sd_soil_depth, sd_shading),
+    p_value     = cor.test(sd_soil_depth, sd_shading)$p.value,
+    .groups = "drop"
+  )
+print(kpi_cor, digits = 3)
+write_xlsx(kpi_cor, file.path("sd_vs_richness_results", "correlation_sd_soil_depth_vs_sd_shading.xlsx"))
+
 # Diagnostic plots, one figure per front (Figures S7-9 and S7-10)
 check_lm_grid(models$plant_only, file.path("figures", "S7", "Figure_S7-9.png"),
               "Regression diagnostics: average richness ~ SD KPIs, plant-only optimization",
