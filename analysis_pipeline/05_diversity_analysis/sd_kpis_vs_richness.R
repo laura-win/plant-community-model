@@ -93,6 +93,7 @@ predictors <- c(sd_soil_depth = "SD of soil depth (m)", sd_shading = "SD of shad
 
 results <- list()
 models  <- list()
+model_ids <- list()
 for (fr in names(fronts)) {
   for (hab in c("Grassland", "Forest Fringe")) {
     for (x in names(predictors)) {
@@ -101,6 +102,7 @@ for (fr in names(fronts)) {
 
       name <- paste("sd_vs_richness", fr, gsub(" ", "_", tolower(hab)), x, sep = "_")
       models[[fr]][[paste0(hab, ": richness ~ ", predictors[[x]])]] <- model
+      model_ids[[fr]][[paste0(hab, ": richness ~ ", predictors[[x]])]] <- d$alternative
 
       s <- summary(model)$coefficients
 
@@ -136,9 +138,11 @@ write_xlsx(results_df, file.path("sd_vs_richness_results", "Table_S7-1_sd_vs_ric
 
 # Diagnostic plots, one figure per front (Figures S7-8 and S7-9)
 check_lm_grid(models$plant_only, file.path("figures", "S7", "Figure_S7-8.png"),
-              "Regression diagnostics: average richness ~ SD KPIs, plant-only optimization")
+              "Regression diagnostics: average richness ~ SD KPIs, plant-only optimization",
+              ids = model_ids$plant_only)
 check_lm_grid(models$combined, file.path("figures", "S7", "Figure_S7-9.png"),
-              "Regression diagnostics: average richness ~ SD KPIs, combined optimization")
+              "Regression diagnostics: average richness ~ SD KPIs, combined optimization",
+              ids = model_ids$combined)
 
 # ---- figures: richness vs each KPI, per community, one figure per front ------------------------
 

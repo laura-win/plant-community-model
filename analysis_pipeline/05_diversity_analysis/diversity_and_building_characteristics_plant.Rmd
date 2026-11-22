@@ -3427,7 +3427,8 @@ df_summary <- df_summary %>%
 model <- lm(unique_combinations ~ nrow_building_with_soil, data = df_summary)
 summary(model)
 
-check_lm(model, "figures/S7/Figure_S7-1.png", "Plant-only: unique combinations ~ planters with soil (Figure S5-11)")
+check_lm(model, "figures/S7/Figure_S7-1.png", "Plant-only: unique combinations ~ planters with soil (Figure S5-11)",
+         ids = df_summary$alt_short[as.integer(names(residuals(model)))])
 sensitivity_lm(model, df_summary, "alt_short", "plant_only_results/regression_unique_combinations_vs_planters_sensitivity.xlsx")
 # Figure S7-2: sequential sensitivity analysis, removing the most influential design three times in a row
 sequential_sensitivity(model, df_summary, "alt_short", steps = 3,
