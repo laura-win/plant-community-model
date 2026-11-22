@@ -46,6 +46,9 @@ library(tidyverse)
 #library(tidyr)
 library(purrr)
 library(ggplot2)
+# figure labels as in the main text: PH_3 instead of {49;3}, WWR instead of W2W (masks ggsave())
+design_prefix <- "PH_"
+source("figure_labels.R")
 library(RColorBrewer)
 library(rgl)
 library(knitr)
@@ -2487,76 +2490,48 @@ joined_sd_mean <- df_sd_equal_clean %>%
 
 dodge_width <- 0.5
 
-for_figure_4 <-ggplot(combined_df_equal_for_species_richness_whole_design_long,
-       aes(x = alternative_2)) +
-  
-  # --- RANGE (min–max) ---
+# Figure 4 (top panel), revised after review (R2): only richness is shown - mean (point), weighted SD
+# (error bar) and range (min-max, thin line) per design; the rescaled total PFG abundance was removed
+# (it is still computed above and available in combined_df_equal_for_species_richness_whole_design).
+community_cols <- c("Grassland" = "limegreen", "Forest Fringe" = "purple3")
+for_figure_4 <- ggplot(joined_sd_mean, aes(x = alternative_2, colour = habitat, group = habitat)) +
+  # --- RANGE (min-max) ---
   geom_linerange(
     data = df_range_equal_wide,
-    aes(ymin = min, ymax = max, colour = habitat, group = habitat),
-                alpha = 0.25, 
-                linewidth = 0.8, 
-                linetype = "dashed",
-    position = position_dodge(width = dodge_width)
+    aes(x = alternative_2, ymin = min, ymax = max, colour = habitat, group = habitat),
+    alpha = 0.45, linewidth = 0.5,
+    position = position_dodge(width = dodge_width), inherit.aes = FALSE
   ) +
-
   # --- SD ERROR BARS ---
   geom_errorbar(
-    data = joined_sd_mean,
-    aes(
-      x = alternative_2,
-      ymin = pmax(mean - sd, 0),   # optional: SD nicht unter 0 fallen lassen
-      ymax = mean + sd,
-      colour = habitat,
-      group = habitat
-    ),
-    width = 0.15,
-    alpha = 0.7,
+    aes(ymin = pmax(mean - sd, 0), ymax = mean + sd),
+    width = 0.25, linewidth = 0.7,
     position = position_dodge(width = dodge_width)
   ) +
-
-  # --- MEAN + BIOMASS POINTS ---
+  # --- MEAN ---
   geom_point(
-    aes(
-      y = value,
-      fill = habitat,
-      shape = shape_label,
-      colour = habitat,
-      group = habitat
-    ),
-    size = 2,
+    aes(y = mean, fill = habitat),
+    shape = 21, colour = "white", size = 2.6, stroke = 0.5,
     position = position_dodge(width = dodge_width)
   ) +
-  
-  scale_fill_manual(
-    name = "Simulated Plant Community",
-    values = c("Grassland" = "limegreen", "Forest Fringe" = "purple3")
+  # --- MEAN VALUES AS LABELS (readable per building) ---
+  geom_text(
+    aes(y = pmin(mean + sd, 13) + 0.35, label = sprintf("%.1f", mean)),
+    size = 3.1, vjust = 0, show.legend = FALSE,
+    position = position_dodge(width = dodge_width)
   ) +
-  scale_colour_manual(
-    name = "Simulated Plant Community",
-    values = c("Grassland" = "limegreen", "Forest Fringe" = "purple3")
-  ) +
-  
-  scale_shape_manual(
-    name = "Metric",
-    values = c(
-      "Average Richness on whole Design" = 21,
-      "Total Abundance" = 8
-    )
-  ) +
-  
+  scale_fill_manual(name = "Simulated plant community", values = community_cols) +
+  scale_colour_manual(name = "Simulated plant community", values = community_cols) +
   scale_x_discrete(limits = alt_levels_2, sec.axis = dup_axis()) +
-  
-  labs(x = "Pareto Solutions") +
-  theme_minimal() +
-  theme(legend.position = "top") +
-  
-  scale_y_continuous(
-  name = "Average Richness on whole Design",
-  breaks = 0:13,   # or however many integers you need
-  sec.axis = sec_axis(~ ., name = "Scaled Total PFG Abundance on Building")
-)
-
+  scale_y_continuous(name = "Average richness on whole design\n(PFGs per planter)", breaks = seq(0, 14, 2),
+                     limits = c(0, 14), expand = expansion(mult = c(0, 0.02))) +
+  labs(x = "Pareto solutions",
+       caption = "Point = mean, error bar = SD, thin line = range (min-max) across all planters of the design") +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "top", legend.title = element_text(margin = margin(r = 10)),
+        legend.text = element_text(margin = margin(r = 12)),
+        panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
+        plot.caption = element_text(colour = "grey40", size = 9))
 
 for_figure_4
 
@@ -2564,7 +2539,7 @@ ggsave(
   filename = "figures/main/for_figure_4.png",
   plot = for_figure_4,        # your existing plot object — replace `p` with whatever it's called in your script
   width = 15,
-  height = 4,
+  height = 4.5,
   units = "in",
   dpi = 600
 )

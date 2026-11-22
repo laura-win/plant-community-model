@@ -15,8 +15,11 @@
 
 dir.create("figures/S7", recursive = TRUE, showWarnings = FALSE)
 
+lab_ids <- function(ids) if (exists("relabel_text")) relabel_text(ids) else ids  # P_3 / PH_3 (figure_labels.R)
+
 check_lm <- function(model, file, title = "", ids = NULL) {
   if (is.null(ids)) ids <- names(residuals(model))
+  ids <- lab_ids(ids)
   png(file, width = 8, height = 8, units = "in", res = 300)
   par(mfrow = c(2, 2), oma = c(0, 0, 2, 0))
   plot(model, which = c(1, 2, 3, 5), labels.id = ids,
@@ -29,13 +32,13 @@ check_lm_grid <- function(models, file, title = "", ids = NULL) {
   png(file, width = 14, height = 3.6 * length(models) + 0.6, units = "in", res = 300)
   par(mfrow = c(length(models), 4), oma = c(0, 4, 3, 0), mar = c(4.5, 4.5, 3, 1))
   for (nm in names(models)) {
-    lab <- if (!is.null(ids[[nm]])) ids[[nm]] else names(residuals(models[[nm]]))
+    lab <- if (!is.null(ids[[nm]])) lab_ids(ids[[nm]]) else names(residuals(models[[nm]]))
     plot(models[[nm]], which = c(1, 2, 3, 5), labels.id = lab, sub.caption = "", caption = list(
       "Residuals vs Fitted", "Q-Q Residuals", "Scale-Location", "", "Residuals vs Leverage"))
-    mtext(paste0(nm, " (n = ", nobs(models[[nm]]), ")"), side = 2, outer = TRUE, line = 1.5,
+    mtext(paste0(lab_ids(nm), " (n = ", nobs(models[[nm]]), ")"), side = 2, outer = TRUE, line = 1.5,
           at = 1 - (match(nm, names(models)) - 0.5) / length(models), cex = 0.9)
   }
-  mtext(title, outer = TRUE, line = 1, cex = 1.2, font = 2)
+  mtext(lab_ids(title), outer = TRUE, line = 1, cex = 1.2, font = 2)
   dev.off()
   invisible(models)
 }

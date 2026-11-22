@@ -36,6 +36,7 @@ library(writexl)
 library(ggplot2)
 
 source("regression_diagnostics.R")  # check_lm(): diagnostic plots
+source("figure_labels.R")         # figure labels P_3 / PH_3 instead of {49;3}, WWR instead of W2W
 
 dir.create("sd_vs_richness_results", showWarnings = FALSE)
 
@@ -155,9 +156,11 @@ print(kpi_cor, digits = 3)
 write_xlsx(kpi_cor, file.path("sd_vs_richness_results", "correlation_sd_soil_depth_vs_sd_shading.xlsx"))
 
 # Diagnostic plots, one figure per front (Figures S7-9 and S7-10)
+design_prefix <- "P_"   # plant-only designs
 check_lm_grid(models$plant_only, file.path("figures", "S7", "Figure_S7-9.png"),
               "Regression diagnostics: average richness ~ SD KPIs, plant-only optimization",
               ids = model_ids$plant_only)
+design_prefix <- "PH_"  # combined designs
 check_lm_grid(models$combined, file.path("figures", "S7", "Figure_S7-10.png"),
               "Regression diagnostics: average richness ~ SD KPIs, combined optimization",
               ids = model_ids$combined)
@@ -198,9 +201,9 @@ for (fr in names(fronts)) {
 
 sens <- bind_rows(
   read.csv(file.path("plant_only_results", "regression_unique_combinations_vs_planters_sensitivity_data.csv")) %>%
-    mutate(front = "Plant-only optimization"),
+    mutate(front = "Plant-only optimization", design = relabel_text(design, "P_")),
   read.csv(file.path("combined_human_and_plants_results", "regression_unique_combinations_vs_planters_sensitivity_data.csv")) %>%
-    mutate(front = "Combined optimization")
+    mutate(front = "Combined optimization", design = relabel_text(design, "PH_"))
 ) %>%
   mutate(front = factor(front, levels = c("Plant-only optimization", "Combined optimization")))
 

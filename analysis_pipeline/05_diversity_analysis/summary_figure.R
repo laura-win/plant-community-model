@@ -33,6 +33,7 @@ base_dir <- ".."  # = analysis_pipeline/
 suppressPackageStartupMessages({
   library(dplyr); library(tidyr); library(readxl); library(ggplot2); library(cowplot); library(ggrepel)
 })
+design_prefix <- "PH_"; source("figure_labels.R")  # design labels PH_3 instead of {49;3}
 dir.create("figures/main", recursive = TRUE, showWarnings = FALSE)
 dir.create("figures/other", recursive = TRUE, showWarnings = FALSE)
 
