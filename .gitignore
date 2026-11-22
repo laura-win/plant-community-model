@@ -92,3 +92,5 @@ analysis_pipeline/check_report.md
 
 # Figures written by the Stage 5 scripts (regenerate by running them)
 analysis_pipeline/05_diversity_analysis/figures/
+analysis_pipeline/05_diversity_analysis/Rplots.pdf
+analysis_pipeline/05_diversity_analysis/*.html
