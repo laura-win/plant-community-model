@@ -183,6 +183,7 @@ These scripts rank the Pareto-front designs of each optimization with TOPSIS and
 | S7-7, S7-8 | Average richness vs. SD of soil depth and SD of shading (plant-only, combined) | `sd_kpis_vs_richness.R` | |
 | S7-9, S7-10 | Regression diagnostics for S7-7 and S7-8 | `sd_kpis_vs_richness.R` | `check_lm_grid()` |
 | Summary figure (main text) | Building form (human KPIs) → microhabitats (plant KPIs, unique combinations) → plant diversity (mean richness, unique compositions) across the three scenarios, with key findings; reads `*_results/unique_compositions_*.xlsx` written by the plant-only and combined scripts. Also writes `figures/other/Figure_summary_richness_vs_planters.png` (combined front: richness vs. planters with soil) | `summary_figure.R` | `fig` → `figures/main/Figure_summary.png` |
+| Community compositions (main text) | Vegetated shading × soil-depth combinations per design, split by community composition (colour = depth × light class, hatching = variant a/b/c), for both fronts and communities; reads `*_results/composition_bars_*.rds` written by the plant-only and combined scripts (run them first) | `composition_figure.R` | `fig` → `figures/main/Figure_compositions.png` |
 
 Figure S2.3-4 (grassland community simulated alone) comes from a separate model run that is not part of this repository.
 

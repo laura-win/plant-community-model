@@ -1255,6 +1255,7 @@ label_df$building_renamed_2 <- gsub(".*;(\\d+)\\}", "P_\\1", label_df$building_r
 label_df$building_renamed_2 <- factor(label_df$building_renamed_2, levels = ordered_renamed2)
 
 
+saveRDS(list(d = community_long2, lab = label_df), file.path("plant_only_results/composition_bars_grassland.rds"))  # data for composition_figure.R
 community_plant_only_grassland_bar <- ggplot(community_long2, aes(x = building_renamed_2, y = n_cells, fill = matched_community_id)) +
   geom_col(position = "stack") +
   geom_text(
@@ -1585,6 +1586,7 @@ label_df$building_renamed_2 <- gsub(".*;(\\d+)\\}", "P_\\1", label_df$building_r
 label_df$building_renamed_2 <- factor(label_df$building_renamed_2, levels = ordered_renamed2)
 
 
+saveRDS(list(d = community_long2, lab = label_df), file.path("plant_only_results/composition_bars_forest_fringe.rds"))  # data for composition_figure.R
 community_plant_only_forest_fringe_bar <- ggplot(community_long2, aes(x = building_renamed_2, y = n_cells, fill = matched_community_id)) +
   geom_col(position = "stack") +
   geom_text(
