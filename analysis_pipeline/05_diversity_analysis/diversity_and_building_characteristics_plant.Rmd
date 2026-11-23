@@ -1273,8 +1273,8 @@ community_plant_only_grassland_bar <- ggplot(community_long2, aes(x = building_r
   labs(
     title = "Community Composition Across Buildings",
     subtitle = "Each colour = one unique plant community",
-    x = "Pareto Front Solution",
-    y = "Number of Vegetated Cells",
+    x = "Design",
+    y = "Number of vegetated shading \u00d7 soil-depth combinations",
     fill = "Community ID"
   ) +
   theme(legend.position = "top",
@@ -1603,8 +1603,8 @@ community_plant_only_forest_fringe_bar <- ggplot(community_long2, aes(x = buildi
   labs(
     title = "Community Composition Across Buildings",
     subtitle = "Each colour = one unique plant community",
-    x = "Pareto Front Solution",
-    y = "Number of Vegetated Cells",
+    x = "Design",
+    y = "Number of vegetated shading \u00d7 soil-depth combinations",
     fill = "Community ID"
   ) +
   theme(legend.position = "top",

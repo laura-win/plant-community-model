@@ -1596,8 +1596,8 @@ community_combined_grassland_bar <- ggplot(community_long2, aes(x = building_ren
   labs(
     title = "Community Composition Across Buildings",
     subtitle = "Each colour = one unique plant community",
-    x = "Pareto Front Solution",
-    y = "Number of Vegetated Cells",
+    x = "Design",
+    y = "Number of vegetated shading \u00d7 soil-depth combinations",
     fill = "Community ID"
   ) +
   theme(legend.position = "bottom",
@@ -1636,8 +1636,8 @@ community_combined_grassland_bar_legend_right <- ggplot(community_long2, aes(x =
   labs(
     title = "Community Composition Across Buildings",
     subtitle = "Each colour = one unique plant community",
-    x = "Pareto Front Solution",
-    y = "Number of Vegetated Cells",
+    x = "Design",
+    y = "Number of vegetated shading \u00d7 soil-depth combinations",
     fill = "Community ID"
   ) +
   theme(legend.position = "right",
@@ -1936,8 +1936,8 @@ community_combined_forest_fringe_bar <- ggplot(community_long2, aes(x = building
   labs(
     title = "Community Composition Across Buildings",
     subtitle = "Each colour = one unique plant community",
-    x = "Pareto Front Solution",
-    y = "Number of Vegetated Cells",
+    x = "Design",
+    y = "Number of vegetated shading \u00d7 soil-depth combinations",
     fill = "Community ID"
   ) +
   theme(legend.position = "bottom",
@@ -1974,8 +1974,8 @@ community_combined_forest_fringe_bar_legend_right <- ggplot(community_long2, aes
   labs(
     title = "Community Composition Across Buildings",
     subtitle = "Each colour = one unique plant community",
-    x = "Pareto Front Solution",
-    y = "Number of Vegetated Cells",
+    x = "Design",
+    y = "Number of vegetated shading \u00d7 soil-depth combinations",
     fill = "Community ID"
   ) +
   theme(legend.position = "right",
