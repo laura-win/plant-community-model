@@ -1579,6 +1579,7 @@ label_df$building_renamed_2 <- factor(label_df$building_renamed_2, levels = new_
 sum(is.na(community_long2$building_renamed_2))
 sum(is.na(label_df$building_renamed_2))
 
+saveRDS(list(d = community_long2, lab = label_df), file.path("combined_human_and_plants_results/composition_bars_grassland.rds"))  # data for composition_figure.R
 community_combined_grassland_bar <- ggplot(community_long2, aes(x = building_renamed_2, y = n_cells, fill = community_id)) +
   geom_col(position = "stack") +
   geom_text(
@@ -1919,6 +1920,7 @@ label_df$building_renamed_2 <- factor(label_df$building_renamed_2, levels = new_
 sum(is.na(community_long2$building_renamed_2))
 sum(is.na(label_df$building_renamed_2))
 
+saveRDS(list(d = community_long2, lab = label_df), file.path("combined_human_and_plants_results/composition_bars_forest_fringe.rds"))  # data for composition_figure.R
 community_combined_forest_fringe_bar <- ggplot(community_long2, aes(x = building_renamed_2, y = n_cells, fill = community_id)) +
   geom_col(position = "stack") +
   geom_text(
