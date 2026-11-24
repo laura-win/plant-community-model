@@ -40,7 +40,7 @@ dir.create("figures/other", recursive = TRUE, showWarnings = FALSE)
 scenarios <- c("Human-only", "Plant-only", "Combined")
 scen_col  <- c("Human-only" = "#8a8a8a", "Plant-only" = "#3d8b3d", "Combined" = "#2f6db5")
 ink <- "#222222"; muted <- "#666666"; absent_col <- "#9a9a9a"
-font <- "DejaVu Sans"
+font <- "Arial"
 compact_limit <- 0.195   # shape coefficient of the human-only optimum (0.188-0.189), rounded up
 results_dir <- c("Plant-only" = "plant_only_results", "Combined" = "combined_human_and_plants_results")
 
