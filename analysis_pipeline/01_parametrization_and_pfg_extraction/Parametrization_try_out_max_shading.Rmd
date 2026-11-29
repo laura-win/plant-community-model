@@ -1,0 +1,789 @@
+---
+title: "PARAMETRIZATION of PFGs FOR ECOL MOD/FATE HD"
+output: html_notebook
+---
+
+
+# ==== WORKING DIRECTORY ====
+# All paths are relative. Run (or knit) this script with its own folder as the
+# working directory -- knitting does this automatically. No local path has to be set.
+```{r setup, include=FALSE}
+# set the working directory to the source of this file
+```
+
+
+```{r}
+library(dplyr)
+library(RFate)
+library(tidyr)
+library(Hmisc)
+library(ggplot2)
+library(cowplot)
+library(ggbeeswarm)
+
+knitr::opts_chunk$set(echo = FALSE)
+
+```
+
+# Load in input data, PFG trait data table
+
+```{r}
+
+PFGdata <- readRDS(file = "Parametrization_folder/PFGdata_after_default_parametrization.Rds")
+
+parameters <- readRDS(file = "Parametrization_folder/parameters_after_default_parametrization.Rds")
+
+pfg_R13 <- readRDS(file = "Parametrization_folder/pfg_R13_after_default_parametrization.Rds")
+pfg_R51 <- readRDS(file = "Parametrization_folder/pfg_R51_after_default_parametrization.Rds")
+
+parameters_R13 <- parameters %>% filter(Name %in% pfg_R13) 
+parameters_R51 <- parameters %>% filter(Name %in% pfg_R51) 
+
+```
+
+
+# Parametrized PFG traits that will be used for the shading factor and MaxAbund calculation
+-Foliage longevity	3: low, medium, high	≤ 4,  > 4 ≤ 18, > 18 months
+-DBH	4:low, medium low, medium high, high	≤ 0.05, >0.05 ≤ 0.5, >0.5 ≤ 5, >5 m
+-Canopy density	3: low, medium, high
+-Canopy width 5: very_low, low, medium, high, very_high	≤ 1, >1 ≤ 5, >5 ≤ 10, >10 ≤ 20, >20 	m
+```{r}
+########################### Canopy Density 
+PFGdata %>% pull(Canopy_density) %>% unique() %>% sort()
+
+########################### Foliage longevity
+print("Foliage longevity")
+PFGdata %>% pull(Foliage_longevity) %>% unique() %>% sort()
+PFGdata <- PFGdata %>%
+  mutate(Foliage_longevity_value = case_when(
+    Foliage_longevity == 1 ~ 2,
+    Foliage_longevity == 2 ~ 11,
+    Foliage_longevity == 3 ~ 20))
+PFGdata %>% pull(Foliage_longevity_value) %>% unique() %>% sort()
+
+########################### Height
+print("Height")
+PFGdata %>% pull(Plant_height_vegetative) %>% unique() %>% sort()
+PFGdata <- PFGdata %>%
+  mutate(height_value = case_when(
+    Plant_height_vegetative == 1 ~ 5,
+    Plant_height_vegetative == 2 ~ 30,
+    Plant_height_vegetative == 3 ~ 275,
+    Plant_height_vegetative == 4 ~ 1000,
+    Plant_height_vegetative == 5 ~ 2250,
+    Plant_height_vegetative == 6 ~ 3500
+  ))
+PFGdata %>% pull(height_value) %>% unique() %>% sort()
+
+########################### Plant Woodiness
+print("Plant Woodiness")
+PFGdata %>% pull(Plant_woodiness) %>% unique() %>% sort()
+PFGdata$Plant_woodiness_value <- PFGdata$Plant_woodiness+1
+PFGdata %>% pull(Plant_woodiness_value) %>% unique() %>% sort()
+
+########################### DBH
+print("DBH")
+PFGdata %>% pull(DBH) %>% unique() %>% sort()
+PFGdata <- PFGdata %>%
+  mutate(DBH_value = case_when(
+    DBH == 1 ~ 3,
+    DBH == 2 ~ 28,
+    DBH == 3 ~ 275,
+    DBH == 4 ~ 700))
+PFGdata %>% pull(DBH_value) %>% unique() %>% sort()
+
+########################### Canopy width 
+print("Canopy Width")
+PFGdata %>% pull(Canopy_width) %>% unique() %>% sort()
+PFGdata <- PFGdata %>%
+  mutate(Canopy_width_value = case_when(
+    Canopy_width == 1 ~ 1,
+    Canopy_width == 2 ~ 3,
+    Canopy_width == 3 ~ 6,
+    Canopy_width == 4 ~ 15, 
+    Canopy_width == 5 ~ 25))
+PFGdata %>% pull(Canopy_width_value) %>% unique() %>% sort()
+
+########################### Stem_specific_density_wood
+print("Stem_specific_density_wood")
+PFGdata %>% pull(Stem_specific_density_wood) %>% unique() %>% sort()
+PFGdata <- PFGdata %>%
+  mutate(Stem_specific_density_wood_value = case_when(
+    Stem_specific_density_wood == 1 ~ 0.22,
+    Stem_specific_density_wood == 2 ~ 0.595,
+    Stem_specific_density_wood == 3 ~ 1.06))
+PFGdata %>% pull(Stem_specific_density_wood_value) %>% unique() %>% sort()
+
+```
+# Plot the PFG traits
+```{r fig.width= 20}
+PFGdata$type <- factor(PFGdata$type, levels = c("H", "C", "P"))
+
+# common PFGs 
+#common_pfgs_R13_R51 <- c("shrubs_trees_3", "herbs_3", "herbs_72", "herbs_75", "herbs_73")
+common_pfgs_R13_R51 <- intersect(parameters_R13$Name, parameters_R51$Name)
+
+# combined PFGs in R13 and R51
+combined_pfgs_R13_R51 <- unique(c(parameters_R13$Name, parameters_R51$Name))
+
+# PFGs unique to R13
+#unique_to_R13 <- c("small_shrubs_83", "herbs_8", "herbs_80", "herbs_137", "herbs_38", "herbs_78")
+unique_to_R13 <- setdiff(parameters_R13$Name, parameters_R51$Name)
+
+# PFGs unique to R51
+#unique_to_R51 <- c("herbs_118", "herbs_128", "herbs_13", "herbs_21", "herbs_22", "herbs_24", "herbs_44", "herbs_59", "herbs_70", "herbs_121", "herbs_101")
+unique_to_R51 <- setdiff(parameters_R51$Name, parameters_R13$Name)
+
+
+make_overview_plot <- function(parameter, sub_folder_name){
+  
+  plot_all_pfg <- PFGdata %>% 
+    ggplot(aes(x = as.factor(round(!!sym(parameter), digits = 2)), fill = type))+
+    geom_bar(position = "dodge", alpha = 0.7) +
+    theme_bw() +
+    labs(title = paste0(parameter, " by Type of Sole´s PFGs"), x = paste0(parameter), y = "Count")+
+    scale_fill_manual(values = c("H" = "salmon", "C" = "darkcyan", "P" = "forestgreen"))+
+    scale_y_continuous(breaks = seq(from = 0, to = length(unique(PFGdata$PFGs)), by = 20))+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  
+  plot_R13 <- PFGdata %>% 
+    filter(PFGs %in% parameters_R13$Name) %>% 
+    ggplot(aes(x = as.factor(round(!!sym(parameter), digits = 2)), fill = type))+
+    geom_bar(position = "dodge", alpha = 0.7) +
+    theme_bw() +
+    labs(title = paste0(parameter, "by Type of R13 PFGs"), x = paste0(parameter), y = "Count")+
+    scale_fill_manual(values = c("H" = "salmon", "C" = "darkcyan", "P" = "forestgreen"))+
+    scale_y_continuous(breaks = seq(from = 0, to = length(unique(PFGdata$PFGs)), by = 2))
+  
+  plot_R51 <- PFGdata %>% 
+    filter(PFGs %in% parameters_R51$Name) %>% 
+    ggplot(aes(x = as.factor(round(!!sym(parameter), digits = 2)), fill = type))+
+    geom_bar(position = "dodge", alpha = 0.7) +
+    theme_bw() +
+    labs(title = paste0(parameter, " by Type of R51 PFGs"), x = paste0(parameter), y = "Count")+
+    scale_fill_manual(values = c("H" = "salmon", "C" = "darkcyan", "P" = "forestgreen"))+
+    scale_y_continuous(breaks = seq(from = 0, to = length(unique(PFGdata$PFGs)), by = 2))
+  
+  plot_unique_R13 <- PFGdata %>% 
+    filter(PFGs %in% unique_to_R13) %>% 
+    ggplot(aes(x = as.factor(round(!!sym(parameter), digits = 2)), fill = type))+
+    geom_bar(position = "dodge", alpha = 0.7) +
+    theme_bw() +
+    labs(title = paste0(parameter, " by Type of PFGs unique to R13"), x = paste0(parameter), y = "Count")+
+    scale_fill_manual(values = c("H" = "salmon", "C" = "darkcyan", "P" = "forestgreen"))+
+    scale_y_continuous(breaks = seq(from = 0, to = length(unique(PFGdata$PFGs)), by = 1))
+  
+  plot_unique_R51 <- PFGdata %>% 
+    filter(PFGs %in% unique_to_R51) %>% 
+    ggplot(aes(x = as.factor(round(!!sym(parameter), digits = 2)), fill = type))+
+    geom_bar(position = "dodge", alpha = 0.7) +
+    theme_bw() +
+    labs(title = paste0(parameter, " by Type of PFGs unique to R51"), x = paste0(parameter), y = "Count")+
+    scale_fill_manual(values = c("H" = "salmon", "C" = "darkcyan", "P" = "forestgreen"))+
+    scale_y_continuous(breaks = seq(from = 0, to = length(unique(PFGdata$PFGs)), by = 1))
+  
+  plot_combined_pfgs_R13_R51 <- PFGdata %>% 
+    filter(PFGs %in% combined_pfgs_R13_R51) %>% 
+    ggplot(aes(x = as.factor(round(!!sym(parameter), digits = 2)), fill = type))+
+    geom_bar(position = "dodge", alpha = 0.7) +
+    theme_bw() +
+    labs(title = paste0(parameter, " by Type of the combined PFGs in R13 and R51"), x = paste0(parameter), y = "Count")+
+    scale_fill_manual(values = c("H" = "salmon", "C" = "darkcyan", "P" = "forestgreen"))+
+    scale_y_continuous(breaks = seq(from = 0, to = length(unique(PFGdata$PFGs)), by = 1))
+
+  
+  combined_plot <- plot_grid(plot_all_pfg, plot_combined_pfgs_R13_R51, nrow = 1, ncol = 2)
+  combined_plot_R13 <- plot_grid(plot_unique_R13, plot_R13, nrow = 1, ncol = 2)
+  combined_plot_R51 <- plot_grid(plot_unique_R51, plot_R51, nrow = 1, ncol = 2)
+  
+  combined <- plot_grid(combined_plot, combined_plot_R13, combined_plot_R51,  nrow = 3, ncol = 1)
+
+  combined
+  ggsave(paste0("traits_and_parameters/", sub_folder_name, "/bar_",parameter ,".png"), plot = combined, width = 6, height = 10)
+}
+
+
+
+```
+
+# Plot the PFG traits
+```{r fig.width= 20}
+
+make_overview_boxplot <- function(parameter, sub_folder_name, y_lab, y_scale){
+  
+  plot_all_pfg <- PFGdata %>% 
+    ggplot(aes(y = round(!!sym(parameter), digits = 2), x = type, fill = type)) +
+    geom_boxplot(position = "dodge", alpha = 0.7)+
+    ylab(paste0(y_lab))+
+    xlab("Type")+
+    theme_bw()+
+    ggtitle("All of Sole's PFGs")+
+    if (!is.null(y_scale)) scale_y_continuous(limits = y_scale)
+  
+  plot_R13 <- PFGdata %>% 
+    filter(PFGs %in% parameters_R13$Name) %>% 
+    ggplot(aes(y = round(!!sym(parameter), digits = 2), x = type, fill = type)) +
+    geom_boxplot(position = "dodge", alpha = 0.7)+
+    ylab(paste0(y_lab))+
+    xlab("Type")+
+    theme_bw()+
+    ggtitle("Grassland PFGs")+
+    if (!is.null(y_scale)) scale_y_continuous(limits = y_scale)
+  
+  plot_R51 <- PFGdata %>% 
+    filter(PFGs %in% parameters_R51$Name) %>%
+    ggplot(aes(y = round(!!sym(parameter), digits = 2), x = type, fill = type)) +
+    geom_boxplot(position = "dodge", alpha = 0.7)+
+    ylab(paste0(y_lab))+
+    xlab("Type")+
+    theme_bw()+
+    ggtitle("Forest Fringe PFGs")+
+    if (!is.null(y_scale)) scale_y_continuous(limits = y_scale)
+  
+  plot_unique_R13 <- PFGdata %>% 
+    filter(PFGs %in% unique_to_R13) %>% 
+    ggplot(aes(y = round(!!sym(parameter), digits = 2), x = type, fill = type)) +
+    geom_boxplot(position = "dodge", alpha = 0.7)+
+    ylab(paste0(y_lab))+
+    xlab("Type")+
+    theme_bw()+
+    ggtitle("PFGs unique to Grassland")+
+    if (!is.null(y_scale)) scale_y_continuous(limits = y_scale)
+  
+  plot_unique_R51 <- PFGdata %>% 
+    filter(PFGs %in% unique_to_R51) %>%
+    ggplot(aes(y = round(!!sym(parameter), digits = 2), x = type, fill = type)) +
+    geom_boxplot(position = "dodge", alpha = 0.7)+
+    ylab(paste0(y_lab))+
+    xlab("Type")+
+    theme_bw()+
+    ggtitle("PFGs unique to Forest Fringe")+
+    if (!is.null(y_scale)) scale_y_continuous(limits = y_scale)
+  
+  plot_combined_pfgs_R13_R51 <- PFGdata %>% 
+    filter(PFGs %in% combined_pfgs_R13_R51) %>%
+    ggplot(aes(y = round(!!sym(parameter), digits = 2), x = type, fill = type)) +
+    geom_boxplot(position = "dodge", alpha = 0.7)+
+    ylab(paste0(y_lab))+
+    xlab("Type")+
+    theme_bw()+
+    ggtitle("PFGs in both Habitats")+
+    if (!is.null(y_scale)) scale_y_continuous(limits = y_scale)
+
+  
+  combined_plot <- plot_grid(plot_all_pfg, plot_combined_pfgs_R13_R51, nrow = 1, ncol = 2)
+  combined_plot_R13 <- plot_grid(plot_unique_R13, plot_R13, nrow = 1, ncol = 2)
+  combined_plot_R51 <- plot_grid(plot_unique_R51, plot_R51, nrow = 1, ncol = 2)
+  
+  combined <- plot_grid(combined_plot, combined_plot_R13, combined_plot_R51,  nrow = 3, ncol = 1)
+
+  combined
+  ggsave(paste0("traits_and_parameters/", sub_folder_name, "/boxplot_",parameter ,".png"), plot = combined, width = 6, height = 10)
+}
+
+ make_overview_boxplot("Plant_height_vegetative", "single_traits", "Height", c(min(PFGdata$Plant_height_vegetative), max(PFGdata$Plant_height_vegetative)))
+ make_overview_boxplot("Canopy_density", "single_traits", "Canopy Density", c(min(PFGdata$Canopy_density), max(PFGdata$Canopy_density)))
+ make_overview_boxplot("Foliage_longevity", "single_traits", "Foliage Longevity", c(min(PFGdata$Foliage_longevity), max(PFGdata$Foliage_longevity)))
+ make_overview_boxplot("DBH", "single_traits", "DBH", c(min(PFGdata$DBH), max(PFGdata$DBH)))
+ make_overview_boxplot("Canopy_width", "single_traits", "Canopy Width", c(min(PFGdata$Canopy_width), max(PFGdata$Canopy_width)))
+ make_overview_boxplot("Plant_woodiness_value", "single_traits", "Woodiness", c(min(PFGdata$Plant_woodiness_value), max(PFGdata$Plant_woodiness_value)))
+ make_overview_boxplot("Stem_specific_density_wood", "single_traits", "Stem Specific Density", c(min(PFGdata$Stem_specific_density_wood), max(PFGdata$Stem_specific_density_wood)))
+
+
+```
+
+# ################################## Derive MaxAbund values form PFG traits
+-> MaxAbund is inversely related to the size of a PFG.
+
+# Translate the size column into MaxAbund values
+```{r fig.height= 10}
+# scales the size column from the range of min_value to max_value to a new range defined by min_MaxAbund_target and max_MaxAbund_target.
+inverse_relation <- function(size_column, min_MaxAbund_target, max_MaxAbund_target, min_value, max_value) {
+  # Apply the transformation using linear scaling
+  transformed_value <- max_MaxAbund_target - (max_MaxAbund_target - min_MaxAbund_target) * size_column
+  
+  # Ensure the transformed value does not go below target_min
+  transformed_value <- max(transformed_value, 1)
+  
+  return(round(transformed_value))
+}
+
+
+
+# Shading Factor
+relation_linear <- function(size_column, min_Shading_factor_target, max_Shading_factor_target, min_value, max_value) {
+  # Apply the transformation using linear scaling for a direct relationship
+  transformed_value <- min_Shading_factor_target + (max_Shading_factor_target - min_Shading_factor_target) * (size_column)
+  
+  return(round(transformed_value))
+}
+```
+
+# Calculate the size of the PFGs - Part 1 (additive model)
+```{r}
+# Normalization: In the additive model, each trait is normalized, ensuring they are on the same scale before combining. This prevents any single trait from dominating due to its scale.
+# Weight Application: Weights are applied to the normalized traits, allowing you to control the influence of each trait more precisely.
+# Combination Method: The additive model sums the weighted traits, making it easier to emphasize specific traits without disproportionately affecting the entire score.
+
+# Normalize each trait to a common scale (e.g., 0 to 1)
+normalize <- function(x) {
+  return((x - min(x)) / (max(x) - min(x)))
+}
+
+max(PFGdata$height_value)
+max(PFGdata$Plant_woodiness_value)
+max(PFGdata$DBH_value)
+max(PFGdata$Canopy_width_value)
+max(PFGdata$Stem_specific_density_wood_value)
+
+
+PFGdata <- PFGdata %>%
+  mutate(
+    norm_height_value = normalize(height_value),
+    norm_Plant_woodiness_value = normalize(Plant_woodiness_value),
+    norm_DBH_value = normalize(DBH_value), 
+    norm_Stem_specific_density_wood_value = normalize(Stem_specific_density_wood_value))
+
+range(PFGdata$norm_height_value)
+range(PFGdata$norm_Plant_woodiness_value)
+range(PFGdata$norm_DBH_value)
+range(PFGdata$norm_Stem_specific_density_wood_value)
+########################################## Calculate the weighted sum - no weights 
+
+# Pairs:
+# height + DBH
+# height + Woodiness
+# height + Stem specific density
+# DBH + Woodiness
+# DBH + Stem specific density
+# Woodiness + Stem specific density
+
+# Triples:
+# height + DBH + Woodiness
+# height + DBH + Stem specific density
+# height + Woodiness + Stem specific density
+# DBH + Woodiness + Stem specific density
+
+
+PFGdata <- PFGdata %>%
+  mutate(
+    size_1 = normalize(norm_height_value + norm_DBH_value),
+    size_2 = normalize(norm_height_value + norm_Plant_woodiness_value),
+    size_3 = normalize(norm_height_value + norm_Stem_specific_density_wood_value),
+    size_4 = normalize(norm_DBH_value + norm_Plant_woodiness_value),
+    size_5 = normalize(norm_DBH_value + norm_Stem_specific_density_wood_value),
+    size_6 = normalize(norm_Plant_woodiness_value + norm_Stem_specific_density_wood_value),
+    size_7 = normalize(norm_height_value + norm_DBH_value + norm_Plant_woodiness_value), 
+    size_8 = normalize(norm_height_value + norm_DBH_value + norm_Stem_specific_density_wood_value), 
+    size_9 = normalize(norm_height_value + norm_Plant_woodiness_value + norm_Stem_specific_density_wood_value), 
+    size_10 = normalize(norm_DBH_value + norm_Plant_woodiness_value + norm_Stem_specific_density_wood_value))
+
+
+
+
+make_overview_boxplot("size_1", "Size", "Size 1", c(0, 2))
+make_overview_boxplot("size_2", "Size", "Size 2", c(0, 2))
+make_overview_boxplot("size_3", "Size", "Size 3", c(0, 2))
+make_overview_boxplot("size_4", "Size", "Size 4", c(0, 2))
+make_overview_boxplot("size_5", "Size", "Size 5", c(0, 2))
+make_overview_boxplot("size_6", "Size", "Size 6", c(0, 2))
+make_overview_boxplot("size_7", "Size", "Size 7", c(0, 2))
+make_overview_boxplot("size_8", "Size", "Size 8", c(0, 2))
+make_overview_boxplot("size_9", "Size", "Size 9", c(0, 2))
+make_overview_boxplot("size_10", "Size", "Size 10", c(0, 2))
+
+
+```
+
+# Calculate MaxAbund 
+```{r}
+# Max Abund
+PFGdata$MaxAbund_size_1 <- sapply(PFGdata$size_1, 
+                                  inverse_relation, 
+                                  10, #100, 
+                                  100, #1000, 
+                                  min(PFGdata$size_1), 
+                                  max(PFGdata$size_1))
+
+PFGdata$MaxAbund_size_2 <- sapply(PFGdata$size_2, 
+                                  inverse_relation, 
+                                  10, #100, 
+                                  100, #1000, 
+                                  min(PFGdata$size_2), 
+                                  max(PFGdata$size_2))
+
+PFGdata$MaxAbund_size_3 <- sapply(PFGdata$size_3, 
+                                  inverse_relation, 
+                                  10, #100, 
+                                  100, #1000, 
+                                  min(PFGdata$size_3), 
+                                  max(PFGdata$size_3))
+
+PFGdata$MaxAbund_size_4 <- sapply(PFGdata$size_4, 
+                                  inverse_relation, 
+                                  10, #100, 
+                                  100, #1000, 
+                                  min(PFGdata$size_4), 
+                                  max(PFGdata$size_4))
+
+PFGdata$MaxAbund_size_5 <- sapply(PFGdata$size_5, 
+                                  inverse_relation, 
+                                  10, #100, 
+                                  100, #1000, 
+                                  min(PFGdata$size_5), 
+                                  max(PFGdata$size_5))
+
+PFGdata$MaxAbund_size_6 <- sapply(PFGdata$size_6, 
+                                  inverse_relation, 
+                                  10, #100, 
+                                  100, #1000, 
+                                  min(PFGdata$size_6), 
+                                  max(PFGdata$size_6))
+
+PFGdata$MaxAbund_size_7 <- sapply(PFGdata$size_7, 
+                                  inverse_relation, 
+                                  10, #100, 
+                                  100, #1000, 
+                                  min(PFGdata$size_7), 
+                                  max(PFGdata$size_7))
+
+PFGdata$MaxAbund_size_8 <- sapply(PFGdata$size_8, 
+                                  inverse_relation, 
+                                  10, #100, 
+                                  100, #1000, 
+                                  min(PFGdata$size_8), 
+                                  max(PFGdata$size_8))
+
+PFGdata$MaxAbund_size_9 <- sapply(PFGdata$size_9, 
+                                  inverse_relation, 
+                                  10, #100, 
+                                  100, #1000, 
+                                  min(PFGdata$size_9), 
+                                  max(PFGdata$size_9))
+
+PFGdata$MaxAbund_size_10 <- sapply(PFGdata$size_10, 
+                                   inverse_relation, 
+                                   10, #100, 
+                                   100, #1000, 
+                                   min(PFGdata$size_10), 
+                                   max(PFGdata$size_10))
+
+
+
+PFGdata$MaxAbund_size_1 <- PFGdata$MaxAbund_size_1*100
+PFGdata$MaxAbund_size_2 <- PFGdata$MaxAbund_size_2*100
+PFGdata$MaxAbund_size_3 <- PFGdata$MaxAbund_size_3*100
+PFGdata$MaxAbund_size_4 <- PFGdata$MaxAbund_size_4*100
+PFGdata$MaxAbund_size_5 <- PFGdata$MaxAbund_size_5*100
+PFGdata$MaxAbund_size_6 <- PFGdata$MaxAbund_size_6*100
+PFGdata$MaxAbund_size_7 <- PFGdata$MaxAbund_size_7*100
+PFGdata$MaxAbund_size_8 <- PFGdata$MaxAbund_size_8*100
+PFGdata$MaxAbund_size_9 <- PFGdata$MaxAbund_size_9*100
+PFGdata$MaxAbund_size_10 <- PFGdata$MaxAbund_size_10*100
+
+
+max_MaxAbund_from_Size <- max(PFGdata$MaxAbund_size_1,
+    PFGdata$MaxAbund_size_2,
+    PFGdata$MaxAbund_size_3,
+    PFGdata$MaxAbund_size_4,
+    PFGdata$MaxAbund_size_5,
+    PFGdata$MaxAbund_size_6,
+    PFGdata$MaxAbund_size_7,
+    PFGdata$MaxAbund_size_8,
+    PFGdata$MaxAbund_size_9,
+    PFGdata$MaxAbund_size_10)
+
+# make_overview_plot("MaxAbund_size_1", "MaxAbund")
+# make_overview_plot("MaxAbund_size_2", "MaxAbund")
+# make_overview_plot("MaxAbund_size_3", "MaxAbund")
+# make_overview_plot("MaxAbund_size_4", "MaxAbund")
+# make_overview_plot("MaxAbund_size_5", "MaxAbund")
+# make_overview_plot("MaxAbund_size_6", "MaxAbund")
+# make_overview_plot("MaxAbund_size_7", "MaxAbund")
+# make_overview_plot("MaxAbund_size_8", "MaxAbund")
+# make_overview_plot("MaxAbund_size_9", "MaxAbund")
+# make_overview_plot("MaxAbund_size_10", "MaxAbund")
+
+make_overview_boxplot("MaxAbund_size_1", "MaxAbund", "MaxAbund for Size 1", c(0, max_MaxAbund_from_Size))
+make_overview_boxplot("MaxAbund_size_2", "MaxAbund", "MaxAbund for Size 2", c(0, max_MaxAbund_from_Size))
+make_overview_boxplot("MaxAbund_size_3", "MaxAbund", "MaxAbund for Size 3", c(0, max_MaxAbund_from_Size))
+make_overview_boxplot("MaxAbund_size_4", "MaxAbund", "MaxAbund for Size 4", c(0, max_MaxAbund_from_Size))
+make_overview_boxplot("MaxAbund_size_5", "MaxAbund", "MaxAbund for Size 5", c(0, max_MaxAbund_from_Size))
+make_overview_boxplot("MaxAbund_size_6", "MaxAbund", "MaxAbund for Size 6", c(0, max_MaxAbund_from_Size))
+make_overview_boxplot("MaxAbund_size_7", "MaxAbund", "MaxAbund for Size 7", c(0, max_MaxAbund_from_Size))
+make_overview_boxplot("MaxAbund_size_8", "MaxAbund", "MaxAbund for Size 8", c(0, max_MaxAbund_from_Size))
+make_overview_boxplot("MaxAbund_size_9", "MaxAbund", "MaxAbund for Size 9", c(0, max_MaxAbund_from_Size))
+make_overview_boxplot("MaxAbund_size_10", "MaxAbund", "MaxAbund for Size 10", c(0, max_MaxAbund_from_Size))
+
+
+```
+
+# Calculate the Shading Factor 
+```{r}
+
+
+PFGdata$ShadingFactor_size_1 <- sapply(PFGdata$size_1, 
+                                       relation_linear, 
+                                       1, #100, 
+                                       100, #1000, 
+                                       min(PFGdata$size_1), 
+                                       max(PFGdata$size_1))
+
+PFGdata$ShadingFactor_size_2 <- sapply(PFGdata$size_2, 
+                                       relation_linear, 
+                                       1, #100, 
+                                       100, #1000, 
+                                       min(PFGdata$size_2), 
+                                       max(PFGdata$size_2))
+
+PFGdata$ShadingFactor_size_3 <- sapply(PFGdata$size_3, 
+                                       relation_linear, 
+                                       1, #100, 
+                                       100, #1000, 
+                                       min(PFGdata$size_3), 
+                                       max(PFGdata$size_3))
+
+PFGdata$ShadingFactor_size_4 <- sapply(PFGdata$size_4, 
+                                       relation_linear, 
+                                       1, #100, 
+                                       100, #1000, 
+                                       min(PFGdata$size_4), 
+                                       max(PFGdata$size_4))
+
+PFGdata$ShadingFactor_size_5 <- sapply(PFGdata$size_5, 
+                                       relation_linear, 
+                                       1, #100, 
+                                       100, #1000, 
+                                       min(PFGdata$size_5), 
+                                       max(PFGdata$size_5))
+
+PFGdata$ShadingFactor_size_6 <- sapply(PFGdata$size_6, 
+                                       relation_linear, 
+                                       1, #100, 
+                                       100, #1000, 
+                                       min(PFGdata$size_6), 
+                                       max(PFGdata$size_6))
+
+PFGdata$ShadingFactor_size_7 <- sapply(PFGdata$size_7, 
+                                       relation_linear, 
+                                       1, #100, 
+                                       100, #1000, 
+                                       min(PFGdata$size_7), 
+                                       max(PFGdata$size_7))
+
+PFGdata$ShadingFactor_size_8 <- sapply(PFGdata$size_8, 
+                                       relation_linear, 
+                                       1, #100, 
+                                       100, #1000, 
+                                       min(PFGdata$size_8), 
+                                       max(PFGdata$size_8))
+
+PFGdata$ShadingFactor_size_9 <- sapply(PFGdata$size_9, 
+                                       relation_linear, 
+                                       1, #100, 
+                                       100, #1000, 
+                                       min(PFGdata$size_9), 
+                                       max(PFGdata$size_9))
+
+PFGdata$ShadingFactor_size_10 <- sapply(PFGdata$size_10, 
+                                        relation_linear, 
+                                        1, #100, 
+                                        100, #1000, 
+                                        min(PFGdata$size_10), 
+                                        max(PFGdata$size_10))
+
+
+make_overview_plot("ShadingFactor_size_1", "ShadingFactor")
+make_overview_plot("ShadingFactor_size_2", "ShadingFactor")
+make_overview_plot("ShadingFactor_size_3", "ShadingFactor")
+make_overview_plot("ShadingFactor_size_4", "ShadingFactor")
+make_overview_plot("ShadingFactor_size_5", "ShadingFactor")
+make_overview_plot("ShadingFactor_size_6", "ShadingFactor")
+make_overview_plot("ShadingFactor_size_7", "ShadingFactor")
+make_overview_plot("ShadingFactor_size_8", "ShadingFactor")
+make_overview_plot("ShadingFactor_size_9", "ShadingFactor")
+make_overview_plot("ShadingFactor_size_10", "ShadingFactor")
+
+make_overview_boxplot("ShadingFactor_size_1", "ShadingFactor", "Shading Factor for Size 1", c(0, 200))
+make_overview_boxplot("ShadingFactor_size_2", "ShadingFactor", "Shading Factor for Size 2", c(0, 200))
+make_overview_boxplot("ShadingFactor_size_3", "ShadingFactor", "Shading Factor for Size 3", c(0, 200))
+make_overview_boxplot("ShadingFactor_size_4", "ShadingFactor", "Shading Factor for Size 4", c(0, 200))
+make_overview_boxplot("ShadingFactor_size_5", "ShadingFactor", "Shading Factor for Size 5", c(0, 200))
+make_overview_boxplot("ShadingFactor_size_6", "ShadingFactor", "Shading Factor for Size 6", c(0, 200))
+make_overview_boxplot("ShadingFactor_size_7", "ShadingFactor", "Shading Factor for Size 7", c(0, 200))
+make_overview_boxplot("ShadingFactor_size_8", "ShadingFactor", "Shading Factor for Size 8", c(0, 200))
+make_overview_boxplot("ShadingFactor_size_9", "ShadingFactor", "Shading Factor for Size 9", c(0, 200))
+make_overview_boxplot("ShadingFactor_size_10", "ShadingFactor", "Shading Factor for Size 10", c(0, 200))
+
+
+
+
+```
+
+
+
+# Calculate the MaxShading from the custom Shading Factors and MaxAbund values 
+```{r}
+
+PFGdata <- PFGdata %>% left_join(parameters %>% select(Name, LightShadeFactor), by = c("PFGs" = "Name")) %>% 
+  rename(SHADE_FACTOR = LightShadeFactor)
+
+PFGdata$IMM_SIZE <- (PFGdata$IMM_SIZE)/100 
+
+# calculat the MaxShading for the Default values before and after the Taraxacum species have been added
+PFGdata %>% filter(PFGs %in% parameters_R13$Name) %>% summarise(sum((max_shading = MAX_ABUNDANCE + MAX_ABUNDANCE*IMM_SIZE)*SHADE_FACTOR, na.rm = TRUE))
+PFGdata %>% filter(PFGs %in% parameters_R51$Name) %>% summarise(sum((max_shading = MAX_ABUNDANCE + MAX_ABUNDANCE*IMM_SIZE)*SHADE_FACTOR, na.rm = TRUE))
+PFGdata %>%
+  filter(PFGs %in% parameters_R13$Name) %>%  # Keep rows where PFGs are in parameters_R13$Name
+  filter(!PFGs %in% c("herbs_38", "herbs_78")) %>%  # Exclude rows where PFGs are "herbs_38" or "herbs_78"
+  summarise(sum((max_shading = MAX_ABUNDANCE + MAX_ABUNDANCE * IMM_SIZE) * SHADE_FACTOR, na.rm = TRUE))  # Calculate the sum of max_shading
+
+PFGdata <- PFGdata %>%
+  mutate(
+    max_shading_1 = ShadingFactor_size_1 * (MAX_ABUNDANCE + MAX_ABUNDANCE * IMM_SIZE),
+    max_shading_2 = ShadingFactor_size_2 * (MAX_ABUNDANCE + MAX_ABUNDANCE * IMM_SIZE),
+    max_shading_3 = ShadingFactor_size_3 * (MAX_ABUNDANCE + MAX_ABUNDANCE * IMM_SIZE),
+    max_shading_4 = ShadingFactor_size_4 * (MAX_ABUNDANCE + MAX_ABUNDANCE * IMM_SIZE),
+    max_shading_5 = ShadingFactor_size_5 * (MAX_ABUNDANCE + MAX_ABUNDANCE * IMM_SIZE),
+    max_shading_6 = ShadingFactor_size_6 * (MAX_ABUNDANCE + MAX_ABUNDANCE * IMM_SIZE),
+    max_shading_7 = ShadingFactor_size_7 * (MAX_ABUNDANCE + MAX_ABUNDANCE * IMM_SIZE),
+    max_shading_8 = ShadingFactor_size_8 * (MAX_ABUNDANCE + MAX_ABUNDANCE * IMM_SIZE),
+    max_shading_9 = ShadingFactor_size_9 * (MAX_ABUNDANCE + MAX_ABUNDANCE * IMM_SIZE),
+    max_shading_10 = ShadingFactor_size_10 * (MAX_ABUNDANCE + MAX_ABUNDANCE * IMM_SIZE),
+    max_shading_default = SHADE_FACTOR * (MAX_ABUNDANCE + MAX_ABUNDANCE * IMM_SIZE),
+    max_shading_1_fac = ShadingFactor_size_1 * (MaxAbund_size_1 + MaxAbund_size_1 * MaxAbund_size_1/10000),
+    max_shading_2_fac = ShadingFactor_size_2 * (MaxAbund_size_2 + MaxAbund_size_2 * MaxAbund_size_2/10000),
+    max_shading_3_fac = ShadingFactor_size_3 * (MaxAbund_size_3 + MaxAbund_size_3 * MaxAbund_size_3/10000),
+    max_shading_4_fac = ShadingFactor_size_4 * (MaxAbund_size_4 + MaxAbund_size_4 * MaxAbund_size_4/10000),
+    max_shading_5_fac = ShadingFactor_size_5 * (MaxAbund_size_5 + MaxAbund_size_5 * MaxAbund_size_5/10000),
+    max_shading_6_fac = ShadingFactor_size_6 * (MaxAbund_size_6 + MaxAbund_size_6 * MaxAbund_size_6/10000),
+    max_shading_7_fac = ShadingFactor_size_7 * (MaxAbund_size_7 + MaxAbund_size_7 * MaxAbund_size_7/10000),
+    max_shading_8_fac = ShadingFactor_size_8 * (MaxAbund_size_8 + MaxAbund_size_8 * MaxAbund_size_8/10000),
+    max_shading_9_fac = ShadingFactor_size_9 * (MaxAbund_size_9 + MaxAbund_size_9 * MaxAbund_size_9/10000),
+    max_shading_10_fac = ShadingFactor_size_10 * (MaxAbund_size_10 + MaxAbund_size_10 * MaxAbund_size_10/10000),
+    max_shading_default_fac = SHADE_FACTOR * (MAX_ABUNDANCE + MAX_ABUNDANCE * IMM_SIZE),
+    max_shading_1_mod = ShadingFactor_size_1 * (MaxAbund_size_1 + MaxAbund_size_1 * MaxAbund_size_1/10000),
+    max_shading_2_mod = ShadingFactor_size_2 * (MaxAbund_size_2 + MaxAbund_size_2 * MaxAbund_size_2/10000),
+    max_shading_3_mod = ShadingFactor_size_3 * (MaxAbund_size_3 + MaxAbund_size_3 * MaxAbund_size_3/10000),
+    max_shading_4_mod = ShadingFactor_size_4 * (MaxAbund_size_4 + MaxAbund_size_4 * MaxAbund_size_4/10000),
+    max_shading_5_mod = ShadingFactor_size_5 * (MaxAbund_size_5 + MaxAbund_size_5 * MaxAbund_size_5/10000),
+    max_shading_6_mod = ShadingFactor_size_6 * (MaxAbund_size_6 + MaxAbund_size_6 * MaxAbund_size_6/10000),
+    max_shading_7_mod = ShadingFactor_size_7 * (MaxAbund_size_7 + MaxAbund_size_7 * MaxAbund_size_7/10000),
+    max_shading_8_mod = ShadingFactor_size_8 * (MaxAbund_size_8 + MaxAbund_size_8 * MaxAbund_size_8/10000),
+    max_shading_9_mod = ShadingFactor_size_9 * (MaxAbund_size_9 + MaxAbund_size_9 * MaxAbund_size_9/10000),
+    max_shading_10_mod = ShadingFactor_size_10 * (MaxAbund_size_10 + MaxAbund_size_10 * MaxAbund_size_10/10000),
+    max_shading_1_mod_immsize_default = ShadingFactor_size_1 * (MaxAbund_size_1 + MaxAbund_size_1 * IMM_SIZE),
+    max_shading_2_mod_immsize_default = ShadingFactor_size_2 * (MaxAbund_size_2 + MaxAbund_size_2 * IMM_SIZE),
+    max_shading_3_mod_immsize_default = ShadingFactor_size_3 * (MaxAbund_size_3 + MaxAbund_size_3 * IMM_SIZE),
+    max_shading_4_mod_immsize_default = ShadingFactor_size_4 * (MaxAbund_size_4 + MaxAbund_size_4 * IMM_SIZE),
+    max_shading_5_mod_immsize_default = ShadingFactor_size_5 * (MaxAbund_size_5 + MaxAbund_size_5 * IMM_SIZE),
+    max_shading_6_mod_immsize_default = ShadingFactor_size_6 * (MaxAbund_size_6 + MaxAbund_size_6 * IMM_SIZE),
+    max_shading_7_mod_immsize_default = ShadingFactor_size_7 * (MaxAbund_size_7 + MaxAbund_size_7 * IMM_SIZE),
+    max_shading_8_mod_immsize_default = ShadingFactor_size_8 * (MaxAbund_size_8 + MaxAbund_size_8 * IMM_SIZE),
+    max_shading_9_mod_immsize_default = ShadingFactor_size_9 * (MaxAbund_size_9 + MaxAbund_size_9 * IMM_SIZE),
+    max_shading_10_mod_immsize_default = ShadingFactor_size_10 * (MaxAbund_size_10 + MaxAbund_size_10 * IMM_SIZE))
+
+
+max_max_shading_for_SF_from_Size <- max(PFGdata$max_shading_1,
+    PFGdata$max_shading_2,
+    PFGdata$max_shading_3,
+    PFGdata$max_shading_4,
+    PFGdata$max_shading_5,
+    PFGdata$max_shading_6,
+    PFGdata$max_shading_7,
+    PFGdata$max_shading_8,
+    PFGdata$max_shading_9,
+    PFGdata$max_shading_110) + 1000
+
+
+max_max_shading_from_Size <- max(PFGdata$max_shading_1_mod, 
+    PFGdata$max_shading_2_mod,
+    PFGdata$max_shading_3_mod,
+    PFGdata$max_shading_4_mod,
+    PFGdata$max_shading_5_mod,
+    PFGdata$max_shading_6_mod,
+    PFGdata$max_shading_7_mod,
+    PFGdata$max_shading_8_mod,
+    PFGdata$max_shading_9_mod,
+    PFGdata$max_shading_10_mod) + 1000
+
+
+max_max_shading_from_Size_immsize_default <- max(PFGdata$max_shading_1_mod_immsize_default, 
+    PFGdata$max_shading_2_mod_immsize_default,
+    PFGdata$max_shading_3_mod_immsize_default,
+    PFGdata$max_shading_4_mod_immsize_default,
+    PFGdata$max_shading_5_mod_immsize_default,
+    PFGdata$max_shading_6_mod_immsize_default,
+    PFGdata$max_shading_7_mod_immsize_default,
+    PFGdata$max_shading_8_mod_immsize_default,
+    PFGdata$max_shading_9_mod_immsize_default,
+    PFGdata$max_shading_10_mod_immsize_default) + 1000
+
+
+make_overview_boxplot("max_shading_1", "MaxShading", "Max Shading for SF from Size 1", c(0, max_max_shading_for_SF_from_Size))
+make_overview_boxplot("max_shading_2", "MaxShading", "Max Shading for SF from for Size 2", c(0, max_max_shading_for_SF_from_Size))
+make_overview_boxplot("max_shading_3", "MaxShading", "Max Shading for SF from for Size 3", c(0, max_max_shading_for_SF_from_Size))
+make_overview_boxplot("max_shading_4", "MaxShading", "Max Shading for SF from for Size 4", c(0, max_max_shading_for_SF_from_Size))
+make_overview_boxplot("max_shading_5", "MaxShading", "Max Shading for SF from for Size 5", c(0, max_max_shading_for_SF_from_Size))
+make_overview_boxplot("max_shading_6", "MaxShading", "Max Shading for SF from for Size 6", c(0, max_max_shading_for_SF_from_Size))
+make_overview_boxplot("max_shading_7", "MaxShading", "Max Shading for SF from for Size 7", c(0, max_max_shading_for_SF_from_Size))
+make_overview_boxplot("max_shading_8", "MaxShading", "Max Shading for SF from for Size 8", c(0, max_max_shading_for_SF_from_Size))
+make_overview_boxplot("max_shading_9", "MaxShading", "Max Shading for SF from for Size 9", c(0, max_max_shading_for_SF_from_Size))
+make_overview_boxplot("max_shading_10", "MaxShading", "Max Shading for SF from for Size 10", c(0, max_max_shading_for_SF_from_Size))
+make_overview_boxplot("max_shading_default", "MaxShading", "Default Max Shading", c(0, max_max_shading_for_SF_from_Size))
+make_overview_boxplot("MAX_ABUNDANCE", "MaxAbund", "Default MaxAbund", c(0, 200))
+make_overview_boxplot("SHADE_FACTOR", "ShadingFactor", "Default Shading Factor", c(0, 200))
+
+make_overview_boxplot("max_shading_1_fac", "MaxShading", "Max Shading for Size 1", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_2_fac", "MaxShading", "Max Shading for Size 2", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_3_fac", "MaxShading", "Max Shading for Size 3", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_4_fac", "MaxShading", "Max Shading for Size 4", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_5_fac", "MaxShading", "Max Shading for Size 5", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_6_fac", "MaxShading", "Max Shading for Size 6", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_7_fac", "MaxShading", "Max Shading for Size 7", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_8_fac", "MaxShading", "Max Shading for Size 8", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_9_fac", "MaxShading", "Max Shading for Size 9", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_10_fac", "MaxShading", "Max Shading for Size 10", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_default_fac", "MaxShading", "Default Max Shading", c(0, 3000))
+make_overview_boxplot("MAX_ABUNDANCE", "MaxAbund", "Default MaxAbund", c(0, 200))
+make_overview_boxplot("SHADE_FACTOR", "ShadingFactor", "Default Shading Factor", c(0, 200))
+
+
+
+make_overview_boxplot("max_shading_1_mod", "MaxShading", "Max Shading for Size 1", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_2_mod", "MaxShading", "Max Shading for Size 2", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_3_mod", "MaxShading", "Max Shading for Size 3", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_4_mod", "MaxShading", "Max Shading for Size 4", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_5_mod", "MaxShading", "Max Shading for Size 5", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_6_mod", "MaxShading", "Max Shading for Size 6", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_7_mod", "MaxShading", "Max Shading for Size 7", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_8_mod", "MaxShading", "Max Shading for Size 8", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_9_mod", "MaxShading", "Max Shading for Size 9", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_10_mod", "MaxShading", "Max Shading for Size 10", c(0, max_max_shading_from_Size))
+
+
+
+make_overview_boxplot("max_shading_1_mod_immsize_default", "MaxShading", "Max Shading for Size 1 & ImmSize Default", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_2_mod_immsize_default", "MaxShading", "Max Shading for Size 2 & ImmSize Default", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_3_mod_immsize_default", "MaxShading", "Max Shading for Size 3 & ImmSize Default", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_4_mod_immsize_default", "MaxShading", "Max Shading for Size 4 & ImmSize Default", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_5_mod_immsize_default", "MaxShading", "Max Shading for Size 5 & ImmSize Default", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_6_mod_immsize_default", "MaxShading", "Max Shading for Size 6 & ImmSize Default", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_7_mod_immsize_default", "MaxShading", "Max Shading for Size 7 & ImmSize Default", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_8_mod_immsize_default", "MaxShading", "Max Shading for Size 8 & ImmSize Default", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_9_mod_immsize_default", "MaxShading", "Max Shading for Size 9 & ImmSize Default", c(0, max_max_shading_from_Size))
+make_overview_boxplot("max_shading_10_mod_immsize_default", "MaxShading", "Max Shading for Size 10 & ImmSize Default", c(0, max_max_shading_from_Size))
+
+
+```
+
+
+
+
+# Save the dataframes
+```{r}
+saveRDS(PFGdata, file = "Parametrization_folder/PFGdata_modify.Rds")
+
+
+
+```

@@ -46,3 +46,54 @@ README.md.in
 USER_GUIDE.md
 USER_GUIDE.md.in
 commands_notes.txt
+
+
+# ---------------------------------------------------------------
+# analysis_pipeline: files that must NOT be committed
+# ---------------------------------------------------------------
+# Unpublished third-party data (Culshaw & Calbi, in prep.)
+**/pl_tr_soil_PFGS2_05_7_24.csv
+**/PFG2smeanmodePA_08_07_24.csv
+
+# Third-party data that readers download themselves (see README)
+**/Characteristic-species-combinations*.xlsx
+**/UTaxonstand/
+
+# Large raw outputs -> archived in a separate Zenodo dataset
+analysis_pipeline/04_plant_model_simulation/raster/*/OUT/biomass_stratum.csv
+
+# R / Windows / OneDrive clutter
+.Rhistory
+.RData
+.Rproj.user/
+desktop.ini
+~$*
+
+# The root rules "tests/" and "build/" would otherwise also hide
+# folders of that name inside the pipeline
+!analysis_pipeline/**/tests/
+!analysis_pipeline/**/build/
+
+# Windows thumbnail caches
+Thumbs.db*
+*:encryptable
+
+# analysis_pipeline: large or duplicated ordination files (not needed, see analysis_pipeline/README.md)
+analysis_pipeline/05_diversity_analysis/ordination/beta_paper1_output/*/nmds_global.Rds
+analysis_pipeline/05_diversity_analysis/ordination/beta_paper1_output/*/dist_global.Rds
+analysis_pipeline/05_diversity_analysis/ordination/beta_paper1_input/R13_raster.Rds
+analysis_pipeline/05_diversity_analysis/ordination/beta_paper1_input/R51_raster.Rds
+# outputs created when the scripts are run locally
+*.nb.html
+.Rhistory
+
+# local report of analysis_pipeline/check_pipeline.R
+analysis_pipeline/check_report.md
+
+# Figures written by the Stage 5 scripts (regenerate by running them)
+analysis_pipeline/05_diversity_analysis/figures/
+analysis_pipeline/05_diversity_analysis/Rplots.pdf
+analysis_pipeline/05_diversity_analysis/*.html
+
+# data for composition_figure.R, written by the plant-only and combined scripts
+analysis_pipeline/05_diversity_analysis/*_results/composition_bars_*.rds

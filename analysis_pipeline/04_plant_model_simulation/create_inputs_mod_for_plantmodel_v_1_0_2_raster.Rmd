@@ -1,0 +1,157 @@
+---
+title: "Create Inputs Modified"
+output:
+  html_document:
+    df_print: paged
+---
+
+<!--
+This script builds the raster (abiotic input) files used by the plant model:
+a full grid of shading (0-1, step 0.01) x soil depth (0, 10, 25, 50, 100 cm)
+combinations, one "cell" per combination. It writes the corresponding
+abiotic JSON, mask JSON, and RDS/CSV versions of this grid into
+04_plant_model_simulation/raster/, for use by create_controlfiles.Rmd.
+-->
+
+# Write what to do step by step 
+
+#Load in libraries
+```{r}
+# ==== WORKING DIRECTORY ====
+# All paths are relative. Run (or knit) this script with its own folder as the
+# working directory -- knitting does this automatically. No local path has to be set.
+base_dir <- ".."  # = analysis_pipeline/ (relative to this script's folder; originally an absolute local path)
+
+library(dplyr)
+library(readr)
+library(jsonlite)
+library(tidyverse)
+library(tidyr)
+library(purrr)
+library(ggplot2)
+library(RColorBrewer)
+library(rgl)
+library(knitr)
+library("plot3D")
+library(gridExtra)
+library(grid)
+library(cowplot)
+library(GGally)
+library("readxl")
+library("writexl")
+library(ggbeeswarm)
+library(rlang)
+library(topsis)
+
+
+
+```
+
+```{r}
+#0 #10 #25 #50 #100
+shading = seq(0, 1, by = 0.01)
+depth = c(0, 10, 25, 50, 100)
+
+abiotic_data <- expand.grid(shading = shading, depth = depth)
+abiotic_data$coordinates <- paste0("(", seq_len(nrow(abiotic_data)), ", 0, 0)")
+
+```
+
+# make a function to read in any json abiotic data file and make a mask from it 
+
+This code is written for the update to the jsonlite package (2.0.0, was published on March 27, 2025) the old code for make_mask_file_from_abiotic_json did not work anymore
+```{r Functions}
+##################################################################################################################### For grasshopper excel / csv files 
+
+make_mask_file_from_abiotic_json <- function(abiotic_json, mask_name) {
+  
+  abiotic <- jsonlite::fromJSON(paste0(abiotic_json), simplifyVector = FALSE)
+  
+  # Create a new list to store the transformed data
+  transformed_abiotic <- list()
+  
+  # Transform the data
+  for (i in seq_along(abiotic)) {
+    key <- names(abiotic)[i]
+    transformed_abiotic[[key]] <- 0.0
+  }
+  
+  # Convert to JSON
+  abiotic_json <- jsonlite::toJSON(transformed_abiotic, pretty = TRUE, auto_unbox = TRUE)
+  
+  # Write the JSON string to a file
+  writeLines(abiotic_json, mask_name)
+}
+
+
+
+ 
+############################ write the json files 
+
+write_json_and_RDS_shading_depth_csv_optimization <- function(df_gh_out, abiotic_json, name_RDS){
+  write("{", paste0(abiotic_json))
+  for (i in 1:(nrow(df_gh_out)-1)){
+    write(paste0('"', df_gh_out$coordinates[i], '":[{ "SHADING": ', df_gh_out$shading[i], ', "DEPTH": ', df_gh_out$depth[i], '}],'), paste0(abiotic_json), append = TRUE)
+  }
+  # NOTE (known issue, kept as run for the paper): the next line uses index [i] (= nrow - 1 after the loop)
+  # instead of [nrow(...)]. The last cell (505: shading 1.0, depth 100 cm) was therefore written to raster.json
+  # with shading 0.99. Correct would be: ...$shading[nrow(...)], ...$depth[nrow(...)].
+  # Effect on the results: none beyond model stochasticity. Every shading value > 2/3 places all strata in the
+  # low-light class, so 0.99 and 1.0 give identical light conditions. Check (Nov 2026): for R13 the outputs of all
+  # cells with shading 0.67-0.99 at 100 cm are identical; for R51 they differ only by the run-to-run stochasticity
+  # that also occurs between two cells with identical input (cells 504 and 505, both 0.99 / 100 cm).
+  write(paste0('"', df_gh_out$coordinates[nrow(df_gh_out)], '":[{ "SHADING": ', df_gh_out$shading[i], ', "DEPTH": ', df_gh_out$depth[i], '}]'), paste0(abiotic_json), append = TRUE)
+  
+  write("}", paste0(abiotic_json), append = TRUE)
+  
+  saveRDS(df_gh_out, file = paste0(name_RDS))
+  
+}
+
+##################################################################################################################### write abiotic json and mask form dataframe for creating them manually
+
+# Make a json file for this dataframe 
+
+make_abiotic_json_and_mask_from_df <-  function(abiotic_json_name, abiotic_df, abiotic_df_name, simulation_folder_name_and_mask_name, RDS_name) {
+    
+    # make the abiotic json
+    write("{", paste0(abiotic_json_name))
+    for (i in 1:(nrow(abiotic_df)-1)){
+      write(paste0('"', abiotic_df$coordinates[i], '":[{ "SHADING": ', abiotic_df$shading[i], ', "DEPTH": ', abiotic_df$depth[i], '}],'), paste0(abiotic_json_name), append = TRUE)
+    }
+    # NOTE (known issue, kept as run for the paper): the next line uses index [i] (= nrow - 1 after the loop)
+    # instead of [nrow(...)]. The last cell (505: shading 1.0, depth 100 cm) was therefore written to raster.json
+    # with shading 0.99. Correct would be: ...$shading[nrow(...)], ...$depth[nrow(...)].
+    # Effect on the results: none beyond model stochasticity. Every shading value > 2/3 places all strata in the
+    # low-light class, so 0.99 and 1.0 give identical light conditions. Check (Nov 2026): for R13 the outputs of all
+    # cells with shading 0.67-0.99 at 100 cm are identical; for R51 they differ only by the run-to-run stochasticity
+    # that also occurs between two cells with identical input (cells 504 and 505, both 0.99 / 100 cm).
+    write(paste0('"', abiotic_df$coordinates[nrow(abiotic_df)], '":[{ "SHADING": ', abiotic_df$shading[i], ', "DEPTH": ', abiotic_df$depth[i], '}]'), paste0(abiotic_json_name), append = TRUE)
+    write("}", paste0(abiotic_json_name), append = TRUE)
+    
+  
+    # make a mask file for this dataframe (abiotic_json, mask_name)
+    make_mask_file_from_abiotic_json(abiotic_json_name, paste0(simulation_folder_name_and_mask_name, ".json"))
+      
+    # also save Rds file 
+    saveRDS(abiotic_df, file = file.path(base_dir, "04_plant_model_simulation", "raster", paste0(RDS_name, ".Rds")))
+    
+    write.csv(abiotic_df, file = file.path(base_dir, "04_plant_model_simulation", "raster", paste0(RDS_name, ".csv")), row.names = FALSE)
+
+}
+```
+
+
+```{r make-raster-files}
+make_abiotic_json_and_mask_from_df(abiotic_json_name = file.path(base_dir, "04_plant_model_simulation", "raster", "raster.json"), 
+                                   abiotic_df = abiotic_data, 
+                                   simulation_folder_name_and_mask_name = file.path(base_dir, "04_plant_model_simulation", "raster", "mask_raster"), 
+                                   RDS_name = "raster")
+
+
+```
+
+
+
+
+

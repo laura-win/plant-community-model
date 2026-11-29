@@ -1,0 +1,74 @@
+#!/bin/bash -l
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --time=10:00:00
+#SBATCH --job-name=make_plots_beta_paper1_monoMDS_grassland
+#SBATCH --export=NONE
+
+unset SLURM_EXPORT_ENV
+
+module load gcc
+module load r
+
+# ---------------------------------------------------------
+# 1) Define paths
+# ---------------------------------------------------------
+
+WORK="$HPCVAULT"
+WORK_INPUT="$WORK/beta_paper1_input"
+WORK_SCRIPT="$WORK/beta_paper1_monoMDS_grassland_only_plant_make_plots.R"
+WORK_OUT="$WORK/beta_paper1_output/only_plant_grassland"
+
+TMP_DIR="$TMPDIR"
+TMP_SCRIPT="$TMP_DIR/beta_paper1_monoMDS_grassland_only_plant_make_plots.R"
+OUT_DIR="$TMP_DIR/beta_paper1_output"
+
+FINAL_OUT="$WORK/beta_paper1_output/only_plant_grassland"
+
+echo "TMPDIR is: $TMP_DIR"
+mkdir -p "$OUT_DIR"
+
+# ---------------------------------------------------------
+# 2) Copy input files + R script to TMPDIR
+# ---------------------------------------------------------
+
+echo "Copying input folder to TMPDIR"
+cp -r "$WORK_INPUT" "$TMP_DIR/"
+
+echo "Copying previous output folder to TMPDIR"
+mkdir -p "$TMP_DIR/beta_paper1_output"
+cp -r "$WORK_OUT" "$TMP_DIR/beta_paper1_output/"
+
+echo "Copying R script to TMPDIR"
+cp "$WORK_SCRIPT" "$TMP_SCRIPT"
+
+
+
+# ---------------------------------------------------------
+# 3) Run the R script
+# ---------------------------------------------------------
+
+echo "Running R script in TMPDIR"
+cd "$TMP_DIR"
+
+echo "Files in TMPDIR"
+ls -R
+
+Rscript "$TMP_SCRIPT"
+
+
+# ---------------------------------------------------------
+# 5) Copy results back to WORK directory
+# ---------------------------------------------------------
+
+echo "Copying results back to HPCVAULT"
+
+mkdir -p "$FINAL_OUT"
+
+echo "Files in TMPDIR"
+ls "$TMP_DIR"
+
+cp "$TMP_DIR"/*.png "$FINAL_OUT"/
+
+echo "All files successfully copied."
+echo "Done."

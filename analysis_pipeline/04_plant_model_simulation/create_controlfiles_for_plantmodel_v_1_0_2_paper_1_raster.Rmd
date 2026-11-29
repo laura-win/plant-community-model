@@ -1,0 +1,399 @@
+---
+title: "Controlfile Maker"
+output: pdf_document
+date: "2024-02-22"
+---
+
+<!--
+This script generates the plant-model control files (JSON) needed to run
+simulations across the full shading x soil-depth grid, for each of the three
+extracted EUNIS communities (R13 grassland, R51 forest-fringe, T19 forest)
+and their combinations. It reads the habitat-specific PFG species pools and
+global parameters from 01_parametrization_and_pfg_extraction/, fills in a
+JSON template (controlfile_template.json) per scenario, and writes the
+resulting control files into 04_plant_model_simulation/raster/.
+-->
+
+#######################################One Cell Experiment################################################
+
+```{r Setup}
+# ==== WORKING DIRECTORY ====
+# All paths are relative. Run (or knit) this script with its own folder as the
+# working directory -- knitting does this automatically. No local path has to be set.
+base_dir <- ".."  # = analysis_pipeline/ (relative to this script's folder; originally an absolute local path)
+
+# This works for the new version of the Ecological Model (Plant Model Fix)
+
+library(dplyr)
+library(readr)
+library(jsonlite)
+library(stringr)
+#library(rjson)
+
+
+```
+
+# After Grenoble Janury 2025 Find Light Thresholds 
+# PFG names after making the PFGs more habitat specific
+```{r}
+pfg_R13_habitat_specific <- readRDS(file = file.path(base_dir, "01_parametrization_and_pfg_extraction", "pfg_R13_after_grenoble_january_succession_specific.Rds"))
+pfg_R51_habitat_specific <- readRDS(file = file.path(base_dir, "01_parametrization_and_pfg_extraction", "pfg_R51_after_grenoble_january_succession_specific.Rds"))
+```
+
+################################################### Cluster 
+# Templae for deleted Max Abund as global paramater 
+
+also have to run the inut of the pfg data chunk
+```{r}
+template <- jsonlite::fromJSON(file.path(base_dir, "04_plant_model_simulation", "controlfile_template.json"), simplifyVector = FALSE)
+
+
+make_controlfile_plantmodel_after_grenoble_Max_Abund_indiv <- function(simulation_prefix,
+                                        vector_light, 
+                                        vector_depth, 
+                                        sample_size,
+                                        abiotic_json_used,
+                                        abiotic_json_file, 
+                                        control_file_directory,
+                                        simulation_duration, 
+                                        save_years, 
+                                        input_directory,
+                                        save_directory,
+                                        soil_class_file, 
+                                        pfg_def_file,
+                                        disturbance_file,
+                                        species_pool,
+                                        mask_file,
+                                        no_strata,
+                                        do_plant_dispersal,
+                                        seeding_input,
+                                        do_shading_percentages,
+                                        light_thresh_low, 
+                                        light_thresh_med,
+                                        do_hab_suitability,
+                                        do_soil_class,
+                                        do_soil_depth,
+                                        do_disturbance,
+                                        do_light_angle,
+                                        strata_height, 
+                                        do_neighbours,
+                                        management,
+                                        plant_logger,
+                                        pfg_identifier, 
+                                        subfolder){
+
+template <- jsonlite::fromJSON(file.path(base_dir, "04_plant_model_simulation", "controlfile_template.json"), simplifyVector = FALSE)
+
+for (light in vector_light){
+
+  for (depth in vector_depth){
+
+    for (sample in 1:sample_size){
+
+        if (abiotic_json_used =="FALSE"){
+        # the sim_name is the ID for every individual plant model run
+        sim_name <- paste0(simulation_prefix, "_", light,"_", depth)
+        } else {
+           sim_name <- paste0(simulation_prefix)
+        }
+        
+        # the controlfile is made up of the sim_name and the sample ID
+        controlfile <- paste0(control_file_directory, "controlfile_", pfg_identifier, sample, ".json")
+        # this is where the controlfiles are
+
+        
+        ### Modification of the parameters in the controlfile 
+        
+        template$GlobSimulFile <- controlfile
+        template$DATA <- controlfile
+        
+        template$SimulDuration <- simulation_duration
+        template$SaveYears <- save_years
+        
+        template$InputDir <- input_directory
+        #template$SaveDir <- paste0(save_directory, sim_name,"_", gsub("_$", "", pfg_identifier), "/")
+        template$SaveDir <- paste0(save_directory)
+
+        # Abiotic Variables  
+        
+        if (abiotic_json_used == TRUE){
+          template$ShadingFile[[1]] <- paste0(abiotic_json_file)
+          template$DepthFile[[1]] <- paste0(abiotic_json_file)
+          
+        }
+        else {
+        template$ShadingFile[[1]] <- paste0(light,"_",depth, ".json")
+        template$DepthFile[[1]] <- paste0(light,"_",depth, ".json")
+        }
+        
+        template$SoilClassFile <- soil_class_file
+
+        # Biotic Variables 
+        template$PFGDefsFile <- pfg_def_file
+        template$DisturbanceDefsFile <- disturbance_file
+        
+        template$listPlantFunctionalGroups <- as.list(species_pool)
+        template$MaskFile <- mask_file
+        template$NoStrata <- no_strata
+        template$DoPlantDispersal <- do_plant_dispersal
+        template$SeedingInput <- seeding_input
+        template$DoShadingPercentages <- do_shading_percentages
+        template$LightThresLow <- light_thresh_low
+        template$LightThreshMedium <- light_thresh_med
+        template$DoHabSuitability <- do_hab_suitability
+        template$DoSoilClass <- do_soil_class
+        template$DoSoilDepth <- do_soil_depth
+        template$DoDisturbance <- do_disturbance
+        template$LightAngle <- do_light_angle
+        template$StrataHeight <- strata_height
+        template$DoNeighbours <- do_neighbours
+        template$Management <- management
+        
+        template$PlantLogger <- plant_logger
+        
+        
+        template[["MaxAbundLow"]] <- NULL
+        template[["MaxAbundMedium"]] <- NULL
+        template[["MaxAbundHigh"]] <- NULL
+
+        
+        newjson <- jsonlite::toJSON(template, pretty = TRUE, auto_unbox = TRUE)
+
+        write(newjson, file.path(base_dir, "04_plant_model_simulation", subfolder, controlfile))
+        
+      } # sample
+    }# depth 
+  }# light
+}
+
+
+```
+
+
+This function:
+
+Takes two arguments:
+
+base_path: the root directory where everything will be created.
+unique_part: a subfolder name that distinguishes each scenario.
+Creates three directories:
+
+main_dir: base_path/unique_part
+in_dir: main_dir/IN
+out_dir: main_dir/OUT
+Creates the directories using dir.create() with recursive = TRUE to ensure all parent folders are created if they don't exist.
+
+Prints a success message if the directories exist after creation.
+
+
+```{r}
+create_directories <- function(base_path, unique_part) {
+  # Ensure base_path and unique_part are single strings
+  if (length(base_path) != 1 || length(unique_part) != 1) {
+    stop("base_path and unique_part must be single strings")
+  }
+  
+  main_dir <- file.path(base_path, unique_part)
+  in_dir <- file.path(main_dir, "IN")
+  out_dir <- file.path(main_dir, "OUT")
+  
+  dir.create(main_dir, showWarnings = FALSE, recursive = TRUE)
+  dir.create(in_dir, showWarnings = FALSE, recursive = TRUE)
+  dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
+  
+  if (dir.exists(main_dir) && dir.exists(in_dir)) {
+    print(paste("Directories created successfully:", main_dir, "and", in_dir, "and", out_dir))
+  } else {
+    print("Failed to create directories.")
+  }
+}
+
+
+
+```
+
+
+# on the cluster I have deleted the folder in OUT and put the biomass.cvs directly in OUT, change this also here
+
+```{r}
+
+# NOTE (repository version): `parameters` is only used for max_shading_value below, which is not used further
+# (the light thresholds are set directly). The file is not part of the repository, so both lines are commented out.
+# parameters <- readRDS(file.path(base_dir, "01_parametrization_and_pfg_extraction", "parameters_after_grenoble_january_potentail_fecundity_calculated_mean.Rds"))
+
+
+make_controlfile_after_grenoble_january <- function(abiotic_json_name, pfg_json, species_pool_vector, pfg_identifier_name_and_, light_threshold_medium, light_threshold_low, subfolder, mask_json){
+  make_controlfile_plantmodel_after_grenoble_Max_Abund_indiv(simulation_prefix = paste0(abiotic_json_name),
+                            vector_light = "", 
+                            vector_depth = "", 
+                            abiotic_json_used = TRUE,
+                            abiotic_json_file= paste0(abiotic_json_name,".json"),
+                            sample_size = 1,
+                            control_file_directory = "IN/",
+                            simulation_duration = 900, 
+                            save_years = 1:900, 
+                            input_directory = "IN/",
+                            save_directory = "OUT/",
+                            soil_class_file = "soil_class_no_soil_class",
+                            pfg_def_file = paste0(pfg_json),
+                            disturbance_file = "disturbances_empty.json",
+                            species_pool = species_pool_vector,
+                            mask_file = paste0(mask_json),
+                            no_strata = 6, #"StrataChangeAge": [0, 1, 10000, 10000, 10000],
+                            do_plant_dispersal = TRUE,
+                            seeding_input = 10,
+                            do_shading_percentages = TRUE,
+                            light_thresh_low = light_threshold_low, 
+                            light_thresh_med = light_threshold_medium,
+                            do_hab_suitability = TRUE,
+                            do_soil_class = FALSE,
+                            do_soil_depth = TRUE,
+                            do_disturbance = FALSE,
+                            do_light_angle = FALSE,
+                            strata_height = as.list(c(10,20,30,40, 50, 60)), 
+                            do_neighbours = FALSE,
+                            management = "management_empty.json", 
+                            plant_logger = "log.conf",
+                            pfg_identifier = pfg_identifier_name_and_, 
+                            subfolder = subfolder)
+}
+
+
+# max_shading_value <- max((parameters$Max_Abund_Value + parameters$Max_Abund_Value*parameters$ImmSize)*parameters$LightShadeFactor)
+
+
+light_thresh_medium_value <- 59856
+light_thresh_low_value <- light_thresh_medium_value*1.5
+
+
+
+
+make_controlfiles_for_both_habitats <- function(df_name, optimization_folder){
+  ################################################################################################## Grassland
+  make_controlfile_after_grenoble_january(abiotic_json_name = paste0(df_name),
+                                          pfg_json = "PFGs_R13_after_grenoble_january_potentail_fecundity_calculated_mean.JSON",
+                                          species_pool_vector = pfg_R13_habitat_specific,
+                                          pfg_identifier_name_and_ = paste0("R13_", df_name, "_", light_thresh_medium_value, "_"),
+                                          light_threshold_medium = light_thresh_medium_value,
+                                          light_threshold_low = light_thresh_medium_value*1.5,
+                                          subfolder = paste0(optimization_folder, "/",  "R13_", df_name),
+                                          mask_json = paste0("mask_", df_name,".json"))
+  
+  
+  ################################################################################################## Forest Fringe
+  make_controlfile_after_grenoble_january(abiotic_json_name = paste0(df_name),
+                                          pfg_json = "PFGs_R51_after_grenoble_january_potentail_fecundity_calculated_mean.JSON",
+                                          species_pool_vector = pfg_R51_habitat_specific,
+                                          pfg_identifier_name_and_ = paste0("R51_", df_name, "_", light_thresh_medium_value, "_"),
+                                          light_threshold_medium = light_thresh_medium_value,
+                                          light_threshold_low = light_thresh_medium_value*1.5,
+                                          subfolder = paste0(optimization_folder, "/",  "R51_", df_name),
+                                          mask_json = paste0("mask_", df_name,".json"))
+  
+
+}
+```
+
+
+```{r}
+# equal 
+make_controlfiles_for_both_habitats("raster", "raster")
+
+
+
+```
+
+
+
+
+
+
+add all the remaining needed files into the folders
+from 01_parametrization_and_pfg_extraction/
+-PFGs_R51_after_grenoble_january_potentail_fecundity_calculated_mean.JSON
+-PFGs_R13_after_grenoble_january_potentail_fecundity_calculated_mean.JSON
+-disturbances_empty.json
+-management_empty.json
+
+
+
+```{r}
+
+copy_files_to_directory <- function(file_paths, dest_dir, df_name, basefolder, optimization_folder) {
+  # Ensure dest_dir and df_name are single strings
+  if (length(dest_dir) != 1 || length(df_name) != 1) {
+    stop("dest_dir and df_name must be single strings")
+  }
+  
+  # Create the destination directory if it doesn't exist
+  if (!dir.exists(dest_dir)) {
+    dir.create(dest_dir, recursive = TRUE)
+  }
+  
+  analysis_name <- gsub("unique$", "analysis", df_name)
+  
+  # Construct additional file paths using df_name, these are the alternative specific files for the optimization
+  additional_file_paths <- c(
+    paste0(basefolder, optimization_folder, "mask_", df_name, ".json"),
+    paste0(basefolder, optimization_folder, df_name, ".json"),
+    paste0(basefolder, optimization_folder, df_name, ".csv"),
+    paste0(basefolder, optimization_folder, analysis_name, ".csv") 
+  )
+  
+  # Combine the original and additional file paths
+  all_file_paths <- c(file_paths, additional_file_paths)
+  
+  # Copy each file to the destination directory
+  for (file_path in all_file_paths) {
+    if (file.exists(file_path)) {
+      file.copy(file_path, file.path(dest_dir, basename(file_path)))
+    } else {
+      warning(paste("File does not exist:", file_path))
+    }
+  }
+  
+  print(paste("Files copied to", dest_dir))
+}
+
+# files to copy:
+# NOTE (repository version): the complete IN/ folders as used for the paper are included in raster/R13_raster/IN/
+# and raster/R51_raster/IN/. file.copy() does not overwrite existing files, so re-running this chunk leaves them unchanged.
+file_paths <- c(
+  file.path(base_dir, "01_parametrization_and_pfg_extraction", "PFGs_R13_after_grenoble_january_potentail_fecundity_calculated_mean.JSON"),
+  file.path(base_dir, "01_parametrization_and_pfg_extraction", "PFGs_R51_after_grenoble_january_potentail_fecundity_calculated_mean.JSON"),
+  file.path(base_dir, "04_plant_model_simulation", "management_empty.json"),
+  file.path(base_dir, "04_plant_model_simulation", "disturbances_empty.json")
+)
+
+##################################################### equal
+basefolder <- paste0(file.path(base_dir, "04_plant_model_simulation"), "/")
+optimization_folder <- "raster/"
+subfolders <- c(
+  "R13_raster",
+  "R51_raster"
+)
+
+# Loop through each subfolder and copy files
+for (subfolder in subfolders) {
+  dest_dir <- paste0(basefolder, optimization_folder, subfolder, "/IN")
+  
+  # Remove the prefix of the habitat because this is just used to get the abiotic json and mask 
+  df_name <- sub("^(R13_R51_T19_|R13_R51_|R13_|R51_|T19_)", "", subfolder)
+  
+  copy_files_to_directory(
+    file_paths,
+    dest_dir = dest_dir,
+    df_name = df_name,
+    basefolder = basefolder,
+    optimization_folder = optimization_folder
+  )
+}
+
+
+
+
+```
+
+
+
+

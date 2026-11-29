@@ -1,13 +1,22 @@
 # Plant Community Model
 
+> **Looking for the scripts and data of Windorfer et al. (in prep.)?**
+> Start with [`analysis_pipeline/README.md`](analysis_pipeline/README.md). It explains which scripts to run in which order, which data are included, and which parts cannot be re-run because they depend on unpublished data. The README you are reading describes the plant community model itself.
+
 This document describes the plant community model used in Windorfer et al. (in preparation). For an extensive description of the underlying model see Windorfer et al. (in preparation) and the original model (The Ecolopes Plant Model) description and supplementary material in Joschinski et al. (2024); git: https://gitlab.com/ecolopes-team/plantmodel. 
 
 Joschinski, J., Boulangeat, I., Calbi, M., Hauck, T. E., Vogler, V., & Mimet, A. (2024). The ECOLOPES PLANT MODEL: a high-resolution model to simulate plant community dynamics in cities and other human-dominated and managed environments. bioRxiv, 2024-09.
 
 This model is based on: Boulangeat, I., Georges, D., & Thuiller, W. (2014). FATE‐HD: a spatially and temporally explicit integrated model for predicting vegetation structure and diversity at regional scale. Global Change Biology, 20(7), 2368-2378.
 
-This README focuses on (1) the changes introduced relative to the original model, (2) the model's parameters and inputs, (3) an overview of the processes governing plant community development, and (4) instructions for running the model.
+This README describes the model and focuses on (1) the changes introduced relative to the original model, (2) the model's parameters and inputs, (3) an overview of the processes governing plant community development, and (4) instructions for running the model.
 
+
+## Contents of this repository
+
+- **The plant community model** (C++ source in `src/` and `include/`, example runs in `run_model/`), described in this README.
+- **The analysis pipeline** of Windorfer et al. (in prep.) in [`analysis_pipeline/`](analysis_pipeline/README.md): PFG parametrization, model calibration, building-envelope optimization, the plant model simulations and the diversity analysis.
+- The version of the code used for the submitted manuscript is tagged `v1.0-submission`.
 
 ## Model Summary
 
@@ -232,7 +241,7 @@ The model outputs PFG abundance values per stratum for every timestep listed in 
 ## Analyse Model Output
 
 Please see the supplementary material of Windorfer et al (in preparation). 
-For example the folder 02_parametrization_model contains examples in make_plots.Rmd on how to visualize the plant model output and visualize abundance values across time.  
+For example the folder `analysis_pipeline/02_parametrization_model` contains examples in make_plots.Rmd on how to visualize the plant model output and visualize abundance values across time.  
 
 ## How to Run the Model
 

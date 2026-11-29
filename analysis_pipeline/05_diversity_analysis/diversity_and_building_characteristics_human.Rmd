@@ -1,0 +1,591 @@
+---
+title: "Diversity and Building Characteristics — Human-Only Optimization"
+output:
+  html_document:
+    df_print: paged
+---
+
+<!--
+This script analyzes the Pareto-front designs from the human-only optimization
+scenario (KPIs: shape coefficient, window-to-wall ratio; no plant KPIs).
+It:
+  1) ranks designs with TOPSIS,
+  2) characterizes the soil-depth and shading distribution across the envelope,
+  3) tracks how KPIs and design variables evolved across optimization generations.
+-->
+
+# Load libraries
+```{r}
+# ==== WORKING DIRECTORY ====
+# All paths are relative. Run (or knit) this script with its own folder as the
+# working directory -- knitting does this automatically. No local path has to be set.
+base_dir <- ".."  # = analysis_pipeline/ (relative to this script's folder; originally an absolute local path)
+
+# Output folders of this script (figures are named as in the Supplementary Material)
+for (d in c("figures/S4", "figures/main")) {
+  dir.create(d, recursive = TRUE, showWarnings = FALSE)
+}
+
+library(dplyr)
+library(readr)
+library(jsonlite)
+library(tidyverse)
+library(tidyr)
+library(purrr)
+library(ggplot2)
+# figure labels as in the main text: H_3 instead of {49;3}, WWR instead of W2W (masks ggsave())
+design_prefix <- "H_"
+source("figure_labels.R")
+library(RColorBrewer)
+library(rgl)
+library(knitr)
+library(plot3D)
+library(gridExtra)
+library(grid)
+library(cowplot)
+library(GGally)
+library(readxl)
+library(writexl)
+library(ggbeeswarm)
+library(rlang)
+library(topsis)
+```
+
+
+# Rank designs with TOPSIS
+
+Only the two human KPIs with non-zero variance across designs (shape
+coefficient "Scof" and window-to-wall ratio "W2W") are used. Total soil
+volume ("Svol") is excluded because every design in the human-only front has
+Svol = 0 (no soil was ever placed on the envelope), so it carries no
+discriminative information and would break TOPSIS's normalization step.
+
+```{r}
+
+alternatives <- read_excel(
+  file.path(base_dir, "03_optimization_grasshopper", "only_human_optimization", "all_alternatives_plant.xlsx"),
+  sheet = 1
+)
+
+alternatives <- alternatives %>% select(c("...1", starts_with("{49"))) %>%
+  rename("KPIs" = "...1") %>%
+  filter(!KPIs == "TOPSIS Score")
+
+alternatives_for_printing <- alternatives
+
+# Keep only the two KPIs with non-zero variance (see note above)
+alternatives <- alternatives %>% filter(KPIs %in% c("Scof", "W2W"))
+
+# Enforce a fixed KPI order so rows/weights/impacts line up consistently
+custom_order <- c("Scof", "W2W")
+alternatives$KPIs <- factor(alternatives$KPIs, levels = custom_order)
+alternatives <- alternatives %>% arrange(KPIs) %>% select(!KPIs)
+
+alternatives_names <- colnames(alternatives)
+decision_matrix <- t(as.matrix(alternatives))  # TOPSIS expects alternatives as rows, KPIs as columns
+
+impacts <- c("-", "+")   # Scof: minimize; W2W: maximize
+weights <- c(1/2, 1/2)   # equal weighting between the two KPIs
+```
+
+```{r}
+# Run TOPSIS and rank all alternatives by their score
+topsis_weights <- topsis(decision_matrix, weights, impacts) %>%
+  mutate(alternatives_names = alternatives_names) %>%
+  select(alternatives_names, score, rank) %>%
+  arrange(rank)
+
+num_alternatives <- nrow(topsis_weights)
+```
+
+
+# Read in the optimization results
+```{r}
+plant_weight_best <- read_excel(
+  file.path(base_dir, "03_optimization_grasshopper", "only_human_optimization", "alternative_49_6_metadata.xlsx"),
+  sheet = 1
+)
+
+# Quick sanity checks on the raw metadata
+plant_weight_best %>% pull(dep) %>% unique()
+plant_weight_best %>% filter(dep == 0) %>% pull(tag) %>% unique()
+plant_weight_best %>% filter(tag == "building") %>% pull(dep) %>% unique()
+
+plant_weight_best %>% filter(tag %in% c("building", "window")) %>%
+  dplyr::summarize(sd(shd))
+```
+
+The raw per-cell metadata distinguishes cells by `tag` (e.g. "building" =
+envelope cells that can hold a planter, "window" = window cells). Some
+"building" cells have a soil depth of 0 (i.e. no planter), and in principle a
+"window" cell could carry a non-zero depth value; the checks below confirm
+how often each of these occurs in this dataset.
+
+```{r}
+cat("Number of envelope ('building') cells with 0 cm soil depth:\n")
+print(plant_weight_best %>% filter(tag == "building" & dep == 0) %>% nrow())
+
+cat("\nNumber of window cells with non-zero soil depth:\n")
+print(plant_weight_best %>% filter(tag == "window" & dep > 0) %>% nrow())
+
+cat("\nUnique cell tags present in this optimization:\n")
+print(plant_weight_best %>% pull(tag) %>% unique())
+```
+
+
+```{r}
+# Prepares one design's raw cell-level metadata for downstream plotting/analysis:
+# converts units, restricts to envelope + window cells, and counts how many
+# cells share the same shading-depth combination (used later for weighting).
+prepare_data <- function(df, df_name) {
+  df$dep <- as.numeric(df$dep) * 100   # convert depth from m to cm
+  df$shd <- as.numeric(df$shd)
+  df$shd_round <- round(df$shd, 2)
+
+  # Keep only envelope ("building") and window cells
+  df <- df %>% filter(tag %in% c("window", "building"))
+
+  # Record the total number of facade+window cells and of soil-containing
+  # envelope cells, for reference in downstream summaries
+  df <- df %>% mutate(
+    nrow_facade_and_windows = nrow(filter(df, tag %in% c("building", "window"))),
+    nrow_building_with_soil = nrow(filter(df, tag == "building" & dep > 0))
+  )
+
+  # For each envelope cell, count how many other envelope cells share the
+  # same (depth, shading) combination -- this quantifies how common/rare
+  # each abiotic condition is on this design
+  df_building_soil <- df %>%
+    filter(tag == "building") %>%
+    group_by(dep, shd_round) %>%
+    mutate(count_similar_to_id_building = n()) %>%
+    ungroup() %>%
+    select(id, count_similar_to_id_building)
+
+  df <- df %>%
+    left_join(df_building_soil, by = "id") %>%
+    filter(tag == "building")
+
+  message("Processed: ", df_name)
+  return(df)
+}
+
+plant_weight_best <- prepare_data(plant_weight_best, "plant_weight_best")
+plant_weight_best %>% pull(dep) %>% unique() # there is no soil on the envelope
+```
+
+
+```{r fig.width= 4}
+plant_weight_best %>% pull(tag) %>% unique()
+
+# Get the global min/max cell count, so the fill scale is comparable
+# across figures if this function is later applied to multiple designs
+all_counts <- bind_rows(
+  plant_weight_best %>% count(shd_round, dep)
+)
+global_min <- min(all_counts$n)
+global_max <- max(all_counts$n)
+
+# Plots the joint distribution of shading and soil depth across all envelope
+# cells of a design, both as a heatmap of counts and as a boxplot.
+plot_shd_dep_analysis <- function(df, title_prefix, global_min = NULL, global_max = NULL) {
+  count_data <- df %>%
+    count(shd_round, dep)
+
+  cat("Standard deviation of shd_round:", sd(df$shd_round), "\n")
+  cat("Standard deviation of dep:", sd(df$dep), "\n\n")
+
+  tile_plot <- ggplot(count_data, aes(x = shd_round, y = factor(dep), fill = n)) +
+    geom_tile(color = "white") +
+    scale_fill_gradient(
+      low = "lightblue", high = "darkblue",
+      limits = if (!is.null(global_min) && !is.null(global_max)) c(global_min, global_max) else NULL
+    ) +
+    labs(
+      title = paste(title_prefix),
+      x = "Shading", y = "Depth", fill = "Count"
+    ) +
+    theme_minimal()
+
+  box_plot <- ggplot(df, aes(x = shd_round, y = factor(dep))) +
+    geom_boxplot() +
+    labs(
+      title = paste(title_prefix),
+      x = "Shading", y = "Depth"
+    ) +
+    theme_minimal()
+
+  return(list(tile = tile_plot, box = box_plot))
+}
+
+plots_plant_99 <- plot_shd_dep_analysis(plant_weight_best, "99 % weight on plant KPIs", global_min, global_max)
+
+print(plots_plant_99$tile)
+print(plots_plant_99$box)
+```
+
+
+```{r}
+# Prints a summary of soil-depth/shading variation and cell counts for one design
+analyze_plant_weight_data <- function(df, weight_label = "") {
+  cat("Analysis for plant weight:", weight_label, "\n\n")
+
+  cat("Standard deviation of shd_round:", sd(df$shd_round, na.rm = TRUE), "\n")
+  cat("Standard deviation of dep:", sd(df$dep, na.rm = TRUE), "\n\n")
+
+  cat("Number of cells with soil (excluding 0 cm):\n")
+  print(df %>% filter(tag == "building" & dep > 0) %>% nrow())
+
+  cat("\nTotal number of envelope cells (including 0 cm depth):\n")
+  total_cells <- df %>% filter(tag == "building") %>% nrow()
+  print(total_cells)
+
+  cat("Number of cells with 0 cm depth:")
+  print(df %>% filter(tag == "building" & dep == 0) %>% nrow())
+}
+
+analyze_plant_weight_data(plant_weight_best, "best")
+```
+
+
+
+```{r fig.width=6, fig.height= 4}
+# Plots the shading distribution across all envelope cells (0-100%, binned in
+# 10% steps), annotated with the percentage of cells in each bin. Unlike
+# plot_weighted_cell_summary_including_0s() above, this uses raw counts
+# without a soil-depth breakdown.
+plot_shading_distribution <- function(df) {
+  shd_mean <- mean(df$shd_round, na.rm = TRUE)
+  shd_sd   <- sd(df$shd_round, na.rm = TRUE)
+
+  breaks <- seq(0, 1.0001, by = 0.1)
+  df$shd_bin <- cut(df$shd_round, breaks = breaks, include.lowest = TRUE, right = TRUE)
+
+  mids <- (breaks[-1] + breaks[-length(breaks)]) / 2
+  names(mids) <- levels(df$shd_bin)
+  df$shd_bin_mid <- mids[df$shd_bin]
+
+  full_bins <- tibble(shd_bin_mid = mids)
+
+  summary_df <- df %>%
+    group_by(shd_bin_mid) %>%
+    summarise(total_cells = n(), .groups = "drop")
+
+  summary_df <- full_bins %>%
+    left_join(summary_df, by = "shd_bin_mid") %>%
+    mutate(
+      total_cells = replace_na(total_cells, 0),
+      percentage = total_cells / sum(total_cells) * 100
+    )
+
+  ggplot(summary_df, aes(x = shd_bin_mid, y = total_cells)) +
+    geom_bar(stat = "identity", fill = "lightcyan2", colour = "black", alpha = 0.85) +
+    geom_text(aes(label = paste0(round(percentage, 1), "%")),
+              vjust = -0.5, size = 4) +
+    labs(x = "Shading", y = "Number of cells") +
+    scale_x_continuous(breaks = mids, limits = c(0, 1)) +
+    scale_y_continuous(limits = c(0, 1250)) +
+    theme_minimal(base_size = 14) +
+    theme(
+      axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1, size = 12),
+      axis.text.y = element_text(size = 12),
+      axis.title = element_text(size = 13)
+    )
+}
+
+# Panel of Figure 3 in the main text (shading distribution of the human-only design)
+for_figure_3_shd_dis <- plot_shading_distribution(plant_weight_best)
+for_figure_3_shd_dis
+
+ggsave(
+  filename = "figures/main/for_figure_3_shd_dis_human_only.png",
+  plot = for_figure_3_shd_dis,
+  width = 6,
+  height = 4,
+  units = "in",
+  dpi = 600
+)
+```
+
+Since every design in the human-only optimization has zero soil volume, there
+is no vegetation to analyze on these designs; the diversity analyses applied
+to the plant-only and combined fronts (see the companion scripts) are
+therefore not run here.
+
+
+# KPI and design-variable evolution across optimization generations
+
+```{r fig.width= 25}
+plant_design_avr_KPIs_all_gen <- read_excel(
+  file.path(base_dir, "03_optimization_grasshopper", "only_human_optimization", "all_alternatives_all_generations_plant.xlsx"),
+  sheet = 1
+)
+
+plant_design_avr_KPIs_all_gen <- plant_design_avr_KPIs_all_gen %>%
+  rename("KPIs" = "...1") %>%
+  rename("KPIs & Design Variables" = "KPIs")
+
+# Long format: one row per (KPI/design variable, alternative) combination
+plant_design_avr_KPIs_all_gen <- plant_design_avr_KPIs_all_gen %>%
+  pivot_longer(
+    cols = -`KPIs & Design Variables`,
+    names_to = "Alternative",
+    values_to = "Value"
+  ) %>%
+  rename(KPIs = `KPIs & Design Variables`)
+
+
+
+
+```
+
+
+
+```{r fig.width= 10, fig.height= 15}
+# Split the "Alternative" identifier (e.g. "{49;8}") into generation and
+# solution-within-generation, for plotting KPI/design-variable evolution
+# across generations below.
+plant_design_avr_KPIs_all_gen <- plant_design_avr_KPIs_all_gen %>%
+  mutate(Alternative = gsub("[{}]", "", Alternative)) %>%
+  separate(Alternative, into = c("generation", "solution"), sep = ";", convert = TRUE) %>%
+  filter(!KPIs %in% c("TOPSIS Score"))
+
+plant_design_avr_KPIs_all_gen %>% pull(KPIs) %>% unique()
+```
+
+
+```{r fig.height= 2.5, fig.width= 10}
+# --- Building width (design variables A and B) ---
+test_sorted_width <- plant_design_avr_KPIs_all_gen %>%
+  filter(KPIs %in% c("dv_A_width", "dv_B_width")) %>%
+  mutate(
+    KPIs = dplyr::recode(
+      KPIs,
+      "dv_A_width" = "Width A",
+      "dv_B_width" = "Width B"
+    )
+  ) %>%
+  arrange(KPIs, generation, solution)
+
+summary_df_width <- test_sorted_width %>%
+  group_by(KPIs, generation) %>%
+  summarise(
+    mean_value = mean(Value, na.rm = TRUE),
+    sd_value = sd(Value, na.rm = TRUE),
+    .groups = 'drop'
+  )
+
+# Mean +/- SD ribbon across the population, with individual solutions as points
+evo_width <- ggplot() +
+  geom_ribbon(data = summary_df_width,
+              aes(x = generation, ymin = mean_value - sd_value, ymax = mean_value + sd_value),
+              alpha = 0.2, colour = NA) +
+  geom_line(data = summary_df_width,
+            aes(x = generation, y = mean_value),
+            linewidth = 2) +
+  geom_point(data = test_sorted_width,
+             aes(x = generation, y = Value),
+             alpha = 0.2, size = 1) +
+  labs(x = "", y = "KPI values") +
+  scale_x_continuous(expand = c(0, 0)) +
+  theme_minimal() +
+  facet_wrap(~KPIs, ncol = 2, scales = "fixed")
+
+evo_width
+```
+
+
+```{r fig.height= 5, fig.width= 10}
+# --- Orientation, number of floors, identity of the taller volume ---
+test_sorted_orientation_floor_ratio <- plant_design_avr_KPIs_all_gen %>%
+  filter(KPIs %in% c("dv_Orientation", "dv_floor", "dv_ratio")) %>%
+  mutate(
+    KPIs = dplyr::recode(
+      KPIs,
+      "dv_Orientation" = "Orientation",
+      "dv_floor" = "Number of Floors",
+      "dv_ratio" = "Identity of Taller Volume"
+    )
+  ) %>%
+  arrange(KPIs, generation, solution)
+
+summary_df_orientation_floor_ratio <- test_sorted_orientation_floor_ratio %>%
+  group_by(KPIs, generation) %>%
+  summarise(
+    mean_value = mean(Value, na.rm = TRUE),
+    sd_value = sd(Value, na.rm = TRUE),
+    .groups = 'drop'
+  )
+
+evo_orientation_floor_ratio <- ggplot() +
+  geom_ribbon(data = summary_df_orientation_floor_ratio,
+              aes(x = generation, ymin = mean_value - sd_value, ymax = mean_value + sd_value),
+              alpha = 0.2, colour = NA) +
+  geom_line(data = summary_df_orientation_floor_ratio,
+            aes(x = generation, y = mean_value),
+            linewidth = 2) +
+  geom_point(data = test_sorted_orientation_floor_ratio,
+             aes(x = generation, y = Value),
+             alpha = 0.2, size = 1) +
+  labs(x = "", y = "KPI values") +
+  scale_x_continuous(expand = c(0, 0)) +
+  theme_minimal() +
+  facet_wrap(~KPIs, ncol = 2, scales = "free_y")
+
+evo_orientation_floor_ratio
+```
+
+
+```{r fig.height= 5, fig.width= 10}
+# --- Window-to-wall ratio per facade orientation ---
+test_sorted_w2w <- plant_design_avr_KPIs_all_gen %>%
+  filter(KPIs %in% c("dv_nW2W", "dv_eW2W", "dv_sW2W", "dv_wW2W")) %>%
+  mutate(
+    KPIs = dplyr::recode(
+      KPIs,
+      "dv_nW2W" = "nW2W",
+      "dv_eW2W" = "eW2W",
+      "dv_sW2W" = "sW2W",
+      "dv_wW2W" = "wW2W"
+    )
+  ) %>%
+  arrange(KPIs, generation, solution)
+
+summary_df_w2w <- test_sorted_w2w %>%
+  group_by(KPIs, generation) %>%
+  summarise(
+    mean_value = mean(Value, na.rm = TRUE),
+    sd_value = sd(Value, na.rm = TRUE),
+    .groups = 'drop'
+  )
+
+evo_w2w <- ggplot() +
+  geom_ribbon(data = summary_df_w2w,
+              aes(x = generation, ymin = mean_value - sd_value, ymax = mean_value + sd_value),
+              alpha = 0.2, colour = NA) +
+  geom_line(data = summary_df_w2w,
+            aes(x = generation, y = mean_value),
+            linewidth = 2) +
+  geom_point(data = test_sorted_w2w,
+             aes(x = generation, y = Value),
+             alpha = 0.2, size = 1) +
+  labs(x = "", y = "KPI values") +
+  scale_x_continuous(expand = c(0, 0)) +
+  theme_minimal() +
+  facet_wrap(~KPIs, ncol = 2, scales = "fixed")
+
+evo_w2w
+```
+
+
+```{r fig.height= 5, fig.width= 10}
+# --- Proportion of the facade assigned to each soil-depth class ---
+test_sorted_gene_depth <- plant_design_avr_KPIs_all_gen %>%
+  filter(KPIs %in% c("dv_gene_0", "dv_gene_10", "dv_gene_25", "dv_gene_50")) %>%
+  mutate(
+    KPIs = dplyr::recode(
+      KPIs,
+      "dv_gene_0" = "gene 0 cm",
+      "dv_gene_10" = "gene 10 cm",
+      "dv_gene_25" = "gene 25 cm",
+      "dv_gene_50" = "gene 50 cm"
+    )
+  ) %>%
+  arrange(KPIs, generation, solution)
+
+summary_df_gene_depth <- test_sorted_gene_depth %>%
+  group_by(KPIs, generation) %>%
+  summarise(
+    mean_value = mean(Value, na.rm = TRUE),
+    sd_value = sd(Value, na.rm = TRUE),
+    .groups = 'drop'
+  )
+
+evo_gene_depth <- ggplot() +
+  geom_ribbon(data = summary_df_gene_depth,
+              aes(x = generation, ymin = mean_value - sd_value, ymax = mean_value + sd_value),
+              alpha = 0.2, colour = NA) +
+  geom_line(data = summary_df_gene_depth,
+            aes(x = generation, y = mean_value),
+            linewidth = 2) +
+  geom_point(data = test_sorted_gene_depth,
+             aes(x = generation, y = Value),
+             alpha = 0.2, size = 1) +
+  labs(x = "", y = "KPI values") +
+  scale_x_continuous(expand = c(0, 0)) +
+  theme_minimal() +
+  facet_wrap(~KPIs, ncol = 2, scales = "fixed")
+
+evo_gene_depth
+```
+
+
+```{r fig.height= 5, fig.width= 10}
+# --- Core human KPIs: total soil volume, average window-to-wall ratio, shape coefficient ---
+test_sorted_KPI_svol_w2w_scof <- plant_design_avr_KPIs_all_gen %>%
+  filter(KPIs %in% c("Svol", "W2W", "Scof")) %>%
+  mutate(
+    KPIs = dplyr::recode(
+      KPIs,
+      "Svol" = "Total Soil Volume",
+      "W2W" = "Average Window to Wall Ratio",
+      "Scof" = "Shape Coefficient"
+    )
+  ) %>%
+  arrange(KPIs, generation, solution)
+
+summary_df_KPI_svol_w2w_scof <- test_sorted_KPI_svol_w2w_scof %>%
+  group_by(KPIs, generation) %>%
+  summarise(
+    mean_value = mean(Value, na.rm = TRUE),
+    sd_value = sd(Value, na.rm = TRUE),
+    .groups = 'drop'
+  )
+
+evo_KPI_svol_w2w_scof <- ggplot() +
+  geom_ribbon(data = summary_df_KPI_svol_w2w_scof,
+              aes(x = generation, ymin = mean_value - sd_value, ymax = mean_value + sd_value),
+              alpha = 0.2, colour = NA) +
+  geom_line(data = summary_df_KPI_svol_w2w_scof,
+            aes(x = generation, y = mean_value),
+            linewidth = 2) +
+  geom_point(data = test_sorted_KPI_svol_w2w_scof,
+             aes(x = generation, y = Value),
+             alpha = 0.2, size = 1) +
+  labs(x = "Generations", y = "KPI values") +
+  scale_x_continuous(expand = c(0, 0)) +
+  theme_minimal() +
+  facet_wrap(~KPIs, ncol = 2, scales = "free")
+
+evo_KPI_svol_w2w_scof
+
+# Panel used for Figure 4 in the main text
+ggsave(
+  filename = "figures/main/fig_for_figure_4_KPI.png",
+  plot = evo_KPI_svol_w2w_scof,
+  width = 10,
+  height = 5,
+  units = "in",
+  dpi = 600
+)
+```
+
+
+```{r fig.height= 15, fig.width=10}
+# Figure S4-1: combine all evolution plots into a single stacked figure
+figure_S4_1 <- plot_grid(
+  evo_width, evo_orientation_floor_ratio, evo_w2w, evo_gene_depth, evo_KPI_svol_w2w_scof,
+  ncol = 1,
+  rel_heights = c(1, 2, 2, 2, 2)  # first plot is shorter (fewer facets) than the others
+)
+figure_S4_1
+
+ggsave(
+  filename = "figures/S4/Figure_S4-1.png",
+  plot = figure_S4_1,
+  width = 10,
+  height = 15,
+  units = "in",
+  dpi = 600
+)
+```

@@ -1,0 +1,70 @@
+---
+title: "Extract PFGs for the two EUNIS habitats"
+output: html_document
+date: "2024-07-10"
+---
+
+Taraxacum: 
+https://www.gbif.org/species/search?dataset_key=7a7cbb86-d899-4956-add8-f7d91d84a910&origin=SOURCE&status=ACCEPTED&advanced=1
+https://www.worldfloraonline.org/taxon/wfo-1000041354
+
+
+# ==== WORKING DIRECTORY ====
+# All paths are relative. Run (or knit) this script with its own folder as the
+# working directory -- knitting does this automatically. No local path has to be set.
+```{r working-directory, include=FALSE}
+# set the working directory to the source of this file
+```
+
+
+```{r setup, include=FALSE}
+
+library(dplyr)
+library(readr)
+library(jsonlite)
+library(stringr)
+library("readxl")
+library("writexl")
+library(purrr)
+library(WorldFlora)
+library(openxlsx)
+#library(RcmdrPlugin.WorldFlora)
+library(U.Taxonstand)
+library(openxlsx)
+library(taxonlookup)
+library(tidyr)
+
+
+```
+
+# import
+```{r cars}
+# NOTE (repository version): the following reads were present in the original script
+# but their objects are never used below. They are commented out because the files
+# contain unpublished PFG trait data (Culshaw & Calbi, in prep.) and are not included.
+# PFGdata <- readRDS(file = "Parametrization_folder/PFGdata_after_default_parametrization.Rds")
+# parameters <- readRDS(file = "Parametrization_folder/parameters_after_default_parametrization.Rds")
+# pfg_R13 <- readRDS(file = "Parametrization_folder/pfg_R13_after_default_parametrization.Rds")
+# pfg_R51 <- readRDS(file = "Parametrization_folder/pfg_R51_after_default_parametrization.Rds")
+# parameters_R13 <- parameters %>% filter(Name %in% pfg_R13) 
+# parameters_R51 <- parameters %>% filter(Name %in% pfg_R51) 
+
+
+eunis <- readRDS(file = "eunis_with_species_names_TPL.rds")
+
+```
+
+
+```{r}
+eunis_T19 <- eunis %>% filter(Habitat_code == "T19") %>% select(name_to_match_to_PFG, PFGs, Habitat_code, Species_typ)
+eunis_T19 %>% glimpse()
+
+#View(eunis_T19)
+
+eunis_T19 <- eunis_T19 %>% filter(PFGs != "NA")
+eunis_T19 <- eunis_T19 %>% 
+  filter(!grepl("^climber", PFGs, ignore.case = TRUE))
+
+
+saveRDS(eunis_T19, file = "eunis_species_T19.Rds")
+```

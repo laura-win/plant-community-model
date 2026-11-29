@@ -1,0 +1,898 @@
+---
+title: "Make plots for Model Calibration"
+output: html_notebook
+---
+
+
+# ==== WORKING DIRECTORY ====
+# All paths are relative. Run (or knit) this script with its own folder as the
+# working directory -- knitting does this automatically. No local path has to be set.
+```{r setup, include=FALSE}
+# set the working directory to the source of this file
+
+# ==== WORKING DIRECTORY ====
+# All paths are relative. Run (or knit) this script with its own folder as the
+# working directory -- knitting does this automatically. No local path has to be set.
+base_dir <- ".."  # = analysis_pipeline/ (relative to this script's folder; originally an absolute local path)
+```
+
+
+
+```{r}
+# Load in libraries with error handling
+library("dplyr")
+library("readr")
+library("jsonlite")
+library("ggplot2")
+library("tidyr")
+library("ggnewscale")
+library("stringr")
+library("data.table")
+library("parallel")
+library(vegan)
+library(ggh4x)
+library(forcats)
+
+
+
+
+print("Read the CSV files")
+
+
+pfg_R13_habitat_specific <- read.delim(file = file.path(base_dir, "01_parametrization_and_pfg_extraction", "pfg_R13_after_grenoble_january_succession_specific.csv"), sep = ",")
+pfg_R13_habitat_specific <- pfg_R13_habitat_specific$x
+
+pfg_R51_habitat_specific <- read.delim(file = file.path(base_dir, "01_parametrization_and_pfg_extraction", "pfg_R51_after_grenoble_january_succession_specific.csv"), sep = ",")
+pfg_R51_habitat_specific <- pfg_R51_habitat_specific$x
+
+pfg_T19_habitat_specific <- read.delim(file = file.path(base_dir, "01_parametrization_and_pfg_extraction", "pfg_T19_after_grenoble_january_succession_specific.csv"), sep = ",")
+pfg_T19_habitat_specific <- pfg_T19_habitat_specific$x
+
+# NOTE (repository version): `parameters` is only used in the commented-out code that built
+# find_lf_default.rds; the file is not part of the repository, so the read is commented out.
+# parameters <- read.delim(file = file.path(base_dir, "01_parametrization_and_pfg_extraction", "parameters_after_grenoble_january_potentail_fecundity_calculated_mean.csv"), sep = ",")
+
+
+
+```
+
+
+
+# Read in the .Rds files form the plant model output for all the runs for the model calibration (replicating succession).
+# Between the model runs the light thresholds were varied. 
+# When running on your own machine, this points to the "OUT" folder where
+# the plant model output is saved (see 04_plant_model_simulation/).
+
+```{r}
+
+subfolders <- list.dirs(
+  file.path(base_dir, "02_parametrization_model", "R13_R51_T19_shading_0", "OUT"),
+  full.names = TRUE,
+  recursive = FALSE
+)
+```
+
+
+```{r}
+# subfolders <- subfolders[str_detect(subfolders, "one_cell")]
+# 
+# #subfolders <- subfolders[1:2]
+# 
+# # LT Medium
+# LT_medium <- sub(".*_(\\d+)$", "\\1", subfolders)
+# 
+# # Shading Value
+# shading_value <- sub(".*_([0-9.]+)_shading.*", "\\1", subfolders)
+# 
+# # Habitat
+# habitat <- str_extract(subfolders, "(?<=depth_).*?(?=_habitat)")
+# 
+# 
+# df_info <- data.frame(subfolders = subfolders,
+#                       LT_medium = LT_medium,
+#                       shading_value = shading_value,
+#                       habitat = habitat)
+```
+
+
+
+find_lf_default contains the plant model output for all the runs of the grassland, forest fringe and forest in one cell. 
+```{r}
+# # Initialize an empty dataframe to store the results
+# find_lf_default <- data.frame()
+# 
+# print("Iterate over each subfolders to read in the csv")
+# # Iterate over each subfolder
+# for (subfolder in subfolders) {
+#   # Extract values using regex
+#   LT_medium <- sub(".*_(\\d+)$", "\\1", subfolder)
+#   shading_value <- as.numeric(sub(".*_([0-9.]+)_shading.*", "\\1", subfolder))
+#   habitat <- str_extract(subfolder, "(?<=depth_).*?(?=_habitat)")
+#   
+#   # Define the path to the biomass.csv file
+#   biomass_file_path <- file.path(subfolder, "biomass_stratum.csv")
+#   
+#   # Check if the biomass.csv file exists
+#   if (file.exists(biomass_file_path)) {
+#     # Read the biomass.csv file into a dataframe
+#     data <- read_delim(biomass_file_path, 
+#                        delim = ";", escape_double = FALSE, trim_ws = TRUE)
+#     
+#     # Mutate the dataframe with the new values
+#     data <- data %>%
+#       mutate(LT_medium = LT_medium,
+#              shading_value = shading_value,
+#              habitat = habitat)
+#     
+#     # Append the mutated dataframe to the results dataframe
+#     find_lf_default <- bind_rows(find_lf_default, data)
+#     
+#     print(paste0("LT_medium: ", LT_medium, ", ", "shading_value: ", shading_value, ", ", "habitat :", habitat))
+#   }
+# }
+# 
+# find_lf_default <- find_lf_default %>%
+#   mutate(LT_medium = as.factor(LT_medium),
+#          shading_value = as.factor(shading_value),
+#          habitat = as.factor(habitat))
+# 
+# 
+# 
+# find_lf_default <- find_lf_default %>% left_join(parameters %>% select(Name, LightShadeFactor), by = c("pfg" = "Name"))
+# saveRDS(find_lf_default, "find_lf_default.rds")
+
+
+find_lf_default <- readRDS("find_lf_default.rds") # this file contains all the plant model putput for the model runs done for the model claibration
+
+
+find_lf_default %>% pull(LT_medium) %>% unique()
+
+find_lf_default_59856 <- find_lf_default %>% filter(LT_medium == 59856)
+
+```
+
+
+
+
+####
+
+Plot to visualize the plant mode output (abundance values across time). 
+```{r}
+print("Define one cell plot")
+cols_pfg <- c("herbs_137" = "goldenrod3",
+              "herbs_3" = "salmon",
+              "herbs_72" = "goldenrod3",
+              "herbs_73" = "goldenrod3",
+              "herbs_75" = "goldenrod3",
+              "herbs_8" = "goldenrod3",
+              "herbs_80" = "goldenrod3",
+              "shrubs_trees_3" = "salmon",
+              "small_shrubs_83" = "goldenrod3",
+              "herbs_38" = "goldenrod3",
+              "herbs_78" = "goldenrod3",
+              "herbs_101" = "goldenrod3",
+              "herbs_118" = "goldenrod3",
+              "herbs_121" = "black",
+              "herbs_128" = "goldenrod3",
+              "herbs_13" = "grey",
+              "herbs_21" = "goldenrod3",
+              "herbs_22" = "goldenrod3",
+              "herbs_24" = "black",
+              "herbs_44" = "black" ,
+              "herbs_59" = "goldenrod3",
+              "herbs_70" = "goldenrod3",
+              "shrubs_trees_4" = "grey",
+              "small_shrubs_3" = "black",
+              "herbs_149" = "goldenrod3",
+              "climber_lianas_33" = "grey",
+              "climber_lianas_3" = "salmon",
+              "shrubs_trees_33" = "grey",
+              "climber_lianas_21" = "goldenrod",
+              "shrubs_trees_3_C" = "salmon",
+              "herbs_72_C" = "goldenrod",
+              "herbs_73_C" = "goldenrod",
+              "herbs_137_C" = "goldenrod",
+              "small_shrubs_3_P" = "goldenrod")
+
+light_avail_col <- c("high light" = "goldenrod3",
+                     "medium light" = "blue",
+                     "low light" = "black")
+
+print("Definde the one cell plot")
+archit_shading_into_filter <- function(m_shading, threshold_medium, threshold_low) {
+  if (is.na(m_shading)) {
+    print("m_shading contains NAs")
+    return(NA)
+  }
+  if (m_shading == 0) {
+    return(0)
+  } else if (m_shading == 1/3) {
+    return(threshold_medium)
+  } else if (m_shading == 2/3) {
+    return(threshold_low)
+  } else if (m_shading == 1) {
+    return(threshold_medium + threshold_low)
+  } else if (0 < m_shading & m_shading < 1/3) {
+    return(m_shading * (threshold_medium / (1/3)))
+  } else if (1/3 < m_shading & m_shading < 2/3) {
+    return(threshold_medium + (m_shading - 1/3) * ((threshold_low - threshold_medium) / (1/3)))
+  } else if (2/3 < m_shading & m_shading < 1) {
+    return(threshold_low + (m_shading - 2/3) * (threshold_medium / (1/3)))
+  } else {
+    return(NA)
+  }
+}
+
+make_one_cell_plot_fundamental_niche_R13_R51 <- function(df_input, LT_medium_ex, shading_value_ex, habitat_ex){
+
+  df <- df_input %>%
+  mutate(
+    LT_medium_num     = as.numeric(as.character(LT_medium)),
+    shading_value_num = as.numeric(as.character(shading_value))
+  ) %>%
+  filter(
+    LT_medium_num     == LT_medium_ex,
+    shading_value_num == shading_value_ex,
+    habitat           == habitat_ex
+  )
+
+
+  # 1. Prepare strata
+  df$stratum <- factor(df$stratum, levels = c('6','5','4','3','2','1','0'))
+  df$stratum <- recode(df$stratum,
+                       "6" = "Stratum 6",
+                       "5" = "Stratum 5",
+                       "4" = "Stratum 4",
+                       "3" = "Stratum 3",
+                       "2" = "Stratum 2",
+                       "1" = "Stratum 1",
+                       "0" = "Stratum 0")
+
+  # numeric stratum for ordering
+  df <- df %>%
+    mutate(stratum_num = as.numeric(gsub("Stratum ", "", stratum)))
+
+  # 2. Compute shading per row
+  df <- df %>% mutate(shading = biomass * LightShadeFactor)
+
+  # 3. Correct m_shading conversion
+  m_shading <- as.numeric(as.character(shading_value_ex))
+
+  threshold_medium <- as.numeric(LT_medium_ex)
+  threshold_low    <- 1.5 * threshold_medium
+
+  # 4. Compute abundance_in_filter
+  abundance_in_filter <- archit_shading_into_filter(
+    m_shading,
+    threshold_medium,
+    threshold_low
+  )
+
+  # 5. Compute shading_above per stratum (not per PFG)
+  shading_stratum <- df %>%
+    group_by(time_step, stratum, stratum_num) %>%
+    summarise(shading_stratum = sum(shading, na.rm = TRUE), .groups = "drop")
+
+  shading_stratum <- shading_stratum %>%
+    group_by(time_step) %>%
+    arrange(desc(stratum_num)) %>%
+    mutate(
+      shading_cumsum = cumsum(shading_stratum),
+      shading_above  = shading_cumsum - shading_stratum + abundance_in_filter
+    ) %>%
+    ungroup() %>%
+    select(time_step, stratum, shading_above)
+
+  # join back so all PFGs in same stratum share same shading_above
+  df <- df %>%
+    left_join(shading_stratum, by = c("time_step", "stratum"))
+
+  # 6. Light classification
+  df <- df %>%
+    mutate(light_availability = case_when(
+      shading_above < threshold_medium ~ "high light",
+      shading_above < threshold_low    ~ "medium light",
+      TRUE                             ~ "low light"
+    )) %>%
+    mutate(light_availability = factor(light_availability))
+
+  # 7. Clean biomass
+  df$pfg <- as.factor(df$pfg)
+  df$biomass[df$biomass == 0] <- NA
+
+  max_y <- df %>% pull(biomass) %>% max(na.rm = TRUE)
+
+  # 8. Remove empty strata
+  strata_to_remove <- df %>%
+    group_by(stratum) %>%
+    filter(all(is.na(biomass))) %>%
+    pull(stratum) %>%
+    unique()
+
+  df <- df %>% filter(!stratum %in% strata_to_remove)
+
+  # 9. Plot
+  df %>%
+    ggplot(aes(x = time_step, y = biomass, colour = pfg, group = interaction(pfg))) +
+    geom_line() +
+    geom_point(size = 1) +
+    theme_bw() +
+    theme(
+      legend.position = "top",
+      legend.text = element_text(size = 11),
+      legend.title = element_text(size = 11),
+      axis.text.x = element_text(angle = 90, hjust = 1),
+      panel.grid.minor = element_blank(),
+      axis.title.x = element_text(size = 11),
+      axis.title.y = element_text(size = 11),
+      plot.title = element_text(size = 17)
+    ) +
+    facet_grid(stratum ~ pfg) +
+    scale_colour_manual(name = "PFGs", values = cols_pfg) +
+    guides(color = guide_legend(override.aes = list(size = 3))) +
+    scale_x_continuous(
+      limits = c(min(df$time_step), max(df$time_step)),
+      breaks = seq(0, max(df$time_step), by = 100),
+      expand = c(0, 0)
+    ) +
+    xlab("Time Step") +
+    ylab("Abundance") +
+    scale_y_continuous(limits = c(0, max_y + 200)) +
+    ggnewscale::new_scale_color() +
+    geom_line(aes(x = time_step, colour = light_availability),
+              y = max_y, linewidth = 5, alpha = 0.5) +
+    scale_colour_manual(name = "Condition", values = light_avail_col) +
+    geom_hline(yintercept = 1000, linetype = "dashed", color = "grey") +
+    geom_hline(yintercept = 5000, linetype = "dashed", color = "grey") +
+    geom_hline(yintercept = 10000, linetype = "dashed", color = "grey") +
+    ggtitle(paste0("Abundance across Time for the Grassland Community for LTMedium: ", LT_medium_ex))
+}
+
+```
+
+
+
+```{r fig.width= 40, fig.height=10}
+plot_out <- make_one_cell_plot_fundamental_niche_R13_R51(
+  df_input = find_lf_default_59856 %>% filter(time_step < 200),
+  LT_medium_ex = as.numeric(as.character(unique(find_lf_default_59856$LT_medium))),
+  shading_value_ex = as.numeric(as.character(unique(find_lf_default_59856$shading_value))),
+  habitat_ex = unique(find_lf_default_59856$habitat)
+)
+
+
+ggsave(
+  filename = "one_cell_59856.png",
+  plot = plot_out,
+  width = 40,
+  height = 10,
+  limitsize = FALSE
+)
+
+```
+
+
+
+
+```{r}
+
+
+# ---------------------------------------------------------
+# 0. Select the simulation dataset
+# ---------------------------------------------------------
+
+df <- find_lf_default_59856 %>% 
+  mutate(
+    biomass = as.numeric(biomass),
+    pfg     = as.character(pfg)
+  )
+
+# ---------------------------------------------------------
+# 1. Presence–absence matrix (collapse across strata)
+# ---------------------------------------------------------
+
+df_pa <- df %>%
+  group_by(time_step, pfg) %>%
+  summarise(presence = as.numeric(any(biomass > 0)), .groups = "drop")
+
+pa_mat <- df_pa %>%
+  pivot_wider(
+    names_from = pfg,
+    values_from = presence,
+    values_fill = 0
+  ) %>%
+  arrange(time_step)
+
+# ---------------------------------------------------------
+# 2. Build target habitat vectors
+# ---------------------------------------------------------
+
+all_pfgs <- colnames(pa_mat)[-1]
+
+target_pa_R13 <- ifelse(all_pfgs %in% pfg_R13_habitat_specific, 1, 0)
+target_pa_R51 <- ifelse(all_pfgs %in% pfg_R51_habitat_specific, 1, 0)
+target_pa_T19 <- ifelse(all_pfgs %in% pfg_T19_habitat_specific, 1, 0)
+
+# ---------------------------------------------------------
+# 3. Compute Jaccard similarity per time step
+# ---------------------------------------------------------
+
+jaccard_sim_R13 <- apply(pa_mat[,-1], 1, function(row) {
+  intersection <- sum(row == 1 & target_pa_R13 == 1)
+  union        <- sum(row == 1 | target_pa_R13 == 1)
+  intersection / union
+})
+
+jaccard_sim_R51 <- apply(pa_mat[,-1], 1, function(row) {
+  intersection <- sum(row == 1 & target_pa_R51 == 1)
+  union        <- sum(row == 1 | target_pa_R51 == 1)
+  intersection / union
+})
+
+jaccard_sim_T19 <- apply(pa_mat[,-1], 1, function(row) {
+  intersection <- sum(row == 1 & target_pa_T19 == 1)
+  union        <- sum(row == 1 | target_pa_T19 == 1)
+  intersection / union
+})
+
+# ---------------------------------------------------------
+# 4. Build tidy Jaccard dataframe
+# ---------------------------------------------------------
+
+jaccard_df <- data.frame(
+  time_step = pa_mat$time_step,
+  Grassland      = jaccard_sim_R13,
+  ForestFringe   = jaccard_sim_R51,
+  Forest         = jaccard_sim_T19
+)
+
+similarity_df <- jaccard_df %>%
+  pivot_longer(cols = -time_step,
+               names_to = "habitat",
+               values_to = "jaccard_similarity")
+
+similarity_df
+
+
+```
+```{r}
+
+
+# ---------------------------------------------------------
+# 1. Your similarity_df (already computed earlier)
+# ---------------------------------------------------------
+# Expected columns:
+# time_step | habitat | jaccard_similarity | bray_similarity
+
+# Example:
+# similarity_df <- similarity_df   # already exists
+
+
+# ---------------------------------------------------------
+# 2. Define successional windows
+# ---------------------------------------------------------
+
+succession_windows <- list(
+  herb          = c(0, 20),
+  shrub         = c(21, 50),
+  young_forest  = c(51, 200),
+  mature_forest = c(201, 300)
+)
+
+
+# ---------------------------------------------------------
+# 3. Compute mean Jaccard per successional stage
+# ---------------------------------------------------------
+
+mean_jaccard_by_stage <- lapply(names(succession_windows), function(stage) {
+  
+  range <- succession_windows[[stage]]
+  
+  similarity_df %>%
+    filter(time_step >= range[1], time_step <= range[2]) %>%
+    group_by(habitat) %>%
+    summarise(mean_jaccard = mean(jaccard_similarity), .groups = "drop") %>%
+    mutate(stage = stage)
+  
+}) %>% bind_rows()
+
+
+
+
+
+# ---------------------------------------------------------
+# 5. Plot: Mean Jaccard per stage
+# ---------------------------------------------------------
+stage_order <- c("herb", "shrub", "young_forest", "mature_forest")
+
+mean_jaccard_by_stage$stage <- factor(mean_jaccard_by_stage$stage, 
+                                      levels = stage_order)
+
+
+
+# Plot Jaccard
+ggplot(mean_jaccard_by_stage, aes(x = stage, y = mean_jaccard, fill = habitat)) +
+  geom_col(position = "dodge") +
+  scale_fill_manual(
+    values = c(
+      "Grassland"     = "#8BC34A",
+      "ForestFringe"  = "#7E57C2",
+      "Forest"        = "#1B5E20"
+    )
+  ) +
+  labs(
+    x = "Successional stage",
+    y = "Mean Jaccard similarity",
+    fill = "Habitat type"
+  ) +
+  theme_minimal(base_size = 14)
+
+
+
+
+
+```
+```{r}
+
+
+# ---------------------------------------------------------
+# 1. Successional windows
+# ---------------------------------------------------------
+
+succession_windows <- list(
+  herb          = c(0, 20),
+  shrub         = c(21, 50),
+  young_forest  = c(51, 200),
+  mature_forest = c(201, 300)
+)
+
+stage_order <- c("herb", "shrub", "young_forest", "mature_forest")
+
+
+# ---------------------------------------------------------
+# 2. Function to compute Jaccard for one LT_medium
+# ---------------------------------------------------------
+
+compute_jaccard_for_LT <- function(df_LT) {
+  
+  df_pa <- df_LT %>%
+    group_by(time_step, pfg) %>%
+    summarise(presence = as.numeric(any(biomass > 0)), .groups = "drop")
+  
+  pa_mat <- df_pa %>%
+    pivot_wider(names_from = pfg, values_from = presence, values_fill = 0) %>%
+    arrange(time_step)
+  
+  all_pfgs <- colnames(pa_mat)[-1]
+  
+  target_pa_R13 <- ifelse(all_pfgs %in% pfg_R13_habitat_specific, 1, 0)
+  target_pa_R51 <- ifelse(all_pfgs %in% pfg_R51_habitat_specific, 1, 0)
+  target_pa_T19 <- ifelse(all_pfgs %in% pfg_T19_habitat_specific, 1, 0)
+  
+  jaccard_sim_R13 <- apply(pa_mat[,-1], 1, function(row) {
+    intersection <- sum(row == 1 & target_pa_R13 == 1)
+    union        <- sum(row == 1 | target_pa_R13 == 1)
+    intersection / union
+  })
+  
+  jaccard_sim_R51 <- apply(pa_mat[,-1], 1, function(row) {
+    intersection <- sum(row == 1 & target_pa_R51 == 1)
+    union        <- sum(row == 1 | target_pa_R51 == 1)
+    intersection / union
+  })
+  
+  jaccard_sim_T19 <- apply(pa_mat[,-1], 1, function(row) {
+    intersection <- sum(row == 1 & target_pa_T19 == 1)
+    union        <- sum(row == 1 | target_pa_T19 == 1)
+    intersection / union
+  })
+  
+  jaccard_df <- data.frame(
+    time_step = pa_mat$time_step,
+    Grassland      = jaccard_sim_R13,
+    ForestFringe   = jaccard_sim_R51,
+    Forest         = jaccard_sim_T19
+  ) %>%
+    pivot_longer(cols = -time_step,
+                 names_to = "habitat",
+                 values_to = "jaccard_similarity")
+  
+  mean_jaccard <- lapply(names(succession_windows), function(stage) {
+    range <- succession_windows[[stage]]
+    
+    jaccard_df %>%
+      filter(time_step >= range[1], time_step <= range[2]) %>%
+      group_by(habitat) %>%
+      summarise(mean_jaccard = mean(jaccard_similarity), .groups = "drop") %>%
+      mutate(stage = stage)
+    
+  }) %>% bind_rows()
+  
+  mean_jaccard$stage <- factor(mean_jaccard$stage, levels = stage_order)
+  mean_jaccard$LT_medium <- unique(df_LT$LT_medium)
+  
+  mean_jaccard
+}
+
+
+# ---------------------------------------------------------
+# 3. Apply to each LT_medium
+# ---------------------------------------------------------
+
+results_all_LT <- find_lf_default %>%
+  mutate(
+    biomass = as.numeric(biomass),
+    pfg     = as.character(pfg)
+  ) %>%
+  group_by(LT_medium) %>%
+  group_split() %>%
+  lapply(compute_jaccard_for_LT) %>%
+  bind_rows()
+
+
+# ---------------------------------------------------------
+# 4. Determine the winning habitat per LT_medium × stage
+# ---------------------------------------------------------
+
+winner_df <- results_all_LT %>%
+  group_by(LT_medium, stage) %>%
+  slice_max(mean_jaccard, n = 1, with_ties = FALSE) %>%
+  ungroup()
+
+winner_df$stage     <- factor(winner_df$stage, levels = stage_order)
+winner_df$LT_medium <- factor(as.character(winner_df$LT_medium))
+
+winner_df$LT_medium <- factor(
+  as.character(winner_df$LT_medium),
+  levels = sort(unique(as.numeric(as.character(winner_df$LT_medium))))
+)
+
+# Add readable text color depending on tile fill
+winner_df$text_color <- ifelse(
+  winner_df$habitat == "Grassland", "black",  # light tile → dark text
+  "white"                                   # dark tiles → white text
+)
+
+# ---------------------------------------------------------
+# 5. Dot plot: highest Jaccard habitat per LT_medium × stage
+# ---------------------------------------------------------
+```
+
+
+```{r fig.height= 5, fig.width= 35}
+
+
+
+winner_df_filtered <- winner_df %>%
+  filter(as.numeric(as.character(LT_medium)) <= 70176 & as.numeric(as.character(LT_medium)) > 4000)
+
+
+winner_df_filtered <- winner_df_filtered %>%
+  mutate(
+    stage = fct_recode(
+      stage,
+      "1-20"      = "herb",
+      "21-50"     = "shrub",
+      "51-200"    = "young_forest",
+      "201-300"   = "mature_forest"
+    )
+  )
+
+
+ggplot(winner_df_filtered, aes(y = stage, x = LT_medium, fill = habitat)) +
+  geom_tile(alpha = 0.9) +
+  geom_text(
+    aes(label = round(mean_jaccard, 2), color = text_color),
+    fontface = "bold",
+    size = 3.5
+  ) +
+  scale_color_identity() +
+  scale_fill_manual(
+    values = c(
+      "Grassland"     = "#8BC34A",
+      "ForestFringe"  = "#7E57C2",
+      "Forest"        = "#1B5E20"
+    )
+  ) +
+  labs(
+    y = "Successional stage",
+    x = "LT_medium",
+    fill = "Highest Jaccard Similarity to "
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(
+    panel.grid = element_blank(),
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    axis.text.y = element_text(size = 8),
+    legend.position = "top"
+  )
+
+
+highlight_value <- "59856"  # match the exact factor level string
+
+plot_succession_exploration <- ggplot(winner_df_filtered, aes(x = stage, y = LT_medium, fill = habitat)) +
+  geom_tile(alpha = 0.9) +
+  geom_tile(
+    data = winner_df_filtered %>% filter(LT_medium == highlight_value),
+    color = "black", linewidth = 1, fill = NA
+  ) +
+  geom_text(
+    aes(label = round(mean_jaccard, 2), color = text_color),
+    fontface = "bold",
+    size = 3.5
+  ) +
+  scale_color_identity() +
+  scale_fill_manual(
+    values = c(
+      "Grassland"     = "#8BC34A",
+      "ForestFringe"  = "#7E57C2",
+      "Forest"        = "#1B5E20"
+    )
+  ) +
+  labs(
+    x = "Successional stage",
+    y = "LT_medium",
+    fill = "Highest Jaccard Similarity to "
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(
+    panel.grid = element_blank(),
+    axis.text.x = element_text(size = 9),
+    axis.text.y = element_text(size = 8),
+    legend.position = "top"
+  )
+
+plot_succession_exploration
+
+ggsave(
+  filename = "plot_succession_exploration.png",
+  plot = plot_succession_exploration,        # your existing plot object — replace `p` with whatever it's called in your script
+  width = 8,
+  height = 12,
+  units = "in",
+  dpi = 600
+)
+```
+
+
+```{r}
+# Plot Jaccard
+plot_average_succ_stage <- ggplot(results_all_LT %>% filter(LT_medium == 59856), aes(x = stage, y = mean_jaccard, fill = habitat)) +
+  geom_col(position = "dodge") +
+  scale_fill_manual(
+    values = c(
+      "Grassland"     = "#8BC34A",
+      "ForestFringe"  = "#7E57C2",
+      "Forest"        = "#1B5E20"
+    )
+  ) +
+  labs(
+    x = "Successional stage",
+    y = "Mean Jaccard similarity",
+    fill = "Habitat type"
+  ) +
+  theme_minimal(base_size = 14)
+
+
+
+plot_average_succ_stage
+
+ggsave(
+  filename = "plot_average_succ_stage.png",
+  plot = plot_average_succ_stage,        # your existing plot object — replace `p` with whatever it's called in your script
+  width = 9,
+  height = 4,
+  units = "in",
+  dpi = 600
+)
+
+```
+
+line plot 
+```{r fig.width= 17, fig.height= 4}
+compute_jaccard_timeseries <- function(df_LT) {
+  
+  df_pa <- df_LT %>%
+    group_by(time_step, pfg) %>%
+    summarise(presence = as.numeric(any(biomass > 0)), .groups = "drop")
+  
+  pa_mat <- df_pa %>%
+    pivot_wider(names_from = pfg, values_from = presence, values_fill = 0) %>%
+    arrange(time_step)
+  
+  all_pfgs <- colnames(pa_mat)[-1]
+  
+  target_pa_R13 <- ifelse(all_pfgs %in% pfg_R13_habitat_specific, 1, 0)
+  target_pa_R51 <- ifelse(all_pfgs %in% pfg_R51_habitat_specific, 1, 0)
+  target_pa_T19 <- ifelse(all_pfgs %in% pfg_T19_habitat_specific, 1, 0)
+  
+  jaccard_sim_R13 <- apply(pa_mat[,-1], 1, function(row) {
+    intersection <- sum(row == 1 & target_pa_R13 == 1)
+    union        <- sum(row == 1 | target_pa_R13 == 1)
+    intersection / union
+  })
+  
+  jaccard_sim_R51 <- apply(pa_mat[,-1], 1, function(row) {
+    intersection <- sum(row == 1 & target_pa_R51 == 1)
+    union        <- sum(row == 1 | target_pa_R51 == 1)
+    intersection / union
+  })
+  
+  jaccard_sim_T19 <- apply(pa_mat[,-1], 1, function(row) {
+    intersection <- sum(row == 1 & target_pa_T19 == 1)
+    union        <- sum(row == 1 | target_pa_T19 == 1)
+    intersection / union
+  })
+  
+  jaccard_df <- data.frame(
+    time_step = pa_mat$time_step,
+    Grassland      = jaccard_sim_R13,
+    ForestFringe   = jaccard_sim_R51,
+    Forest         = jaccard_sim_T19
+  ) %>%
+    pivot_longer(
+      cols = -time_step,
+      names_to = "habitat",
+      values_to = "jaccard_similarity"
+    ) %>%
+    mutate(LT_medium = unique(df_LT$LT_medium))
+  
+  jaccard_df
+}
+
+
+LT_target <- 59856   # example
+
+df_LT_timeseries_59856 <- find_lf_default %>%
+  filter(LT_medium == LT_target) %>%
+  compute_jaccard_timeseries() %>% 
+  filter(time_step <= 300)
+
+
+plot_succession_across_time <- df_LT_timeseries_59856 %>%
+  ggplot(aes(x = time_step, 
+             y = jaccard_similarity, 
+             colour = habitat)) +
+  geom_line(size = 1.2)+
+ # geom_point() +
+  theme_bw() +
+  scale_x_continuous(
+    limits = c(min(df_LT_timeseries_59856$time_step), max(df_LT_timeseries_59856$time_step)),
+    expand = c(0, 0),
+    breaks = seq(0, 300, by = 10)
+  )+
+  scale_y_continuous(
+    limits = c(0, 1),
+    breaks = seq(0, 1, by = 0.1)
+  ) +
+  scale_colour_manual(
+    values = c(
+      "Grassland"    = "#8BC34A",
+      "ForestFringe" = "#7E57C2",
+      "Forest"       = "#1B5E20"
+    )
+  ) +
+    labs(
+    x = "Time Step",
+    y = "Jaccard similarity",
+    colour = "Habitat type"
+  ) +
+  theme(legend.position = "top")+
+  geom_vline(xintercept = 75, linetype = "dashed", color = "black", size = 1)
+
+
+
+plot_succession_across_time
+
+ggsave(
+  filename = "plot_succession_across_time.png",
+  plot = plot_succession_across_time,        # your existing plot object — replace `p` with whatever it's called in your script
+  width = 11,
+  height = 4,
+  units = "in",
+  dpi = 600
+)
+```
+
+
+

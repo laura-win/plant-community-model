@@ -1,0 +1,49 @@
+#!/bin/bash -l
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --time=10:00:00            # Job runtime
+#SBATCH --job-name=calculate_diversity_script
+#SBATCH --export=NONE
+
+unset SLURM_EXPORT_ENV
+
+# Load Required Modules
+module load r
+
+# Setup Batch Variables­
+
+WORK_INPUT="$HPCVAULT"
+TMP_INPUT="$TMPDIR"
+
+# Define the folder to be copied
+# cp -r $WORK_INPUT/raster $TMP_INPUT/
+rsync -av --exclude='*.log' $WORK_INPUT/raster $TMP_INPUT/
+
+# also copy the remaining inputs
+
+cp $WORK_INPUT/parameters_after_grenoble_january_potentail_fecundity_calculated_mean.csv $TMP_INPUT/
+cp $WORK_INPUT/calculate_diversity_indices_raster-11-11-25.R $TMP_INPUT/
+
+
+echo "Listing files in TMP_INPUT directory:"
+ls -l $TMP_INPUT
+
+cd $TMP_INPUT
+Rscript calculate_diversity_indices_raster-11-11-25.R
+
+echo "Listing files in TMP_INPUT directory after the Rscript was run:"
+ls $TMP_INPUT
+
+echo "Copying files fro TMP_INPUT directory into raster"
+for f in "$TMP_INPUT"/*.Rds; do
+  dest="$WORK_INPUT/raster/$(basename "$f")"
+  if [ -e "$dest" ]; then
+    echo "Overwriting $dest"
+  fi
+  cp -f "$f" "$dest"
+done
+
+
+
+echo "Check if the new Rds files are copied back to $WORK_INPUT/raster:"
+ls $TMP_INPUT/raster
