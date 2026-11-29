@@ -3,8 +3,8 @@
 # Bar height = number of vegetated shading x soil-depth combinations of a design (each combination
 # counted once, regardless of how many planters share it), split by community composition.
 # Colour encodes the composition's depth x light class (hue = soil depth, lightness = light level);
-# compositions of the same class (variants a, b, c) are distinguished by hatching.
-# Numbers above the bars = unique compositions per design.
+# compositions occurring at two soil depths (F10-25l, F50-100l) get the hue halfway between both depths.
+# Compositions of the same class (variants a, b, c) are distinguished by hatching.
 #
 # Input (written by the plant-only and combined scripts, run them first):
 #   plant_only_results/composition_bars_{grassland,forest_fringe}.rds
@@ -15,17 +15,21 @@
 suppressMessages({library(ggplot2); library(dplyr); library(cowplot)})
 
 # ---- colours: hue = soil depth, lightness = light level (h light, m medium, l dark) ----------
+# compositions spanning two depths (e.g. F50-100l) get the hue halfway between both depths
 hue   <- c("10" = 85, "25" = 40, "50" = 250, "100" = 135)
 light <- c(h = 80, m = 55, l = 32)
-id_pat <- "^[GF](\\d+)([hml])_?([abc]?)$"
+id_pat <- "^[GF]([0-9]+)(-([0-9]+))?([hml])_?([abc]?)$"
+# groups: [2] first depth, [4] second depth ("" if none), [5] light level, [6] variant
 class_col <- function(cl) {
   m <- regmatches(cl, regexec(id_pat, cl))[[1]]
-  hcl(h = hue[[m[2]]], c = if (m[3] == "h") 50 else 60, l = light[[m[3]]])
+  if (length(m) == 0) stop("Unknown composition name: ", cl)
+  h <- if (m[4] == "") hue[[m[2]]] else mean(c(hue[[m[2]]], hue[[m[4]]]))
+  hcl(h = h, c = if (m[5] == "h") 50 else 60, l = light[[m[5]]])
 }
-# order: deep -> shallow, then h -> m -> l, then variant
+# order: deep -> shallow (by the first depth), then h -> m -> l, then variant
 id_order <- function(ids) {
   m <- regmatches(ids, regexec(id_pat, ids))
-  key <- sapply(m, function(z) sprintf("%03d%d%s", as.integer(z[2]), match(z[3], c("h", "m", "l")), z[4]))
+  key <- sapply(m, function(z) sprintf("%03d%d%s", as.integer(z[2]), match(z[5], c("h", "m", "l")), z[6]))
   ids[order(-as.numeric(substr(key, 1, 3)), substr(key, 4, 5))]
 }
 
@@ -70,7 +74,8 @@ panel <- function(file, title) {
     geom_text(data = lab, aes(xi, tot, label = n), vjust = -0.4, size = 2.6, colour = "grey25") +
     scale_x_continuous(breaks = seq_along(lv), labels = lv, expand = expansion(add = 0.6)) +
     scale_y_continuous(expand = expansion(mult = c(0, 0.08))) +
-    scale_fill_manual(values = setNames(sapply(cls, class_col), cls), name = NULL, drop = FALSE) +
+    scale_fill_manual(values = setNames(sapply(cls, class_col), cls), name = NULL, drop = FALSE,
+                      labels = function(x) gsub("-", "\u2013", x)) +
     labs(title = title, x = NULL, y = "Vegetated shading \u00d7\nsoil-depth combinations") +
     theme_minimal(base_size = 9) +
     theme(panel.grid.major.x = element_blank(), panel.grid.minor = element_blank(),

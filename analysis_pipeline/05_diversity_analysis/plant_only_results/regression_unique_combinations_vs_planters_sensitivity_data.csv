@@ -1,5 +1,6 @@
 "unique_combinations","nrow_building_with_soil","design","most_influential"
 97,1967,"{49;0}",FALSE
+122,1797,"{49;1}",TRUE
 134,1849,"{49;10}",FALSE
 124,1959,"{49;11}",FALSE
 121,1955,"{49;12}",FALSE
@@ -10,7 +11,6 @@
 130,1912,"{49;17}",FALSE
 105,1967,"{49;18}",FALSE
 116,1951,"{49;19}",FALSE
-122,1797,"{49;1}",TRUE
 99,1919,"{49;2}",FALSE
 143,1947,"{49;3}",FALSE
 105,1959,"{49;4}",FALSE

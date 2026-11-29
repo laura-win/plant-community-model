@@ -1099,7 +1099,7 @@ plot_shading_distribution <- function(df) {
     geom_bar(stat = "identity", fill = "lightcyan2", colour = "black", alpha = 0.85) +
     geom_text(aes(label = paste0(round(percentage, 1), "%")), 
               vjust = -0.5, size = 3) +
-    labs(x = "Shading (%)", y = "Number of cells") +
+    labs(x = "Shading", y = "Number of cells") +
     scale_x_continuous(breaks = mids, limits = c(0, 1)) +
     scale_y_continuous(limits = c(0, 1250))+
     theme_minimal() +
@@ -1185,7 +1185,7 @@ shading_sd_df$alt_label <- factor(
 ggplot(shading_sd_df, aes(x = alt_label, y = shading_sd)) +
   geom_point(size = 3, colour = "black") +
   labs(
-    x = "Alternative",
+    x = "Pareto-front design",
     y = "Shading SD",
     title = "Standard deviation of shading across planters"
   ) +
@@ -1436,7 +1436,7 @@ figure_S6_20 <- ggplot(community_summary, aes(x = building_renamed, y = n_unique
   ) +
   labs(
     title = "Number of Unique Grassland Assemblages per Building",
-    x = "Alternative",
+    x = "Pareto-front design",
     y = "Unique Plant Assemblages"
   )
 
@@ -1704,14 +1704,73 @@ percentage_communities_vegetated_cells_grassland_equal <- percentage_communities
   mutate(total = sum(c_across(starts_with("G"))))
 
 
-# write_xlsx(
-#   percentage_communities_vegetated_cells_grassland_equal,
-#   path = "combined_human_and_plants_results/percentage_communities_vegetated_cells_grassland_equal.xlsx"
-# )
+percentage_communities_vegetated_cells_grassland_equal <- percentage_communities_vegetated_cells_grassland_equal %>%
+  ungroup() %>%
+  mutate(building = sub("alternative_49_", "PH_", building))
+
+write_xlsx(
+  percentage_communities_vegetated_cells_grassland_equal,
+  path = "combined_human_and_plants_results/percentage_communities_vegetated_cells_grassland_equal.xlsx"
+)
 
 
 
 ```
+
+```{r}
+check_composition_conditions <- function(community_results, community_long2, id_col, out_file) {
+
+  # composition name for each PFG set
+  lookup <- community_long2 %>%
+    ungroup() %>%
+    transmute(community, composition = as.character(.data[[id_col]])) %>%
+    distinct()
+
+  # one row per design x vegetated shading-depth combination
+  per_combination <- imap_dfr(community_results, ~ .x$communities %>% mutate(building = .y)) %>%
+    filter(community != "EMPTY") %>%
+    left_join(raster %>% select(coordinates, depth, shading), by = c("cell" = "coordinates")) %>%
+    left_join(lookup, by = "community")
+
+  # overview: one row per composition
+  overview <- per_combination %>%
+    group_by(composition) %>%
+    summarise(
+      n_PFGs         = first(str_count(community, "\\|") + 1),
+      depths_cm      = paste(sort(unique(depth)), collapse = ", "),
+      several_depths = n_distinct(depth) > 1,
+      shading_min    = min(shading),
+      shading_max    = max(shading),
+      n_designs      = n_distinct(building),
+      n_combinations = n(),
+      .groups = "drop"
+    ) %>%
+    arrange(composition)
+
+  # detail: one row per composition x soil depth
+  by_depth <- per_combination %>%
+    group_by(composition, depth) %>%
+    summarise(
+      n_designs      = n_distinct(building),
+      n_combinations = n(),
+      shading_min    = min(shading),
+      shading_max    = max(shading),
+      .groups = "drop"
+    ) %>%
+    arrange(composition, depth)
+
+  writexl::write_xlsx(list(overview = overview, by_depth = by_depth), out_file)
+  print(overview, n = Inf)
+  invisible(list(overview = overview, by_depth = by_depth))
+}
+
+comp_conditions <- check_composition_conditions(
+  community_results, community_long2,
+  id_col   = "community_id",
+  out_file = "combined_human_and_plants_results/composition_conditions_grassland.xlsx"
+)
+```
+
 
 
 
@@ -1768,7 +1827,7 @@ figure_S6_21 <- ggplot(community_summary, aes(x = building_renamed, y = n_unique
   ) +
   labs(
     title = "Number of Unique Forest Fringe Assemblages per Building",
-    x = "Alternative",
+    x = "Pareto-front design",
     y = "Unique Plant Assemblages"
   )
 
@@ -1837,8 +1896,8 @@ rename_map_F <- c(
   "F7"  = "F100m_b",
   "F11" = "F50m_a",
   "F9"  = "F50m_b",
-  "F8"  = "F50l",
-  "F13" = "F10l"
+  "F8"  = "F50-100l",
+  "F13" = "F10-25l"
 )
 
 
@@ -1853,8 +1912,8 @@ new_levels_F <- c(
   "F25h",
   "F100m_a", "F100m_b",
   "F50m_a", "F50m_b",
-  "F50l",
-  "F10l"
+  "F50-100l",
+  "F10-25l"
 )
 
 
@@ -1895,8 +1954,8 @@ my_cols_forest_fringe <- c(
   "F100m_b" = "#CC6677",  # was F7
   "F50m_a"  = "#E69F00",  # was F11
   "F50m_b"  = "#AA4499",  # was F9
-  "F50l"    = "#882255",  # was F8
-  "F10l"    = "#44AA99"   # changed from #009E73
+  "F50-100l" = "#882255",  # was F8 / F50l
+  "F10-25l"  = "#44AA99"   # was F13 / F10l
 )
 
 
@@ -2034,7 +2093,7 @@ percentage_communities_vegetated_cells_forest_fringe_equal <- community_long2 %>
     values_from = perc_cells,
     values_fill = 0
   ) %>%
-  select(building, F100h_a, F100h_b, F100h_c, F50h_a, F50h_b, F50h_c, F25h, F100m_a, F100m_b, F50m_a, F50m_b, F50l, F10l)
+    select(building, F100h_a, F100h_b, F100h_c, F50h_a, F50h_b, F50h_c, F25h, F100m_a, F100m_b, F50m_a, F50m_b, `F50-100l`, `F10-25l`)
 
 
 percentage_communities_vegetated_cells_forest_fringe_equal <- percentage_communities_vegetated_cells_forest_fringe_equal %>%
@@ -2042,11 +2101,28 @@ percentage_communities_vegetated_cells_forest_fringe_equal <- percentage_communi
   mutate(total = sum(c_across(starts_with("F"))))
 
 
-# write_xlsx(
-#   percentage_communities_vegetated_cells_forest_fringe_equal,
-#   path = "combined_human_and_plants_results/percentage_communities_vegetated_cells_forest_fringe_equal.xlsx"
-# )
+percentage_communities_vegetated_cells_forest_fringe_equal <- percentage_communities_vegetated_cells_forest_fringe_equal %>%
+  ungroup() %>%
+  mutate(building = sub("alternative_49_", "PH_", building))
+
+write_xlsx(
+  percentage_communities_vegetated_cells_forest_fringe_equal,
+  path = "combined_human_and_plants_results/percentage_communities_vegetated_cells_forest_fringe_equal.xlsx"
+)
 ```
+
+
+```{r}
+comp_conditions <- check_composition_conditions(
+  community_results, community_long2,
+  id_col   = "community_id",
+  out_file = "combined_human_and_plants_results/composition_conditions_forest_fringe.xlsx"
+)
+```
+
+
+
+
 
 
 This code extracts cell‑level alpha diversity (Hill numbers) for each building design and joins it with the corresponding abiotic conditions (soil depth and shading) and biomass information. For every design alternative, the script filters the Hill‑number raster to the relevant façade cells, keeps only the selected representative timestep, and then attaches (1) the shading–depth coordinates from the raster lookup table, (2) the number of façade cells sharing the same abiotic conditions, and (3) the biomass at that timestep. Cells with zero biomass have their Hill numbers set to NA. The function is applied to all plant‑optimized, human‑optimized, and equal‑weighted design lists, producing a structured output containing Hill‑number data for both R13 and R51 community types for every design.
@@ -4571,8 +4647,8 @@ figure_S6_9 <- ggplot(df_cells_veg, aes(x = alternative, y = n_cells,
   #geom_line(linewidth = 1) +
   scale_color_manual(values = c("Grassland" = "green",
                                 "Forest Fringe" = "purple")) +
-  labs(x = "alternative",
-       y = "Number of vegetated cells",
+  labs(x = "Pareto-front design",
+       y = "Shading × soil-depth\ncombinations with plants",
        color = "Community") +
   theme_minimal(base_size = 14)+
   theme(legend.position = "top")
@@ -4584,7 +4660,7 @@ ggsave(
   filename = "figures/S6/Figure_S6-9.png",
   plot = figure_S6_9,        # your existing plot object — replace `p` with whatever it's called in your script
   width = 13,
-  height = 3,
+  height = 4.5,
   units = "in",
   dpi = 600
 )
@@ -5449,7 +5525,7 @@ figure_S6_13 <- ggplot(df_summary, aes(
     min.segment.length = 0
   ) +
   labs(
-    x = "Number of planters on the facade",
+    x = "Number of planters with soil",
     y = "Unique shading–depth combinations"
   ) +
   # coord_cartesian(
@@ -5738,7 +5814,7 @@ evo_width <- ggplot() +
              aes(x = generation, y = Value), 
              alpha = 0.2, size = 1) +
   labs(x = "",
-       y = "KPI values") +
+       y = "Design variable") +
   scale_x_continuous(expand = c(0, 0)) +
   theme_minimal() +
   facet_wrap(~KPIs, ncol = 2, scales = "fixed")   # Allow different y axis per KPI
@@ -5782,7 +5858,7 @@ evo_orientation_floor_ratio <- ggplot() +
              aes(x = generation, y = Value), 
              alpha = 0.2, size = 1) +
   labs(x = "",
-       y = "KPI values") +
+       y = "Design variable") +
   scale_x_continuous(expand = c(0, 0)) +
   theme_minimal() +
   facet_wrap(~KPIs, ncol = 2, scales = "free_y")   # Allow different y axis per KPI
@@ -5827,7 +5903,7 @@ evo_w2w <- ggplot() +
              aes(x = generation, y = Value), 
              alpha = 0.2, size = 1) +
   labs(x = "",
-       y = "KPI values") +
+       y = "Design variable") +
   scale_x_continuous(expand = c(0, 0)) +
   theme_minimal() +
   facet_wrap(~KPIs, ncol = 2, scales = "fixed")   # Allow different y axis per KPI
@@ -5871,7 +5947,7 @@ evo_gene_depth <- ggplot() +
              aes(x = generation, y = Value), 
              alpha = 0.2, size = 1) +
   labs(x = "",
-       y = "KPI values") +
+       y = "Design variable") +
   scale_x_continuous(expand = c(0, 0)) +
   theme_minimal() +
   facet_wrap(~KPIs, ncol = 2, scales = "fixed")   # Allow different y axis per KPI
