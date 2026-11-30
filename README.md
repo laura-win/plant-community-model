@@ -46,14 +46,14 @@ The light condition in each stratum is set by comparing a cumulative canopy effe
 
 To integrate static architectural shading into this framework, each cell's shading value $s \in [0, 1]$ is converted into an equivalent canopy effect, `Filter_Abundance`, which is added to `XAbove` before plant contributions are accumulated — making it the baseline light condition of the cell. The conversion is a piecewise linear function anchored at two breakpoints: $s = 1/3$ (filter equals `LT_medium`) and $s = 2/3$ (filter equals `LT_low`):
 
-$$
+```math
 \text{Filter\_Abundance} =
 \begin{cases}
 \dfrac{s}{1/3} \times LT_{medium}, & 0 \le s \le 1/3 \\[6pt]
 LT_{medium} + \dfrac{s - 1/3}{1/3} \times (LT_{low} - LT_{medium}), & 1/3 < s \le 2/3 \\[6pt]
 LT_{low} + \dfrac{s - 2/3}{1/3} \times LT_{medium}, & 2/3 < s \le 1
 \end{cases}
-$$
+```
 
 Key values: $s=0 \to 0$; $s=1/3 \to LT_{medium}$; $s=2/3 \to LT_{low}$; $s=1 \to LT_{medium} + LT_{low}$.
 
